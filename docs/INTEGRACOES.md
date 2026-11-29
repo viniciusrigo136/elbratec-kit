@@ -35,6 +35,8 @@ interface MessagingProvider {
 | `GET ?hub.mode=subscribe&hub.verify_token=…&hub.challenge=…` | Se token confere → 200 com `challenge`; senão 403                                                                                                                                                                                                                                                                          |
 | `POST`                                                       | 1) ler corpo bruto; 2) validar `X-Hub-Signature-256` (`sha256=` + HMAC(app_secret, body)); inválido → 401 e `webhook_events.signature_valid=false` (sem processar); 3) para cada mensagem/status: `insert webhook_events on conflict do nothing`; 4) `pgmq.send('inbound', {webhook_event_id})`; 5) responder 200 em < 2 s |
 
+**Implementado (Fase 3, ADR-037):** a função grava **um** `webhook_events` por corpo recebido, com id externo `body:<sha256 do corpo>` (reentrega idêntica da Meta é descartada); cada mensagem é deduplicada depois pelo `wamid` (`messages_provider_unique`). Assinatura inválida → 401 e registro com `signature_valid=false` (não entra na fila). Sem `WHATSAPP_APP_SECRET` → 503 (a Meta reenvia; nada é aceito sem verificação). Corpo > 1 MB → 413. Logs sem conteúdo de mensagem. `verify_jwt = false` só para esta função (`supabase/config.toml`). A verificação HMAC é a mesma de `packages/messaging` (testada em Node); a execução da função em Deno **não pôde ser testada neste ambiente** (ver D-13) e deve ser validada em homologação.
+
 ### 1.4 Configuração (passo a passo para o administrador)
 
 1. Meta Business Manager verificado; criar App (tipo Business) e adicionar produto WhatsApp.
@@ -43,7 +45,9 @@ interface MessagingProvider {
 4. `supabase secrets set WHATSAPP_ACCESS_TOKEN=… WHATSAPP_APP_SECRET=… WHATSAPP_VERIFY_TOKEN=…` (homologação e produção separados; idealmente números diferentes).
 5. Configurar Callback URL `https://<projeto>.supabase.co/functions/v1/whatsapp-webhook` e assinar campo `messages`.
 6. Submeter templates; registrar nomes aprovados em `/integracoes`.
-7. Botão "Testar conexão" em `/integracoes` chama endpoint de saúde e atualiza `integrations.status`.
+7. Vincular o número à organização: `integrations(kind='whatsapp').details.phone_number_id` (o worker só aceita mensagens de números vinculados).
+8. Segredos do worker (`WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_GRAPH_API_VERSION`) no servidor do worker. O worker reporta o estado a cada 5 minutos em `/integracoes`; só fica **Ativa** com credencial real e envio funcionando. Sem credencial, o envio é registrado como falha "WhatsApp não configurado" — nunca como enviado.
+9. Fora da janela de 24 h só sai mensagem com modelo aprovado (Fase 4/5); até lá a tentativa fica registrada como falha visível na central.
 
 ## 2. Supabase — configuração
 
@@ -90,6 +94,8 @@ Erros padronizados: `raise exception using errcode = 'P0001', message = 'ELB_<CO
 | `portal-otp`       | público + rate limit | `POST {phone                                                                                                                       | email}`→ envia OTP;`POST {code}`→ eleva`identity_level` / sessão |
 | `health`           | JWT admin            | status de integrações                                                                                                              |
 
+**Estado (Fase 3):** `portal-otp` não é necessário — o portal usa o código por e-mail do Supabase Auth (`signInWithOtp` com `shouldCreateUser: false`); a sessão do portal equivale a identidade nível 2. `signed-upload` foi substituído pelas RPCs `attachment_register`/`portal_attachment_register` + política de Storage no caminho registrado (ADR-024). `health`: o worker grava o estado em `integrations` (`jobs_api.integration_report`).
+
 ## 5. Filas (pgmq) e payloads
 
 | Fila                                                                                                                                                                                            | Payload                                          | Consumidor                                           | Idempotência                      |
@@ -112,7 +118,11 @@ interface EmbeddingProvider { embed(texts: string[], kind: 'document'|'query'): 
 interface TranscriptionProvider { transcribe(audio: Bytes, lang: 'pt'): Promise<{ text: string; segments?: ... }> }
 ```
 
-Seleção por `ai_model_configs`. Recomendação inicial (validar em homologação com o conjunto de avaliação — decisão D-03):
+Seleção por `ai_model_configs`, editável em `/configuracoes/ia` (modelo, esforço, limite de tokens, reserva automática; RPC `ai_model_config_set`, só chaves conhecidas, auditado).
+
+**Implementado (Fase 3, ADR-038):** atendimento com Claude via `@anthropic-ai/sdk` (`beta.messages.create`), modelo padrão **`claude-opus-5-5`** com esforço `medium` e `max_tokens` 16000; **reserva automática de modelo do lado do servidor ativada por padrão** (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`): se o modelo principal estiver sobrecarregado ou recusar, o provedor tenta outro e `ai_runs.model` registra qual respondeu. Pode ser desligada na tela. Laço de ferramentas manual (até 6 rodadas), ferramentas `strict`, sem `tool_choice` forçado; o texto do cliente vai envolto em `<mensagem_do_cliente>` como dado não confiável; contexto do protocolo/identidade em mensagem de sistema no meio da conversa; validador determinístico antes de enviar. A tabela abaixo continua como sugestão de custo para homologação (D-03).
+
+Recomendação inicial (validar em homologação com o conjunto de avaliação — decisão D-03):
 
 | Uso                                                                                                                              | Sugestão                                                         | Motivo                                                        |
 | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------- |

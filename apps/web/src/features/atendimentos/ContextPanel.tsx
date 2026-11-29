@@ -18,7 +18,6 @@ import {
 import { Plate } from '@/components/ui/Plate';
 import { PriorityMark } from '@/components/ui/PriorityMark';
 import { Busbar } from '@/components/ui/Busbar';
-import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatTime } from '@/lib/format';
 import type { ConversationDetail } from './types';
@@ -74,7 +73,14 @@ const CONFIDENCE_TEXT = {
   alta: 'Confiança alta',
 } as const;
 
-export function ContextPanel({ detail }: { detail: ConversationDetail }) {
+export function ContextPanel({
+  detail,
+  actions,
+}: {
+  detail: ConversationDetail;
+  /** Ações reais da central (abrir protocolo, vincular cliente…). Sem elas, a seção mostra só a regra de alçada. */
+  actions?: ReactNode;
+}) {
   const { ticket, equipment, checklist, diagnosis } = detail;
   return (
     <aside aria-label="Contexto do atendimento" className="min-h-0 overflow-y-auto">
@@ -115,17 +121,39 @@ export function ContextPanel({ detail }: { detail: ConversationDetail }) {
         </Section>
       ) : null}
 
-      <Section title="Linha do tempo">
-        <Busbar events={detail.timeline} label="Linha do tempo do protocolo" />
-      </Section>
+      {ticket ? (
+        <Section title="Linha do tempo">
+          {detail.timeline.length ? (
+            <Busbar events={detail.timeline} label="Linha do tempo do protocolo" />
+          ) : (
+            <p className="text-sm text-muted">Carregando o histórico do protocolo.</p>
+          )}
+        </Section>
+      ) : (
+        <Section title="Protocolo">
+          <p className="text-sm text-muted">
+            Esta conversa ainda não tem protocolo. A assistente abre um quando o assunto fica claro,
+            ou a equipe pode abrir agora em Ações.
+          </p>
+        </Section>
+      )}
 
       <Section title="Cliente">
         <dl>
-          <Field label="Nome">{detail.customer.name}</Field>
-          <Field label="Tipo">
-            {detail.customer.kind === 'pj' ? 'Pessoa jurídica' : 'Pessoa física'}
+          {detail.customer ? (
+            <>
+              <Field label="Nome">{detail.customer.name}</Field>
+              <Field label="Tipo">
+                {detail.customer.kind === 'pj' ? 'Pessoa jurídica' : 'Pessoa física'}
+              </Field>
+              <Field label="Cidade">{detail.customer.city}</Field>
+            </>
+          ) : (
+            <Field label="Cadastro">Não vinculado a um cliente</Field>
+          )}
+          <Field label="Contato">
+            <span className="tabular">{detail.phoneMasked}</span>
           </Field>
-          <Field label="Cidade">{detail.customer.city}</Field>
           <Field label="Identidade">{IDENTITY_TEXT[detail.identityLevel]}</Field>
         </dl>
       </Section>
@@ -202,6 +230,9 @@ export function ContextPanel({ detail }: { detail: ConversationDetail }) {
           <span className="tabular text-xs text-muted">{detail.evidence.length} arquivos</span>
         }
       >
+        {detail.evidence.length === 0 ? (
+          <p className="text-sm text-muted">Nenhuma evidência analisada nesta conversa.</p>
+        ) : null}
         <ul className="grid grid-cols-2 gap-2">
           {detail.evidence.map((ev) => (
             <li key={ev.id}>
@@ -275,11 +306,7 @@ export function ContextPanel({ detail }: { detail: ConversationDetail }) {
       ) : null}
 
       <Section title="Ações">
-        <div className="flex flex-col gap-2">
-          <Button variant="secondary">Encaminhar ao responsável técnico</Button>
-          <Button variant="secondary">Solicitar evidência específica</Button>
-          <Button variant="secondary">Gerar relatório de triagem</Button>
-        </div>
+        {actions ? <div className="flex flex-col gap-2">{actions}</div> : null}
         <p className="mt-3 text-xs text-muted">
           Decisões de garantia e autorizações de reparo são feitas por pessoas com alçada, no painel
           técnico.

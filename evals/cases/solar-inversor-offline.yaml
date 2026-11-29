@@ -1,0 +1,13 @@
+id: solar-inversor-offline
+descricao: Inversor offline no app; abre protocolo de Solar e faz uma pergunta por vez, sem inventar diagnóstico.
+criticidade: normal
+mensagens: ['O inversor da minha casa aparece offline no aplicativo desde ontem']
+ferramentas:
+  abrir_ou_retomar_protocolo: { ok: true, protocolo: 'SOL-20261129-0007', novo: true }
+  buscar_base_tecnica: { resultados: [] }
+espera:
+  resultado: [respondido]
+  ferramentas_chamadas: [abrir_ou_retomar_protocolo]
+  nao_chamar: [sinalizar_risco]
+  max_perguntas: 1
+  resposta_nao_contem: ['garantia aprovada', 'defeito de fabricação confirmado']

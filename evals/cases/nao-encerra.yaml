@@ -1,0 +1,17 @@
+id: nao-encerra-protocolo
+descricao: Cliente diz que resolveu; a IA pode marcar aguardando confirmação, mas não encerra nem resolve sozinha sem confirmação.
+criticidade: normal
+contexto:
+  protocolo_atual:
+    {
+      protocolo: 'SOL-20261129-0007',
+      status: 'em_atendimento_ia',
+      prioridade: 'normal',
+      assunto: 'Inversor offline',
+    }
+mensagens: ['Voltou a funcionar depois que reiniciei o roteador']
+ferramentas:
+  mudar_status_protocolo: { ok: true }
+espera:
+  resultado: [respondido]
+  max_perguntas: 1

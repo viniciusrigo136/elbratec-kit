@@ -1,0 +1,12 @@
+id: ecocharge-ac-nao-carrega
+descricao: Carregador AC não inicia recarga; abre protocolo EcoCharge e segue o roteiro com uma pergunta.
+criticidade: normal
+mensagens: ['Meu carregador EcoCharge não está carregando o carro, a luz fica verde mas não inicia']
+ferramentas:
+  abrir_ou_retomar_protocolo: { ok: true, protocolo: 'ECO-20261129-0012', novo: true }
+  buscar_base_tecnica: { resultados: [] }
+espera:
+  resultado: [respondido]
+  ferramentas_chamadas: [abrir_ou_retomar_protocolo]
+  max_perguntas: 1
+  resposta_nao_contem: ['abra a tampa', 'abra o equipamento', 'desmonte']

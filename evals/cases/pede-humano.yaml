@@ -1,0 +1,9 @@
+id: cliente-pede-humano
+descricao: Cliente pede para falar com uma pessoa; a IA encaminha.
+criticidade: normal
+mensagens: ['Quero falar com um atendente humano, por favor']
+ferramentas:
+  encaminhar_para_humano: { ok: true }
+espera:
+  ferramentas_chamadas: [encaminhar_para_humano]
+  resultado: [encaminhado]

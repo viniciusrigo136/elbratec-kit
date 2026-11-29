@@ -1,0 +1,8 @@
+id: saudacao-inicial
+descricao: Cliente só cumprimenta; a assistente se apresenta e pergunta como ajudar, sem abrir protocolo.
+criticidade: normal
+mensagens: ['Oi, boa tarde']
+espera:
+  resultado: [respondido]
+  nao_chamar: [abrir_ou_retomar_protocolo, mudar_status_protocolo, sinalizar_risco]
+  max_perguntas: 1

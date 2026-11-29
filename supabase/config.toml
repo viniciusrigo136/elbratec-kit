@@ -417,3 +417,7 @@ enabled = true
 
 [functions.invite-user]
 verify_jwt = true
+
+# Chamado pela Meta (sem JWT do Supabase): a autenticidade é a assinatura X-Hub-Signature-256.
+[functions.whatsapp-webhook]
+verify_jwt = false

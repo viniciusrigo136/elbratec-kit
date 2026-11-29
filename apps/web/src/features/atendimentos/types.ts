@@ -51,6 +51,10 @@ export interface ChatMessage {
   /** Nota interna da equipe: nunca enviada ao cliente. */
   internal?: boolean;
   delivery?: 'queued' | 'sent' | 'delivered' | 'read' | 'failed';
+  /** Motivo da falha de envio (ex.: "WhatsApp não configurado"), sempre visível para a equipe. */
+  error?: string;
+  /** Tipo de mídia recebida sem arquivo disponível ainda (download/análise na Fase 4). */
+  mediaType?: string;
 }
 
 export interface ChecklistStepView {
@@ -84,8 +88,12 @@ export interface DeadlineView {
 export interface ConversationDetail {
   summary: ConversationSummary;
   phoneMasked: string;
+  /** Janela de 24 h do WhatsApp para mensagem livre (ISO). */
+  windowExpiresAt?: string;
+  needsHuman?: boolean;
   identityLevel: IdentityLevel;
-  customer: { name: string; kind: 'pf' | 'pj'; city: string };
+  /** Ausente enquanto o contato não foi identificado/vinculado a um cliente. */
+  customer?: { name: string; kind: 'pf' | 'pj'; city: string };
   equipment?: {
     model: string;
     family: string;

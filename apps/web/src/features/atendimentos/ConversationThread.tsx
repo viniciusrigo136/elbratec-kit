@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
 import {
@@ -18,9 +18,23 @@ import { Plate } from '@/components/ui/Plate';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format';
+import { errorMessage } from '@/lib/errors';
 import type { ChatMessage, ConversationDetail } from './types';
 
-interface Props {
+export interface ThreadActions {
+  /** Envia ao cliente (só com a conversa sob seu controle). */
+  onSend?: (body: string) => Promise<unknown>;
+  /** Nota interna: nunca vai ao cliente; permitida mesmo com a IA conduzindo. */
+  onNote?: (body: string) => Promise<unknown>;
+  /** Você é o responsável humano atual (o banco exige isso para enviar). */
+  canReply?: boolean;
+  /** Ação de controle em andamento (assumir/devolver). */
+  controlBusy?: boolean;
+  /** false quando a conversa está com humano, mas não com você (ou sem responsável): mostra "Assumir". */
+  ownedByMe?: boolean;
+}
+
+interface Props extends ThreadActions {
   detail: ConversationDetail;
   onTakeOver: () => void;
   onReturnToAi: () => void;
@@ -28,9 +42,22 @@ interface Props {
   freshIds?: ReadonlySet<string>;
 }
 
-export function ConversationThread({ detail, onTakeOver, onReturnToAi, freshIds }: Props) {
+export function ConversationThread({
+  detail,
+  onTakeOver,
+  onReturnToAi,
+  freshIds,
+  onSend,
+  onNote,
+  canReply,
+  controlBusy,
+  ownedByMe,
+}: Props) {
   const { summary } = detail;
   const human = summary.controlMode === 'human';
+  const windowClosed =
+    summary.channel === 'whatsapp' &&
+    (!detail.windowExpiresAt || new Date(detail.windowExpiresAt).getTime() < Date.now());
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -49,12 +76,24 @@ export function ConversationThread({ detail, onTakeOver, onReturnToAi, freshIds 
         </div>
         {summary.protocol ? <Plate value={summary.protocol} label="Protocolo" size="sm" /> : null}
         <div className="ml-auto flex items-center gap-2">
+          {human && ownedByMe === false ? (
+            <Button variant="primary" size="sm" onClick={onTakeOver} disabled={controlBusy}>
+              <UserRound aria-hidden="true" className="size-4" />{' '}
+              {summary.controlOwner ? 'Assumir de ' + summary.controlOwner : 'Assumir conversa'}
+            </Button>
+          ) : null}
           {human ? (
-            <Button variant="secondary" size="sm" onClick={onReturnToAi}>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={onReturnToAi}
+              disabled={controlBusy || summary.riskFlag}
+              title={summary.riskFlag ? 'Conversa com risco permanece com humano' : undefined}
+            >
               <Bot aria-hidden="true" className="size-4" /> Devolver à IA
             </Button>
           ) : (
-            <Button variant="primary" size="sm" onClick={onTakeOver}>
+            <Button variant="primary" size="sm" onClick={onTakeOver} disabled={controlBusy}>
               <UserRound aria-hidden="true" className="size-4" /> Assumir conversa
             </Button>
           )}
@@ -80,8 +119,14 @@ export function ConversationThread({ detail, onTakeOver, onReturnToAi, freshIds 
               <>
                 <UserRound aria-hidden="true" className="size-4" />
                 <span>
-                  Atendimento humano: <strong>{summary.controlOwner ?? 'Você'}</strong>. A IA não
-                  envia mensagens.
+                  {ownedByMe === false && !summary.controlOwner ? (
+                    <>Aguardando um atendente assumir. A IA não envia mensagens.</>
+                  ) : (
+                    <>
+                      Atendimento humano: <strong>{summary.controlOwner ?? 'Você'}</strong>. A IA
+                      não envia mensagens.
+                    </>
+                  )}
                 </span>
               </>
             ) : (
@@ -107,7 +152,18 @@ export function ConversationThread({ detail, onTakeOver, onReturnToAi, freshIds 
       </ol>
 
       {human && detail.aiSuggestion ? <AiSuggestion text={detail.aiSuggestion} /> : null}
-      <Composer enabled={human} />
+      {onSend || onNote ? (
+        <LiveComposer
+          canReply={Boolean(human && canReply)}
+          human={human}
+          ownerName={summary.controlOwner}
+          windowClosed={windowClosed}
+          onSend={onSend}
+          onNote={onNote}
+        />
+      ) : (
+        <Composer enabled={human} />
+      )}
     </section>
   );
 }
@@ -152,6 +208,17 @@ function DeliveryIcon({ state }: { state: ChatMessage['delivery'] }) {
   );
 }
 
+const MEDIA_LABEL: Record<string, string> = {
+  image: 'Imagem recebida (análise de evidências na Fase 4)',
+  audio: 'Áudio recebido (transcrição na Fase 4)',
+  video: 'Vídeo recebido',
+  document: 'Documento recebido',
+  location: 'Localização compartilhada',
+  interactive: 'Resposta de botão',
+  reaction: 'Reação',
+  unsupported: 'Conteúdo não suportado pelo canal',
+};
+
 function MessageItem({ msg, fresh }: { msg: ChatMessage; fresh: boolean }) {
   const outgoing = msg.author === 'ai' || msg.author === 'human';
   const authorLabel =
@@ -168,9 +235,10 @@ function MessageItem({ msg, fresh }: { msg: ChatMessage; fresh: boolean }) {
       <li className="self-center">
         <div className="max-w-md rounded-control border border-dashed border-line-strong bg-surface px-3 py-2 text-sm">
           <p className="text-xs font-semibold text-muted">
-            Nota interna de {msg.authorName}, não enviada ao cliente
+            {msg.authorName ? `Nota interna de ${msg.authorName}` : 'Aviso do sistema'}, não enviada
+            ao cliente
           </p>
-          <p>{msg.body}</p>
+          <p className="whitespace-pre-wrap">{msg.body}</p>
         </div>
       </li>
     );
@@ -211,8 +279,19 @@ function MessageItem({ msg, fresh }: { msg: ChatMessage; fresh: boolean }) {
             <span className="text-xs text-muted">Ampliar imagem</span>
           </button>
         ))}
-        {msg.body ? <p>{msg.body}</p> : null}
+        {msg.mediaType && !msg.media?.length ? (
+          <p className="mb-1 inline-flex items-center gap-1.5 text-xs text-muted">
+            <FileImage aria-hidden="true" className="size-3.5" />
+            {MEDIA_LABEL[msg.mediaType] ?? 'Conteúdo não suportado'}
+          </p>
+        ) : null}
+        {msg.body ? <p className="whitespace-pre-wrap">{msg.body}</p> : null}
       </div>
+      {msg.delivery === 'failed' && msg.error ? (
+        <span role="note" className="max-w-full text-xs text-critical">
+          Não enviada: {msg.error}
+        </span>
+      ) : null}
       <span className="tabular inline-flex items-center gap-1 text-xs text-faint">
         {formatTime(msg.at)} <DeliveryIcon state={msg.delivery} />
       </span>
@@ -266,6 +345,128 @@ function Composer({ enabled }: { enabled: boolean }) {
       <Button variant="primary" size="md" disabled={!enabled} type="submit">
         <SendHorizontal aria-hidden="true" className="size-4" /> Enviar
       </Button>
+    </form>
+  );
+}
+
+/** Composer ligado ao banco: resposta ao cliente (só o responsável) ou nota interna (qualquer membro). */
+function LiveComposer({
+  canReply,
+  human,
+  ownerName,
+  windowClosed,
+  onSend,
+  onNote,
+}: {
+  canReply: boolean;
+  human: boolean;
+  ownerName?: string;
+  windowClosed: boolean;
+  onSend?: (body: string) => Promise<unknown>;
+  onNote?: (body: string) => Promise<unknown>;
+}) {
+  const [mode, setMode] = useState<'reply' | 'note'>(canReply ? 'reply' : 'note');
+  const [text, setText] = useState('');
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  useEffect(() => {
+    setMode(canReply ? 'reply' : 'note');
+  }, [canReply]);
+
+  const replyBlocked = mode === 'reply' && !canReply;
+  const hint =
+    mode === 'note' ? 'Nota interna, visível só para a equipe' : 'Escreva para o cliente';
+  const blockedReason = !human
+    ? 'Assuma a conversa para responder ao cliente.'
+    : `A conversa está com ${ownerName ?? 'outro atendente'}. Só o responsável responde ao cliente.`;
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const body = text.trim();
+    if (!body || replyBlocked) return;
+    setPending(true);
+    setError(null);
+    try {
+      await (mode === 'reply' ? onSend : onNote)?.(body);
+      setText('');
+    } catch (err) {
+      setError(err);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      aria-label="Responder"
+      className="border-t border-line bg-surface p-3 lg:px-5"
+    >
+      <div role="radiogroup" aria-label="Tipo de mensagem" className="mb-2 flex gap-1">
+        {(
+          [
+            ['reply', 'Resposta ao cliente'],
+            ['note', 'Nota interna'],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="radio"
+            aria-checked={mode === value}
+            onClick={() => setMode(value)}
+            className={cn(
+              'h-7 rounded-control px-2.5 text-xs font-medium',
+              mode === value ? 'bg-ink text-surface' : 'text-muted hover:bg-sunken hover:text-ink',
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {replyBlocked ? <p className="mb-2 text-sm text-muted">{blockedReason}</p> : null}
+      {mode === 'reply' && canReply && windowClosed ? (
+        <p role="note" className="mb-2 text-sm text-attention">
+          A janela de 24 horas do WhatsApp está fechada: a mensagem só sai com um modelo aprovado
+          pela Meta. O envio será registrado como falha até os modelos serem configurados.
+        </p>
+      ) : null}
+      <div className="flex items-end gap-2">
+        <label className="flex-1">
+          <span className="sr-only">{hint}</span>
+          <textarea
+            rows={2}
+            value={text}
+            maxLength={4000}
+            disabled={replyBlocked || pending}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) void submit(e);
+            }}
+            placeholder={replyBlocked ? 'Assuma para escrever' : hint}
+            className={cn(
+              'block max-h-40 min-h-10 w-full resize-y rounded-control border px-3 py-2 text-[15px] placeholder:text-faint disabled:bg-sunken',
+              mode === 'note'
+                ? 'border-dashed border-line-strong bg-sunken/50'
+                : 'border-line bg-surface',
+            )}
+          />
+        </label>
+        <Button
+          variant="primary"
+          size="md"
+          disabled={replyBlocked || pending || !text.trim()}
+          type="submit"
+        >
+          <SendHorizontal aria-hidden="true" className="size-4" />
+          {pending ? 'Enviando' : mode === 'note' ? 'Registrar' : 'Enviar'}
+        </Button>
+      </div>
+      {error ? (
+        <p role="alert" className="mt-2 text-sm text-critical">
+          {errorMessage(error)}
+        </p>
+      ) : null}
     </form>
   );
 }
