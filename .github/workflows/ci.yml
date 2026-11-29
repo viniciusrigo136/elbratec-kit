@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Código (lint, tipos, testes, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  banco:
+    name: Banco (migrações, RLS, concorrência) e E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Subir Supabase local
+        run: pnpm db:start
+      - name: Migrações e seed do zero
+        run: pnpm db:reset
+      - name: Tipos gerados estão atualizados
+        run: |
+          pnpm gen:types
+          git diff --exit-code packages/db-types/src/database.ts
+      - name: Testes pgTAP e concorrência (CA-01)
+        run: pnpm test:db
+      - name: Build com Supabase local
+        run: |
+          pnpm db:reset
+          pnpm env:local
+          pnpm build
+      - name: Navegador para E2E
+        run: pnpm --filter @elbratec/web exec playwright install --with-deps chromium
+      - name: E2E (vitrine + fluxo real)
+        run: pnpm e2e -- --trace off
+        env:
+          E2E_SUPABASE: '1'
