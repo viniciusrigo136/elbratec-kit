@@ -45,6 +45,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Navegador (E2E e PDF de triagem do worker)
+        run: pnpm --filter @elbratec/web exec playwright install --with-deps chromium
       - name: Subir Supabase local
         run: pnpm db:start
       - name: Migrações e seed do zero
@@ -64,14 +66,12 @@ jobs:
         run: node apps/worker/scripts/ingestao-ponta-a-ponta.mjs
       - name: Atendimento de ponta a ponta (webhook → fila → worker → saída), sem credenciais externas
         run: node apps/worker/scripts/atendimento-ponta-a-ponta.mjs
-      - name: Turno da IA contra o banco real (provedor roteirizado de teste)
+      - name: Worker contra o banco real (IA e visão roteirizadas de teste, PDF real)
         run: pnpm --filter @elbratec/worker test
         env:
           INTEGRATION: '1'
       - name: Worker em segundo plano para os testes E2E
         run: nohup pnpm --filter @elbratec/worker dev > worker.log 2>&1 &
-      - name: Navegador para E2E
-        run: pnpm --filter @elbratec/web exec playwright install --with-deps chromium
       - name: E2E (vitrine + fluxo real)
         run: pnpm e2e -- --trace off
         env:

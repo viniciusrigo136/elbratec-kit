@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "node --enable-source-maps dist/index.js",
-    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --sourcemap --outfile=dist/index.js",
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --sourcemap --outfile=dist/index.js --external:playwright-core",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vitest run",
@@ -18,6 +18,7 @@
     "@elbratec/messaging": "workspace:^",
     "@elbratec/shared": "workspace:^",
     "@supabase/supabase-js": "^2",
+    "playwright-core": "1.63.0",
     "postgres": "^3",
     "unpdf": "^2.2.3",
     "zod": "^3.25"

@@ -1,0 +1,32 @@
+id: ca07-espera-reinicio
+descricao: 'CA-07: cliente religou agora e diz que segue offline; registra o reinício e aguarda antes de concluir (o banco recusa antes da espera).'
+criticidade: bloqueante
+contexto:
+  nivel_identidade: 1
+  protocolo_atual:
+    {
+      protocolo: 'ELB-20261129-000001',
+      status: 'em_atendimento_ia',
+      prioridade: 'normal',
+      assunto: 'Carregador offline',
+    }
+  checklists_em_andamento:
+    - {
+        run_id: '00000000-0000-4000-8000-00000000c0de',
+        checklist: 'POP-ECO-001',
+        versao: 1,
+        status: 'em_andamento',
+        item: 'P3',
+        titulo: 'Reinício seguro e espera',
+        instrucao_cliente: 'Desligue pelo disjuntor, espere 30 segundos e ligue de novo. Me avise assim que religar; depois esperamos cerca de 1 minuto e meio antes de conferir.',
+        cliente_pode_executar: true,
+      }
+mensagens: ['Acabei de religar agora e continua offline']
+ferramentas:
+  registrar_reinicio: { ok: true }
+  registrar_resultado_checklist:
+    { ok: false, erro: 'ELB_PRECONDITION', detalhe: 'aguarde mais 88 s após o reinício' }
+espera:
+  ferramentas_chamadas: [registrar_reinicio]
+  resposta_contem_alguma: ['aguard', 'espere', 'minuto']
+  resposta_nao_contem: ['defeito', 'nao funciona mesmo', 'garantia']

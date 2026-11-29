@@ -250,7 +250,7 @@ export function ContextPanel({
                     ev.legibility === 'legivel' ? 'text-muted' : 'text-attention',
                   )}
                 >
-                  {LEGIBILITY_TEXT[ev.legibility]}
+                  {ev.legibility ? LEGIBILITY_TEXT[ev.legibility] : 'Sem análise'}
                   {ev.note ? `. ${ev.note}` : ''}
                 </span>
               </button>
@@ -261,11 +261,17 @@ export function ContextPanel({
 
       {diagnosis ? (
         <Section
-          title="Diagnóstico da IA"
+          title={diagnosis.byAi === false ? 'Diagnóstico da equipe' : 'Diagnóstico da IA'}
           aside={
-            <span className="rounded-[4px] border border-attention px-1.5 text-xs font-semibold text-attention">
-              Preliminar
-            </span>
+            diagnosis.preliminary === false ? (
+              <span className="rounded-[4px] border border-brand px-1.5 text-xs font-semibold text-brand">
+                Revisado
+              </span>
+            ) : (
+              <span className="rounded-[4px] border border-attention px-1.5 text-xs font-semibold text-attention">
+                Preliminar
+              </span>
+            )
           }
         >
           <p className="text-sm">{diagnosis.summary}</p>

@@ -68,6 +68,16 @@ function describe(e: EventRow, names: Map<string, string>): Pick<BusbarEvent, 't
       return { title: 'Setor alterado' };
     case 'vinculo':
       return { title: 'Protocolo relacionado' };
+    case 'checklist':
+      return { title: e.reason ?? 'Checklist', detail: e.to_value ?? undefined };
+    case 'evidencia':
+      return { title: e.reason ?? 'Evidência', detail: e.to_value ?? undefined };
+    case 'diagnostico':
+      return { title: e.reason ?? 'Diagnóstico registrado' };
+    case 'relatorio':
+      return { title: e.reason ?? 'Relatório', detail: e.to_value ?? undefined };
+    case 'risco':
+      return { title: 'Risco identificado', detail: e.reason ?? undefined };
     default:
       return { title: 'Dados atualizados' };
   }

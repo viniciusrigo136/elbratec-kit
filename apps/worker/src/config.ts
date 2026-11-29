@@ -13,6 +13,8 @@ const schema = z.object({
   DATABASE_URL_AI_WORKER: z.string().url().optional(),
   SUPABASE_URL: z.string().url().optional(),
   SUPABASE_SECRET_KEY: z.string().min(1).optional(),
+  /** Chromium para gerar PDFs (opcional; sem ele o Playwright procura o navegador instalado). */
+  CHROMIUM_PATH: z.string().min(1).optional(),
   WORKER_POLL_MS: z.coerce.number().int().min(200).max(60000).default(2000),
   WORKER_VISIBILITY_SECONDS: z.coerce.number().int().min(30).max(3600).default(300),
   WORKER_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(20).default(5),

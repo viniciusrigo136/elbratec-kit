@@ -194,7 +194,7 @@ function usePortalData(userId: string) {
   return useQuery({
     queryKey: ['portal', userId],
     queryFn: async () => {
-      const [memberships, tickets, conversation] = await Promise.all([
+      const [memberships, tickets, conversation, requests] = await Promise.all([
         supabase!
           .from('customer_memberships')
           .select('customers(legal_name, trade_name)')
@@ -211,16 +211,23 @@ function usePortalData(userId: string) {
           .eq('external_ref', userId)
           .eq('status', 'aberta')
           .maybeSingle(),
+        // Pendências de evidência dos protocolos do cliente (o banco filtra pelo vínculo)
+        supabase!
+          .from('evidence_requests')
+          .select('id, ticket_id, reason, evidence_types(name, guidance)')
+          .eq('status', 'aberta'),
       ]);
       if (memberships.error) throw memberships.error;
       if (tickets.error) throw tickets.error;
       if (conversation.error) throw conversation.error;
+      if (requests.error) throw requests.error;
       return {
         customers: (memberships.data ?? [])
           .map((m) => m.customers?.trade_name || m.customers?.legal_name)
           .filter(Boolean),
         tickets: tickets.data ?? [],
         conversationId: conversation.data?.id ?? null,
+        requests: requests.data ?? [],
       };
     },
   });
@@ -267,6 +274,16 @@ function PortalSignedIn({ userId }: { userId: string }) {
                 <p className="tabular text-xs text-muted">
                   Atualizado em {formatDateTime(t.updated_at)}
                 </p>
+                {d.requests
+                  .filter((r) => r.ticket_id === t.id)
+                  .map((r) => (
+                    <p key={r.id} className="rounded-control bg-attention-tint px-3 py-2 text-sm">
+                      <strong>Pendente: {r.evidence_types?.name}</strong>
+                      <span className="block text-muted">
+                        {r.evidence_types?.guidance ?? r.reason}
+                      </span>
+                    </p>
+                  ))}
                 {t.status !== 'encerrado' ? <PortalUpload ticketId={t.id} /> : null}
               </li>
             ))}

@@ -1,6 +1,6 @@
 # Roadmap e critérios de aceitação por fase
 
-Fase atual: **Fase 4 — Diagnóstico** (Fases 0 a 3 concluídas em 29/11/2026, ver `docs/fases/`).
+Fase atual: **Fase 5 — Garantias e assistência** (Fases 0 a 4 concluídas em 29/11/2026, ver `docs/fases/`).
 
 Cada fase termina com: migrações revisáveis, testes verdes, docs atualizadas, relatório da fase em `docs/fases/FASE_N.md` (o que foi entregue, evidência de testes, o que ficou pendente e por quê).
 
@@ -26,12 +26,12 @@ Migrações 0013–0016 (implementado; ver `docs/fases/FASE_3.md`). Webhook What
 
 ## Fase 4 — Diagnóstico
 
-Migrações a partir de 0017. Construtor `/checklists` (versões, aprovação), motor de regras, templates AC/DC/POP-ECO-001, análise de evidências por visão, transcrição, quadros de vídeo, diagnóstico preliminar, relatório de triagem PDF.
+Migrações 0017–0018 (implementado; ver `docs/fases/FASE_4.md`). Construtor `/checklists` (versões, aprovação), motor de regras, templates AC/DC/POP-ECO-001, análise de evidências por visão, transcrição, quadros de vídeo, diagnóstico preliminar, relatório de triagem PDF.
 **Aceite:** CA-04, CA-05, CA-06, CA-07, CA-09; versão nova não altera execuções antigas; relatório marcado preliminar.
 
 ## Fase 5 — Garantias e assistência
 
-Migrações 0017–0018 (parcial). Políticas de garantia, claims, pareceres assinados, decisões com alçada, fila "Decisões de hoje", SLA completo com escalonamento, `/assistencia`, `/rma`, `/visitas`, OS, `/tecnicos`, automações com histórico/pausa/limites.
+Migrações a partir de 0019. Políticas de garantia, claims, pareceres assinados, decisões com alçada, fila "Decisões de hoje", SLA completo com escalonamento, `/assistencia`, `/rma`, `/visitas`, OS, `/tecnicos`, automações com histórico/pausa/limites.
 **Aceite:** CA-10, CA-11, CA-19; IA não consegue decidir garantia (teste de privilégio); prazo legal intocado por mudanças de status.
 
 ## Fase 6 — Gestão de equipamentos e indicadores

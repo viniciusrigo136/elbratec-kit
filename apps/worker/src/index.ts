@@ -1,6 +1,6 @@
 import postgres from 'postgres';
 import { createClient } from '@supabase/supabase-js';
-import { embeddingProviderFromEnv, llmFromEnv } from '@elbratec/ai';
+import { embeddingProviderFromEnv, llmFromEnv, visionFromEnv } from '@elbratec/ai';
 import { metaProviderFromEnv } from '@elbratec/messaging';
 import { loadConfig } from './config';
 import { createLogger } from './logger';
@@ -10,6 +10,9 @@ import { processWebhookEvent } from './atendimento/inbound';
 import { handleAiTurn } from './atendimento/ai-turn';
 import { dispatchOutbox } from './atendimento/outbox';
 import { reportIntegrations } from './atendimento/integrations';
+import { downloadPendingMedia } from './atendimento/media-download';
+import { analyzeAttachment } from './diagnostico/media';
+import { chromiumRenderer, generateReport } from './diagnostico/report';
 
 const config = loadConfig();
 const logger = createLogger(config.LOG_LEVEL);
@@ -44,13 +47,17 @@ async function main() {
   const embeddings = embeddingProviderFromEnv(process.env);
   const llm = llmFromEnv(process.env);
   const whatsapp = metaProviderFromEnv(process.env);
+  const vision = visionFromEnv(process.env);
+  const pdf = await chromiumRenderer(config.CHROMIUM_PATH);
   logger.info('worker iniciado', {
-    filas: ['docs_ingest', 'inbound', 'ai_inbound', 'outbox'],
+    filas: ['docs_ingest', 'inbound', 'ai_inbound', 'outbox', 'media_process', 'reports'],
+    visao: vision ? vision.provider : 'não configurada (análise humana)',
+    pdf: pdf ? 'disponível' : 'indisponível (Chromium não encontrado)',
     ia: llm ? llm.provider : 'não configurada (conversas vão para atendentes)',
     whatsapp: whatsapp ? 'configurado' : 'não configurado',
     embeddings: embeddings ? embeddings.model : 'não configurado (busca lexical)',
   });
-  await reportIntegrations(jobSql, { llm, embeddings, whatsapp });
+  await reportIntegrations(jobSql, { llm, embeddings, whatsapp, vision });
 
   let stopping = false;
   const stop = () => {
@@ -103,6 +110,41 @@ async function main() {
         },
       }),
     outbox: async () => (await dispatchOutbox(jobSql, whatsapp, logger)) > 0,
+    whatsapp_media: async () =>
+      (await downloadPendingMedia({ sql: jobSql, storage, whatsapp, logger })) > 0,
+    media: () =>
+      processOne({
+        name: 'media_process',
+        maxAttempts: max,
+        logger,
+        read: async () => (await aiSql<QueueMsg[]>`select * from ai_api.media_read(300, 1)`)[0],
+        finish: async (id, ok, err, dead) => {
+          await aiSql`select ai_api.media_finish(${id}, ${ok}, ${err}, ${dead})`;
+        },
+        handle: (m) => analyzeAttachment({ sql: aiSql, storage, vision, logger }, m.message),
+        onDead: async (m, error) => {
+          const a = (m.message as { attachment_id?: string }).attachment_id;
+          if (a)
+            await aiSql`select ai_api.attachment_analysis_status(${a}, 'erro', ${error.slice(0, 300)})`;
+        },
+      }),
+    reports: () =>
+      processOne({
+        name: 'reports',
+        maxAttempts: max,
+        logger,
+        read: async () =>
+          (await jobSql<QueueMsg[]>`select * from jobs_api.queue_read('reports', 180, 1)`)[0],
+        finish: async (id, ok, err, dead) => {
+          await jobSql`select jobs_api.queue_finish('reports', ${id}, ${ok}, ${err}, ${dead})`;
+        },
+        handle: (m) => generateReport({ sql: jobSql, storage, render: pdf, logger }, m.message),
+        onDead: async (m, error) => {
+          const r = (m.message as { report_id?: string }).report_id;
+          if (r)
+            await jobSql`select jobs_api.report_done(${r}, ${null}, false, ${error.slice(0, 300)})`;
+        },
+      }),
   };
 
   if (once) {
@@ -121,7 +163,14 @@ async function main() {
     while (!stopping) {
       try {
         const worked = await step();
-        if (!worked) await sleep(name === 'outbox' ? 1000 : config.WORKER_POLL_MS);
+        if (!worked)
+          await sleep(
+            name === 'outbox'
+              ? 1000
+              : name === 'whatsapp_media'
+                ? config.WORKER_POLL_MS * 5
+                : config.WORKER_POLL_MS,
+          );
       } catch (e) {
         logger.error(`erro no laço ${name}`, { error: String(e) });
         await sleep(config.WORKER_POLL_MS * 2);
@@ -129,7 +178,7 @@ async function main() {
     }
   });
   const heartbeat = setInterval(
-    () => reportIntegrations(jobSql, { llm, embeddings, whatsapp }).catch(() => undefined),
+    () => reportIntegrations(jobSql, { llm, embeddings, whatsapp, vision }).catch(() => undefined),
     5 * 60_000,
   );
   await Promise.all(loops);
