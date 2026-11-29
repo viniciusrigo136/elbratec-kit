@@ -65,9 +65,9 @@ describe.skipIf(!enabled)('turno da IA no banco real', () => {
     }
     const llm = new TakeoverDuringCall([{ stop_reason: 'end_turn', content: [text('Resposta automática que não pode sair')] }]);
     await handleAiTurn(ai, llm, j, logger);
-    const [{ n }] = await admin<{ n: number }[]>`select count(*)::int as n from public.messages
+    const [row] = await admin<{ n: number }[]>`select count(*)::int as n from public.messages
       where conversation_id = ${j.conversation_id} and author_kind = 'ai' and body like 'Resposta automática que não pode sair%' and status <> 'cancelled'`;
-    expect(n).toBe(0);
+    expect(row?.n).toBe(0);
     const [run] = await admin`select outcome from public.ai_runs where message_id = ${j.message_id}`;
     expect(run).toMatchObject({ outcome: 'descartado_controle' });
   });
