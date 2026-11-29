@@ -70,7 +70,13 @@ test('checklist no protocolo: DHCP falhou → P4; espera após reinício; diagn�
     .selectOption({ label: 'Etiqueta com modelo e número de série' });
   await page.getByLabel('Por quê').fill('Confirmar série do carregador');
   await page.getByRole('button', { name: 'Registrar pendência' }).click();
-  await expect(page.getByText('Confirmar série do carregador')).toBeVisible();
+  // aparece na lista de pendências e no histórico do protocolo
+  await expect(
+    page
+      .locator('li')
+      .filter({ hasText: 'Confirmar série do carregador' })
+      .filter({ has: page.getByRole('button', { name: 'Cancelar' }) }),
+  ).toBeVisible();
 
   await page.getByRole('button', { name: 'Registrar diagnóstico' }).click();
   await page.getByLabel('Categoria').selectOption({ label: 'Rede / OCPP' });
