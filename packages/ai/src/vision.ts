@@ -7,9 +7,24 @@ import type { LlmConfig } from './llm';
  * pós-processada de forma determinística: o que a regra exige não depende do modelo obedecer.
  */
 export const EVIDENCE_TYPES = [
-  'foto_geral', 'etiqueta', 'display_led', 'cabo_conector', 'entorno_ventilacao', 'quadro_fechado', 'tela_app',
-  'status_ocpp', 'parametros_rede', 'tela_veiculo', 'video_ocorrencia', 'nota_fiscal', 'comissionamento', 'diagrama',
-  'logs', 'historico_manutencao', 'foto_interna', 'medicao',
+  'foto_geral',
+  'etiqueta',
+  'display_led',
+  'cabo_conector',
+  'entorno_ventilacao',
+  'quadro_fechado',
+  'tela_app',
+  'status_ocpp',
+  'parametros_rede',
+  'tela_veiculo',
+  'video_ocorrencia',
+  'nota_fiscal',
+  'comissionamento',
+  'diagrama',
+  'logs',
+  'historico_manutencao',
+  'foto_interna',
+  'medicao',
 ] as const;
 
 const nullableString = z.string().max(300).nullable();
@@ -41,16 +56,42 @@ const strArr = { type: 'array', items: { type: 'string' } };
 export const EVIDENCE_REVIEW_JSON_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['tipo_evidencia', 'legibilidade', 'campos_extraidos', 'incertezas', 'riscos_visiveis', 'contem_credencial',
-    'compativel_com_cadastro', 'divergencias', 'confianca', 'pedido_complemento'],
+  required: [
+    'tipo_evidencia',
+    'legibilidade',
+    'campos_extraidos',
+    'incertezas',
+    'riscos_visiveis',
+    'contem_credencial',
+    'compativel_com_cadastro',
+    'divergencias',
+    'confianca',
+    'pedido_complemento',
+  ],
   properties: {
     tipo_evidencia: { type: ['string', 'null'], enum: [...EVIDENCE_TYPES, null] },
     legibilidade: { type: 'string', enum: ['legivel', 'parcial', 'ilegivel'] },
     campos_extraidos: {
       type: 'object',
       additionalProperties: false,
-      required: ['modelo', 'serie', 'firmware', 'potencia', 'codigo_erro', 'leds_display', 'status_conexao'],
-      properties: { modelo: str, serie: str, firmware: str, potencia: str, codigo_erro: str, leds_display: str, status_conexao: str },
+      required: [
+        'modelo',
+        'serie',
+        'firmware',
+        'potencia',
+        'codigo_erro',
+        'leds_display',
+        'status_conexao',
+      ],
+      properties: {
+        modelo: str,
+        serie: str,
+        firmware: str,
+        potencia: str,
+        codigo_erro: str,
+        leds_display: str,
+        status_conexao: str,
+      },
     },
     incertezas: strArr,
     riscos_visiveis: strArr,
@@ -91,17 +132,31 @@ export interface VisionAnalyzer {
 
 /** Garantias determinísticas sobre a saída do modelo (CA-04, RN-42). */
 export function normalizeReview(r: EvidenceReview): EvidenceReview {
-  const vazio = { modelo: null, serie: null, firmware: null, potencia: null, codigo_erro: null, leds_display: null, status_conexao: null };
-  const out = { ...r, campos_extraidos: r.legibilidade === 'ilegivel' ? vazio : r.campos_extraidos };
+  const vazio = {
+    modelo: null,
+    serie: null,
+    firmware: null,
+    potencia: null,
+    codigo_erro: null,
+    leds_display: null,
+    status_conexao: null,
+  };
+  const out = {
+    ...r,
+    campos_extraidos: r.legibilidade === 'ilegivel' ? vazio : r.campos_extraidos,
+  };
   if (out.legibilidade === 'ilegivel' && !out.pedido_complemento)
-    out.pedido_complemento = 'Envie uma nova foto de perto, com boa luz e sem reflexo, com todo o texto visível.';
+    out.pedido_complemento =
+      'Envie uma nova foto de perto, com boa luz e sem reflexo, com todo o texto visível.';
   if (out.legibilidade === 'ilegivel') out.compativel_com_cadastro = null;
   return out;
 }
 
 /** Campos com valor (o banco guarda só o que foi lido). */
 export function extractedFields(r: EvidenceReview): Record<string, string> {
-  return Object.fromEntries(Object.entries(r.campos_extraidos).filter(([, v]) => typeof v === 'string' && v.trim() !== '')) as Record<string, string>;
+  return Object.fromEntries(
+    Object.entries(r.campos_extraidos).filter(([, v]) => typeof v === 'string' && v.trim() !== ''),
+  ) as Record<string, string>;
 }
 
 export class AnthropicVision implements VisionAnalyzer {
@@ -117,7 +172,10 @@ export class AnthropicVision implements VisionAnalyzer {
         {
           role: 'user',
           content: [
-            { type: 'image', source: { type: 'base64', media_type: input.image.mediaType, data: input.image.data } },
+            {
+              type: 'image',
+              source: { type: 'base64', media_type: input.image.mediaType, data: input.image.data },
+            },
             {
               type: 'text',
               text: `<pedido>${input.tipoPedido ?? 'não informado'}</pedido>\n<cadastro>${JSON.stringify(input.cadastro ?? {})}</cadastro>\nAnalise a imagem.`,
@@ -125,13 +183,26 @@ export class AnthropicVision implements VisionAnalyzer {
           ],
         },
       ],
-      output_config: { effort: cfg.effort, format: { type: 'json_schema', schema: EVIDENCE_REVIEW_JSON_SCHEMA as unknown as Record<string, unknown> } },
-      ...(cfg.fallbacks ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: cfg.fallbacks } : {}),
+      output_config: {
+        effort: cfg.effort,
+        format: {
+          type: 'json_schema',
+          schema: EVIDENCE_REVIEW_JSON_SCHEMA as unknown as Record<string, unknown>,
+        },
+      },
+      ...(cfg.fallbacks
+        ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: cfg.fallbacks }
+        : {}),
     });
     if (res.stop_reason === 'refusal') throw new Error('análise recusada pelo provedor');
-    const text = res.content.find((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text')?.text ?? '';
+    const text =
+      res.content.find((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text')?.text ?? '';
     const review = normalizeReview(EvidenceReview.parse(JSON.parse(text)));
-    return { review, model: res.model, usage: { input: res.usage.input_tokens, output: res.usage.output_tokens } };
+    return {
+      review,
+      model: res.model,
+      usage: { input: res.usage.input_tokens, output: res.usage.output_tokens },
+    };
   }
 }
 

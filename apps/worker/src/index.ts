@@ -110,7 +110,8 @@ async function main() {
         },
       }),
     outbox: async () => (await dispatchOutbox(jobSql, whatsapp, logger)) > 0,
-    whatsapp_media: async () => (await downloadPendingMedia({ sql: jobSql, storage, whatsapp, logger })) > 0,
+    whatsapp_media: async () =>
+      (await downloadPendingMedia({ sql: jobSql, storage, whatsapp, logger })) > 0,
     media: () =>
       processOne({
         name: 'media_process',
@@ -123,7 +124,8 @@ async function main() {
         handle: (m) => analyzeAttachment({ sql: aiSql, storage, vision, logger }, m.message),
         onDead: async (m, error) => {
           const a = (m.message as { attachment_id?: string }).attachment_id;
-          if (a) await aiSql`select ai_api.attachment_analysis_status(${a}, 'erro', ${error.slice(0, 300)})`;
+          if (a)
+            await aiSql`select ai_api.attachment_analysis_status(${a}, 'erro', ${error.slice(0, 300)})`;
         },
       }),
     reports: () =>
@@ -131,14 +133,16 @@ async function main() {
         name: 'reports',
         maxAttempts: max,
         logger,
-        read: async () => (await jobSql<QueueMsg[]>`select * from jobs_api.queue_read('reports', 180, 1)`)[0],
+        read: async () =>
+          (await jobSql<QueueMsg[]>`select * from jobs_api.queue_read('reports', 180, 1)`)[0],
         finish: async (id, ok, err, dead) => {
           await jobSql`select jobs_api.queue_finish('reports', ${id}, ${ok}, ${err}, ${dead})`;
         },
         handle: (m) => generateReport({ sql: jobSql, storage, render: pdf, logger }, m.message),
         onDead: async (m, error) => {
           const r = (m.message as { report_id?: string }).report_id;
-          if (r) await jobSql`select jobs_api.report_done(${r}, ${null}, false, ${error.slice(0, 300)})`;
+          if (r)
+            await jobSql`select jobs_api.report_done(${r}, ${null}, false, ${error.slice(0, 300)})`;
         },
       }),
   };
@@ -159,7 +163,14 @@ async function main() {
     while (!stopping) {
       try {
         const worked = await step();
-        if (!worked) await sleep(name === 'outbox' ? 1000 : name === 'whatsapp_media' ? config.WORKER_POLL_MS * 5 : config.WORKER_POLL_MS);
+        if (!worked)
+          await sleep(
+            name === 'outbox'
+              ? 1000
+              : name === 'whatsapp_media'
+                ? config.WORKER_POLL_MS * 5
+                : config.WORKER_POLL_MS,
+          );
       } catch (e) {
         logger.error(`erro no laço ${name}`, { error: String(e) });
         await sleep(config.WORKER_POLL_MS * 2);

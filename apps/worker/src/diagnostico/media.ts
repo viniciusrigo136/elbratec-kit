@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import type { Sql } from 'postgres';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { extractedFields, isRetryableLlmError, type VisionAnalyzer, type VisionInput } from '@elbratec/ai';
+import {
+  extractedFields,
+  isRetryableLlmError,
+  type VisionAnalyzer,
+  type VisionInput,
+} from '@elbratec/ai';
 import type { Logger } from '../logger';
 
 export const MediaPayload = z.object({ attachment_id: z.string().uuid() });
@@ -19,20 +24,44 @@ interface AnalysisInfo {
   tipo_pedido: string | null;
   cadastro: Record<string, unknown> | null;
   analisado: boolean;
-  modelo: { provider: string; model: string; params: { effort?: string; max_tokens?: number; fallbacks?: string | null } } | null;
+  modelo: {
+    provider: string;
+    model: string;
+    params: { effort?: string; max_tokens?: number; fallbacks?: string | null };
+  } | null;
 }
 
 /** Decide o que fazer com um anexo antes de chamar qualquer provedor (testável sem rede). */
-export function analysisPlan(info: Pick<AnalysisInfo, 'mime' | 'tamanho'>, vision: VisionAnalyzer | null):
+export function analysisPlan(
+  info: Pick<AnalysisInfo, 'mime' | 'tamanho'>,
+  vision: VisionAnalyzer | null,
+):
   | { kind: 'analisar' }
   | { kind: 'status'; status: 'nao_configurado' | 'nao_suportado'; motivo: string } {
   if (info.mime.startsWith('audio/') || info.mime.startsWith('video/'))
-    return { kind: 'status', status: 'nao_configurado', motivo: 'transcrição de áudio e análise de vídeo sem provedor definido (D-03)' };
+    return {
+      kind: 'status',
+      status: 'nao_configurado',
+      motivo: 'transcrição de áudio e análise de vídeo sem provedor definido (D-03)',
+    };
   if (!IMAGE_TYPES.has(info.mime))
-    return { kind: 'status', status: 'nao_suportado', motivo: `análise automática indisponível para ${info.mime}: avaliação humana` };
+    return {
+      kind: 'status',
+      status: 'nao_suportado',
+      motivo: `análise automática indisponível para ${info.mime}: avaliação humana`,
+    };
   if (info.tamanho > MAX_IMAGE_BYTES)
-    return { kind: 'status', status: 'nao_suportado', motivo: 'imagem acima de 5 MB: avaliação humana' };
-  if (!vision) return { kind: 'status', status: 'nao_configurado', motivo: 'análise de imagens não configurada' };
+    return {
+      kind: 'status',
+      status: 'nao_suportado',
+      motivo: 'imagem acima de 5 MB: avaliação humana',
+    };
+  if (!vision)
+    return {
+      kind: 'status',
+      status: 'nao_configurado',
+      motivo: 'análise de imagens não configurada',
+    };
   return { kind: 'analisar' };
 }
 
@@ -43,7 +72,9 @@ export async function analyzeAttachment(
 ) {
   const { sql, storage, vision, logger } = deps;
   const { attachment_id } = MediaPayload.parse(payload);
-  const [row] = await sql<{ r: AnalysisInfo | null }[]>`select ai_api.attachment_for_analysis(${attachment_id}) as r`;
+  const [row] = await sql<
+    { r: AnalysisInfo | null }[]
+  >`select ai_api.attachment_for_analysis(${attachment_id}) as r`;
   const info = row?.r;
   if (!info || info.analisado) return;
 
@@ -63,7 +94,10 @@ export async function analyzeAttachment(
   try {
     const res = await vision!.analyze(
       {
-        image: { data: bytes.toString('base64'), mediaType: info.mime as VisionInput['image']['mediaType'] },
+        image: {
+          data: bytes.toString('base64'),
+          mediaType: info.mime as VisionInput['image']['mediaType'],
+        },
         tipoPedido: info.tipo_pedido,
         cadastro: info.cadastro,
       },
@@ -71,7 +105,8 @@ export async function analyzeAttachment(
         model: m.model,
         maxTokens: m.params.max_tokens ?? 4000,
         effort: (m.params.effort ?? 'medium') as 'medium',
-        fallbacks: m.params.fallbacks === undefined || m.params.fallbacks === 'default' ? 'default' : null,
+        fallbacks:
+          m.params.fallbacks === undefined || m.params.fallbacks === 'default' ? 'default' : null,
       },
     );
     const review = { ...res.review, campos_extraidos: extractedFields(res.review) };

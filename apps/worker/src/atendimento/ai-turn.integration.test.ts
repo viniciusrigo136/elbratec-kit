@@ -143,21 +143,39 @@ describe.skipIf(!enabled)('turno da IA no banco real', () => {
     await reset(j0.conversation_id);
     const j = await inbound('Ele está no Wi-Fi e funcionava antes');
     // protocolo + checklist iniciados pela IA nesta conversa
-    const [t] = await ai`select ai_api.open_or_resume_ticket(${j.conversation_id}, 'ecocharge', 'SUP', 'Carregador offline', 'teste') as r`;
+    const [t] =
+      await ai`select ai_api.open_or_resume_ticket(${j.conversation_id}, 'ecocharge', 'SUP', 'Carregador offline', 'teste') as r`;
     expect(t?.r).toBeTruthy();
     const [st] = await ai<{ r: { ok: boolean; passo: { run_id: string; item: string } } }[]>`
       select ai_api.checklist_start(${j.conversation_id}, 'POP-ECO-001') as r`;
     expect(st!.r.passo.item).toBe('P0');
     const llm = new MockScriptedLlm([
-      { stop_reason: 'tool_use', content: [toolUse('t1', 'registrar_resultado_checklist', {
-        execucao: st!.r.passo.run_id, item: 'P0', resultado: 'aprovado', observacao: 'Wi-Fi, parou após troca do roteador', fatos: [{ nome: 'conexao', valor: 'wifi' }],
-      })] },
-      { stop_reason: 'end_turn', content: [text('Obrigado. No app, confira se o nome da rede Wi-Fi está correto.')] },
+      {
+        stop_reason: 'tool_use',
+        content: [
+          toolUse('t1', 'registrar_resultado_checklist', {
+            execucao: st!.r.passo.run_id,
+            item: 'P0',
+            resultado: 'aprovado',
+            observacao: 'Wi-Fi, parou após troca do roteador',
+            fatos: [{ nome: 'conexao', valor: 'wifi' }],
+          }),
+        ],
+      },
+      {
+        stop_reason: 'end_turn',
+        content: [text('Obrigado. No app, confira se o nome da rede Wi-Fi está correto.')],
+      },
     ]);
-    const { ctx } = (await ai<{ ctx: { checklists_em_andamento: unknown[]; control_version: number } }[]>`select ai_api.context(${j.conversation_id}) as ctx`)[0]!;
+    const { ctx } = (
+      await ai<
+        { ctx: { checklists_em_andamento: unknown[]; control_version: number } }[]
+      >`select ai_api.context(${j.conversation_id}) as ctx`
+    )[0]!;
     expect(ctx.checklists_em_andamento).toHaveLength(1);
     await handleAiTurn(ai, llm, { ...j, control_version: ctx.control_version }, logger);
-    const [run] = await admin`select current_item_code, facts ->> 'conexao' as conexao, started_by_kind from public.checklist_runs where id = ${st!.r.passo.run_id}`;
+    const [run] =
+      await admin`select current_item_code, facts ->> 'conexao' as conexao, started_by_kind from public.checklist_runs where id = ${st!.r.passo.run_id}`;
     expect(run).toMatchObject({ current_item_code: 'P1', conexao: 'wifi', started_by_kind: 'ai' });
     // o contexto do modelo trouxe o passo atual e a instrução para o cliente
     const sys = llm.requests[0]!.messages.at(-1)!;

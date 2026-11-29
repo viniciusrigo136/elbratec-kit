@@ -39,6 +39,7 @@ pnpm worker:dev                # worker de jobs (pgmq): sem ele documentos ficam
 node apps/worker/scripts/ingestao-ponta-a-ponta.mjs   # teste real de ingestão (upload → fila → worker → busca)
 node apps/worker/scripts/atendimento-ponta-a-ponta.mjs # webhook → fila → worker → saída, sem credenciais externas
 INTEGRATION=1 pnpm --filter @elbratec/worker test     # turno da IA contra o banco local (provedor roteirizado de teste)
+node scripts/build-checklist-seed.mjs  # checklists/definicoes.mjs → supabase/seed_checklists.sql (rascunhos)
 pnpm eval -- --seco            # valida evals/cases; sem --seco roda o modelo (exige ANTHROPIC_API_KEY) e grava ai_eval_runs
 supabase functions serve       # Edge Functions locais
 pnpm lint && pnpm typecheck && pnpm test && pnpm build && E2E_SUPABASE=1 pnpm e2e -- --trace off

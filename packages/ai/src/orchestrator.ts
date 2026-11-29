@@ -111,16 +111,25 @@ function checklistLines(ctx: ConversationContext): string[] {
         (c.cliente_pode_executar
           ? `Instrução para o cliente: ${c.instrucao_cliente ?? '(sem texto)'}.`
           : 'Este passo é só para profissional: ofereça análise profissional e encaminhe; não oriente o cliente a fazer.') +
-        (c.status === 'aguardando_profissional' ? ' Aguardando profissional: não continue o roteiro com o cliente.' : ''),
+        (c.status === 'aguardando_profissional'
+          ? ' Aguardando profissional: não continue o roteiro com o cliente.'
+          : ''),
     );
   }
   if (ctx.pendencias_evidencia?.length)
-    out.push(`Pendências de evidência: ${ctx.pendencias_evidencia.map((p) => `${p.tipo} (${p.motivo})`).join('; ')}.`);
+    out.push(
+      `Pendências de evidência: ${ctx.pendencias_evidencia.map((p) => `${p.tipo} (${p.motivo})`).join('; ')}.`,
+    );
   if (ctx.evidencias_analisadas?.length)
     out.push(`Evidências analisadas (preliminar): ${JSON.stringify(ctx.evidencias_analisadas)}.`);
   if (ctx.checklists_disponiveis?.length)
-    out.push(`Checklists aprovados disponíveis: ${ctx.checklists_disponiveis.map((c) => `${c.codigo} (${c.nome})`).join('; ')}.`);
-  else out.push('Nenhum checklist aprovado disponível: conduza a triagem e encaminhe à equipe quando precisar de testes.');
+    out.push(
+      `Checklists aprovados disponíveis: ${ctx.checklists_disponiveis.map((c) => `${c.codigo} (${c.nome})`).join('; ')}.`,
+    );
+  else
+    out.push(
+      'Nenhum checklist aprovado disponível: conduza a triagem e encaminhe à equipe quando precisar de testes.',
+    );
   return out;
 }
 

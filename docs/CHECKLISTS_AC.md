@@ -51,6 +51,10 @@ Medições: `"measurement": { "quantity": "tensao_fase_neutro", "unit": "V", "li
 - A execução referencia a versão congelada; nova versão não altera execuções anteriores.
 - Não repetir item com resultado final já registrado no mesmo run (salvo pedido explícito de técnico).
 
+### Estado implementado (Fase 4)
+
+Motor em `supabase/migrations/20261129200017_checklists.sql` (`private.checklist_record_internal`). Condições `when` suportadas: `result`, `facts` (igualdade), `item_result` (`"*"` = já executado), `attempts_gte_param`, `actor_kind`, `risk`; condição desconhecida nunca casa. Ações: as da lista acima. Sem regra que case: `inseguro`/`nao_realizado` → profissional; `evidencia_insuficiente` → pendência da primeira evidência do item; `pendente` → aguarda; demais → encaminhar. Só o item atual pode ser registrado (`ELB_NOT_CURRENT_ITEM`); laços de repetição são explícitos na definição (ex.: P5 → P3). A IA (`ai_api`) só registra itens com executor `cliente` (`ELB_EXECUTOR_NOT_ALLOWED`). Fatos terminados em `_em` recebem o horário do servidor. `value_lt/gt/between` ainda não existe: com limites `PENDENTE` não há avaliação automática (ADR-042). Conteúdo inicial: `checklists/definicoes.mjs` (gerar com `node scripts/build-checklist-seed.mjs`).
+
 ## 2. Checklist inicial AC
 
 | Código | Teste                   | Executor              | Método/evidência e decisão                                                                     |

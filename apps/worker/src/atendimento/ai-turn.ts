@@ -56,7 +56,9 @@ function dbTools(sql: Sql, conversationId: string): ToolExecutor {
         case 'sinalizar_risco':
           return (await sql`select ai_api.flag_risk(${conversationId}, ${f('motivo')}) as r`)[0]?.r;
         case 'iniciar_checklist':
-          return (await sql`select ai_api.checklist_start(${conversationId}, ${f('codigo')}) as r`)[0]?.r;
+          return (
+            await sql`select ai_api.checklist_start(${conversationId}, ${f('codigo')}) as r`
+          )[0]?.r;
         case 'registrar_resultado_checklist': {
           const i = input as ToolInput<'registrar_resultado_checklist'>;
           const fatos = Object.fromEntries(i.fatos.map((x) => [x.nome, x.valor]));
@@ -70,7 +72,9 @@ function dbTools(sql: Sql, conversationId: string): ToolExecutor {
             await sql`select ai_api.checklist_set_facts(${conversationId}, ${f('execucao')}, ${sql.json({ reiniciado_em: 'agora' })}) as r`
           )[0]?.r;
         case 'solicitar_evidencia':
-          return (await sql`select ai_api.request_evidence(${conversationId}, ${f('tipo')}, ${f('motivo')}) as r`)[0]?.r;
+          return (
+            await sql`select ai_api.request_evidence(${conversationId}, ${f('tipo')}, ${f('motivo')}) as r`
+          )[0]?.r;
         case 'salvar_diagnostico_preliminar': {
           const i = input as ToolInput<'salvar_diagnostico_preliminar'>;
           return (

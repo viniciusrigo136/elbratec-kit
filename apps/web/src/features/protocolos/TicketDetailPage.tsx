@@ -15,6 +15,7 @@ import { useTicket, useTicketDeadlines } from './queries';
 import { CHANNEL, useTicketTimeline } from './timeline';
 import { AssignDialog, ChangeStatusDialog, NoteForm, PriorityDialog } from './actions';
 import { Attachments } from './Attachments';
+import { TicketDiagnostico } from '@/features/diagnostico/TicketDiagnostico';
 
 export function TicketDetailPage() {
   const { ticketId } = useParams({ strict: false }) as { ticketId: string };
@@ -110,6 +111,10 @@ export function TicketDetailPage() {
               <NoteForm ticketId={t.id} />
             </Panel>
           ) : null}
+          <TicketDiagnostico
+            ticketId={t.id}
+            open={!['resolvido', 'encerrado'].includes(t.status)}
+          />
         </div>
 
         <div className="flex flex-col gap-6">

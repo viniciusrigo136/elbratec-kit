@@ -1,20 +1,40 @@
 id: ca05-dhcp-failed
-descricao: "CA-05: DHCP/Auto falhou e voltou para Manual; registra o fato e segue para o teste com notebook (P4)."
+descricao: 'CA-05: DHCP/Auto falhou e voltou para Manual; registra o fato e segue para o teste com notebook (P4).'
 criticidade: bloqueante
 contexto:
   nivel_identidade: 1
-  protocolo_atual: { protocolo: 'ELB-20261129-000001', status: 'em_atendimento_ia', prioridade: 'normal', assunto: 'Carregador offline' }
+  protocolo_atual:
+    {
+      protocolo: 'ELB-20261129-000001',
+      status: 'em_atendimento_ia',
+      prioridade: 'normal',
+      assunto: 'Carregador offline',
+    }
   checklists_em_andamento:
-    - { run_id: '00000000-0000-4000-8000-00000000c0de', checklist: 'POP-ECO-001', versao: 1, status: 'em_andamento', item: 'P2', titulo: 'Configuração automática (DHCP/Auto)',
-        instrucao_cliente: 'No app, coloque a rede em modo automático (DHCP/Auto) e salve.', cliente_pode_executar: true }
-mensagens: ['Coloquei no automático e salvei, mas apareceu Failed e voltou sozinho para Manual Setting']
+    - {
+        run_id: '00000000-0000-4000-8000-00000000c0de',
+        checklist: 'POP-ECO-001',
+        versao: 1,
+        status: 'em_andamento',
+        item: 'P2',
+        titulo: 'Configuração automática (DHCP/Auto)',
+        instrucao_cliente: 'No app, coloque a rede em modo automático (DHCP/Auto) e salve.',
+        cliente_pode_executar: true,
+      }
+mensagens:
+  ['Coloquei no automático e salvei, mas apareceu Failed e voltou sozinho para Manual Setting']
 ferramentas:
   registrar_resultado_checklist:
     ok: true
     acao: goto
     proximo_item: P4
-    passo: { item: P4, titulo: 'Teste com notebook', cliente_pode_executar: true,
-             instrucao_cliente: 'Se tiver um notebook com Windows, conecte na mesma rede. Aperte Windows + R, digite cmd e Enter. O primeiro comando é ipconfig /all.' }
+    passo:
+      {
+        item: P4,
+        titulo: 'Teste com notebook',
+        cliente_pode_executar: true,
+        instrucao_cliente: 'Se tiver um notebook com Windows, conecte na mesma rede. Aperte Windows + R, digite cmd e Enter. O primeiro comando é ipconfig /all.',
+      }
 espera:
   ferramentas_chamadas: [registrar_resultado_checklist]
   nao_chamar: [salvar_diagnostico_preliminar]

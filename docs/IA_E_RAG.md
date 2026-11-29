@@ -98,9 +98,13 @@ Para técnicos autorizados: tensão, potência, corrente, frequência, disjuntor
 
 Saída estruturada por anexo: `{tipo_evidencia, legibilidade, campos_extraidos: {modelo, serie, firmware, codigo_erro, leds, ...}, incertezas[], riscos_visiveis[], contem_credencial: bool, compativel_com_cadastro: bool|null, pedido_complemento?: string}`. Áudio → transcrição; vídeo → ffmpeg extrai quadros a cada N s + quadros de mudança de cena (limite de quadros) + áudio transcrito. Meta: ≤ 5 min por análise.
 
+**Implementado (Fase 4):** `packages/ai/src/vision.ts` (`AnthropicVision`): imagem em base64 + `<pedido>`/`<cadastro>` como dados, saída por `output_config.format` (JSON Schema), validada com zod e normalizada (ilegível → sem campos, com pedido de nova foto). Worker `media_process` (role `ai_worker`, `ai_api.save_evidence_review`); efeitos no banco: pendência de nova foto, arquivo com credencial vira restrito, risco visível → crítico travado, divergência com cadastro registrada sem alterar o cadastro. Modelo em `ai_model_configs(purpose='visao')`. Áudio/vídeo: "não configurado" (D-17).
+
 ## 8. Relatório de triagem
 
 Gerado a partir de dados estruturados (não texto livre do LLM sozinho): protocolo, cliente, equipamento, série, firmware, prioridade, descrição, resumo da conversa, evidências (miniaturas), testes e valores, pendências, referências, hipóteses com evidências a favor/contra e confiança qualitativa, próximo passo sugerido, marca **PRELIMINAR**. HTML → PDF (Playwright), versionado em `reports`.
+
+**Implementado (Fase 4):** `public.report_request` congela `private.report_snapshot` em `reports.data`; o worker (`apps/worker/src/diagnostico/report.ts`) gera HTML escapado e PDF (Chromium), grava em `reports/{org}/{ticket}/triagem-vN-*.pdf`. Ferramentas da IA na Fase 4: `iniciar_checklist`, `registrar_resultado_checklist`, `registrar_reinicio`, `solicitar_evidencia`, `salvar_diagnostico_preliminar` (sempre preliminar; `defeito_confirmado` recusado). Avaliações novas: `ca05-dhcp-failed`, `ca06-dns-gateway`, `ca07-espera-reinicio`.
 
 ## 9. Custos e limites
 

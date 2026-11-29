@@ -137,7 +137,13 @@ describe('download de mídia da Meta', async () => {
     const fake = (async (url: string) => {
       calls.push(url);
       if (url.includes('graph.facebook.com'))
-        return new Response(JSON.stringify({ url: 'https://lookaside.fbsbx.whatsapp.net/x', mime_type: 'image/jpeg; q=1', file_size: 3 }));
+        return new Response(
+          JSON.stringify({
+            url: 'https://lookaside.fbsbx.whatsapp.net/x',
+            mime_type: 'image/jpeg; q=1',
+            file_size: 3,
+          }),
+        );
       return new Response(new Uint8Array([1, 2, 3]));
     }) as unknown as typeof fetch;
     const r = await downloadMetaMedia(cfg, '1234567', fake);
@@ -146,7 +152,10 @@ describe('download de mídia da Meta', async () => {
     expect(calls).toHaveLength(2);
   });
   it('recusa URL fora dos domínios da Meta (não vaza o token)', async () => {
-    const fake = (async () => new Response(JSON.stringify({ url: 'https://evil.example.com/x', mime_type: 'image/jpeg' }))) as unknown as typeof fetch;
+    const fake = (async () =>
+      new Response(
+        JSON.stringify({ url: 'https://evil.example.com/x', mime_type: 'image/jpeg' }),
+      )) as unknown as typeof fetch;
     await expect(downloadMetaMedia(cfg, '1234567', fake)).rejects.toThrow(/inesperada/);
   });
 });

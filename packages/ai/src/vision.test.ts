@@ -1,11 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { EVIDENCE_REVIEW_JSON_SCHEMA, EvidenceReview, extractedFields, normalizeReview } from './vision';
+import {
+  EVIDENCE_REVIEW_JSON_SCHEMA,
+  EvidenceReview,
+  extractedFields,
+  normalizeReview,
+} from './vision';
 import { ToolInputs, TOOL_DEFINITIONS } from './tools';
 
 const base: EvidenceReview = {
   tipo_evidencia: 'etiqueta',
   legibilidade: 'legivel',
-  campos_extraidos: { modelo: 'ACU7X', serie: 'SN123', firmware: null, potencia: null, codigo_erro: null, leds_display: null, status_conexao: null },
+  campos_extraidos: {
+    modelo: 'ACU7X',
+    serie: 'SN123',
+    firmware: null,
+    potencia: null,
+    codigo_erro: null,
+    leds_display: null,
+    status_conexao: null,
+  },
   incertezas: [],
   riscos_visiveis: [],
   contem_credencial: false,
@@ -26,7 +39,9 @@ describe('análise de evidência', () => {
     expect(extractedFields(normalizeReview(base))).toEqual({ modelo: 'ACU7X', serie: 'SN123' });
   });
   it('schema JSON cobre todos os campos do zod', () => {
-    expect([...EVIDENCE_REVIEW_JSON_SCHEMA.required].sort()).toEqual(Object.keys(EvidenceReview.shape).sort());
+    expect([...EVIDENCE_REVIEW_JSON_SCHEMA.required].sort()).toEqual(
+      Object.keys(EvidenceReview.shape).sort(),
+    );
   });
 });
 
@@ -35,10 +50,17 @@ describe('ferramentas da Fase 4', () => {
     expect(TOOL_DEFINITIONS.map((t) => t.name).sort()).toEqual(Object.keys(ToolInputs).sort());
   });
   it('IA não pede evidência de profissional nem registra defeito confirmado', () => {
-    expect(ToolInputs.solicitar_evidencia.safeParse({ tipo: 'foto_interna', motivo: 'ver placa' }).success).toBe(false);
     expect(
-      ToolInputs.salvar_diagnostico_preliminar.safeParse({ categoria: 'defeito_confirmado', resumo: 'placa queimada', hipoteses: [], proximo_passo: '' })
+      ToolInputs.solicitar_evidencia.safeParse({ tipo: 'foto_interna', motivo: 'ver placa' })
         .success,
+    ).toBe(false);
+    expect(
+      ToolInputs.salvar_diagnostico_preliminar.safeParse({
+        categoria: 'defeito_confirmado',
+        resumo: 'placa queimada',
+        hipoteses: [],
+        proximo_passo: '',
+      }).success,
     ).toBe(false);
   });
 });

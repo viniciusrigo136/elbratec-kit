@@ -34,6 +34,8 @@ import { ArtigoPage } from '@/features/conhecimento/ArtigoPage';
 import { AssistentePage } from '@/features/assistente/AssistentePage';
 import { IntegracoesPage } from '@/features/integracoes/IntegracoesPage';
 import { ConfiguracoesIaPage } from '@/features/ia/ConfiguracoesIaPage';
+import { ChecklistsPage } from '@/features/checklists/ChecklistsPage';
+import { ChecklistTemplatePage } from '@/features/checklists/ChecklistTemplatePage';
 import type { ModulePath } from './modules';
 
 import { PortalHome, PortalLayout } from '@/features/portal/PortalLayout';
@@ -117,6 +119,7 @@ const IMPLEMENTED: Partial<Record<ModulePath, () => React.JSX.Element>> = {
   '/assistente-tecnico': AssistentePage,
   '/integracoes': IntegracoesPage,
   '/configuracoes/ia': ConfiguracoesIaPage,
+  '/checklists': ChecklistsPage,
 };
 
 const moduleRoutes = ALL_MODULES.map((module) =>
@@ -153,6 +156,11 @@ const detailRoutes = [
     getParentRoute: () => appRoute,
     path: '/documentos/$documentId',
     component: DocumentoDetailPage,
+  }),
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/checklists/$templateId',
+    component: ChecklistTemplatePage,
   }),
   createRoute({
     getParentRoute: () => appRoute,

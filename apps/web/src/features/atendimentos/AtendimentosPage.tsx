@@ -31,6 +31,8 @@ import {
 } from './queries';
 import type { ConversationDetail } from './types';
 import { useIntegrationStatus } from '@/features/integracoes/queries';
+import { useDiagnoses, useEvidenceAnalyses, useTicketRuns } from '@/features/diagnostico/queries';
+import type { ChecklistResult } from '@elbratec/shared';
 
 /** Central de atendimento sobre o banco real: WhatsApp e portal, IA e humano (ADR-004). */
 export function AtendimentosPage() {
@@ -49,6 +51,9 @@ export function AtendimentosPage() {
   const ticketCtx = useConversationTicket(row?.current_ticket_id);
   const customer = useCustomerBrief(row?.current_ticket_id ? null : row?.customer_id);
   const { timeline } = useTicketTimeline(row?.current_ticket_id ?? '');
+  const runs = useTicketRuns(row?.current_ticket_id);
+  const analyses = useEvidenceAnalyses(row?.current_ticket_id);
+  const diagnoses = useDiagnoses(row?.current_ticket_id);
   const actions = useConversationActions(row?.id);
 
   // Mensagens que chegaram depois de abrir a conversa recebem animação de entrada
@@ -117,10 +122,75 @@ export function AtendimentosPage() {
           }
         : undefined,
       timeline,
-      evidence: [],
+      checklist: (() => {
+        // Execução mais relevante: a ativa mais recente; senão a última
+        const list = runs.data ?? [];
+        const run =
+          list.find((r) => !['concluido', 'cancelado', 'encaminhado'].includes(r.status)) ??
+          list[0];
+        if (!run?.definition) return undefined;
+        const last = new Map(run.checklist_results.map((x) => [x.item_code, x.result]));
+        return {
+          code: run.definition.code ?? '',
+          title: run.definition.title ?? '',
+          version: run.version,
+          steps: run.definition.items
+            .filter((i) => last.has(i.code) || i.code === run.current_item_code)
+            .map((i) => ({
+              code: i.code,
+              title: i.title,
+              result: (i.code === run.current_item_code ? undefined : last.get(i.code)) as
+                ChecklistResult | undefined,
+              current: i.code === run.current_item_code,
+            })),
+        };
+      })(),
+      evidence: (analyses.data ?? []).map((a) => {
+        const r = a.reviews[0];
+        return {
+          id: a.id,
+          label: a.file_name,
+          type: r?.detected_type ?? a.evidence_type ?? a.mime_type,
+          legibility: r?.legibility as 'legivel' | 'parcial' | 'ilegivel' | undefined,
+          note: r
+            ? r.reviewer_kind === 'human'
+              ? 'confirmada pela equipe'
+              : 'análise da IA (preliminar)'
+            : (
+                {
+                  nao_configurado: 'análise automática não configurada',
+                  nao_suportado: 'avaliação humana',
+                  na_fila: 'na fila',
+                  erro: 'falha na análise',
+                } as Record<string, string>
+              )[a.analysis_status],
+        };
+      }),
+      diagnosis: diagnoses.data?.[0]
+        ? {
+            summary: diagnoses.data[0].summary,
+            hypotheses: diagnoses.data[0].hypotheses.map((h) => ({
+              text: h.hipotese,
+              confidence: h.confianca,
+              favor: h.favor,
+              against: h.contra,
+            })),
+            preliminary: diagnoses.data[0].preliminary,
+            byAi: diagnoses.data[0].author_kind === 'ai',
+          }
+        : undefined,
       messages: messages.data ?? [],
     };
-  }, [row, ticketCtx.data, customer.data, timeline, messages.data]);
+  }, [
+    row,
+    ticketCtx.data,
+    customer.data,
+    timeline,
+    messages.data,
+    runs.data,
+    analyses.data,
+    diagnoses.data,
+  ]);
 
   if (conversations.isLoading) return <Loading label="Carregando conversas…" />;
   if (conversations.error)

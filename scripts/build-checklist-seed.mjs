@@ -13,7 +13,14 @@ let sql = `-- GERADO por scripts/build-checklist-seed.mjs a partir de checklists
 begin;
 `;
 for (const c of CHECKLISTS) {
-  const def = { code: c.code, version: 1, title: c.name, family: c.family, symptoms: c.symptoms, ...c.def };
+  const def = {
+    code: c.code,
+    version: 1,
+    title: c.name,
+    family: c.family,
+    symptoms: c.symptoms,
+    ...c.def,
+  };
   sql += `
 with t as (
   insert into public.checklist_templates (organization_id, code, name, family, symptom_tags)

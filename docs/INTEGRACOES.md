@@ -47,7 +47,8 @@ interface MessagingProvider {
 6. Submeter templates; registrar nomes aprovados em `/integracoes`.
 7. Vincular o número à organização: `integrations(kind='whatsapp').details.phone_number_id` (o worker só aceita mensagens de números vinculados).
 8. Segredos do worker (`WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_GRAPH_API_VERSION`) no servidor do worker. O worker reporta o estado a cada 5 minutos em `/integracoes`; só fica **Ativa** com credencial real e envio funcionando. Sem credencial, o envio é registrado como falha "WhatsApp não configurado" — nunca como enviado.
-9. Fora da janela de 24 h só sai mensagem com modelo aprovado (Fase 4/5); até lá a tentativa fica registrada como falha visível na central.
+9. Mídia recebida (foto, áudio, vídeo, documento): o worker baixa pela Graph API (`downloadMetaMedia`, só segue URLs de domínios da Meta), grava no bucket privado `evidence` e enfileira a análise. Sem WhatsApp configurado não há download.
+10. Fora da janela de 24 h só sai mensagem com modelo aprovado (Fase 4/5); até lá a tentativa fica registrada como falha visível na central.
 
 ## 2. Supabase — configuração
 

@@ -39,6 +39,13 @@ const MESSAGES: Record<string, string> = {
     'Conversa com relato de risco elétrico continua com a equipe. Não é possível devolver à IA.',
   ELB_EVAL_REQUIRED:
     'Esta versão ainda não tem avaliação aprovada. Rode a avaliação de regressão antes de ativar.',
+  ELB_NO_APPROVED_CHECKLIST:
+    'Este checklist ainda não tem versão aprovada. Um responsável técnico precisa aprovar em Checklists.',
+  ELB_NOT_CURRENT_ITEM:
+    'Este não é o passo atual do checklist. Atualize a tela e registre o passo indicado.',
+  ELB_EXECUTOR_NOT_ALLOWED: 'Este passo só pode ser registrado por profissional autorizado.',
+  ELB_PRECONDITION: 'Ainda não dá para registrar este resultado.',
+  ELB_INVALID_DEFINITION: 'A definição do checklist tem um problema.',
   ELB_INVITE_FAILED:
     'O convite não foi enviado. Confira o e-mail e a configuração de envio de e-mails do Supabase.',
 };
@@ -49,6 +56,18 @@ export function errorMessage(error: unknown): string {
       ? String((error as { message: unknown }).message)
       : String(error);
   const code = /ELB_[A-Z_]+/.exec(raw)?.[0];
+  // Alguns erros trazem o detalhe do banco (ex.: quanto falta esperar, qual item está inválido)
+  const details =
+    typeof error === 'object' && error !== null && 'details' in error
+      ? String((error as { details: unknown }).details ?? '')
+      : '';
+  if (
+    code &&
+    MESSAGES[code] &&
+    details &&
+    (code === 'ELB_PRECONDITION' || code === 'ELB_INVALID_DEFINITION')
+  )
+    return `${MESSAGES[code]} ${details.charAt(0).toUpperCase()}${details.slice(1)}.`;
   if (code && MESSAGES[code]) return MESSAGES[code];
   if (/duplicate key/.test(raw)) return 'Já existe um registro com esses dados.';
   if (/Failed to send a request to the Edge Function|FunctionsFetchError/.test(raw))

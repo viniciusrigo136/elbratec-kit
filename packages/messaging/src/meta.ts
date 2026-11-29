@@ -72,15 +72,30 @@ export async function downloadMetaMedia(
 ): Promise<DownloadedMedia> {
   if (!/^[0-9]{5,30}$/.test(mediaId)) throw new MetaSendError('id de mídia inválido', false);
   const auth = { Authorization: `Bearer ${cfg.accessToken}` };
-  const meta = await fetchImpl(`https://graph.facebook.com/${cfg.graphVersion}/${mediaId}`, { headers: auth });
-  const info = (await meta.json().catch(() => ({}))) as { url?: string; mime_type?: string; file_size?: number };
-  if (!meta.ok || !info.url) throw new MetaSendError(`mídia indisponível (HTTP ${meta.status})`, meta.status === 429 || meta.status >= 500);
+  const meta = await fetchImpl(`https://graph.facebook.com/${cfg.graphVersion}/${mediaId}`, {
+    headers: auth,
+  });
+  const info = (await meta.json().catch(() => ({}))) as {
+    url?: string;
+    mime_type?: string;
+    file_size?: number;
+  };
+  if (!meta.ok || !info.url)
+    throw new MetaSendError(
+      `mídia indisponível (HTTP ${meta.status})`,
+      meta.status === 429 || meta.status >= 500,
+    );
   if ((info.file_size ?? 0) > maxBytes) throw new MetaSendError('mídia acima do limite', false);
   // A URL devolvida precisa ser da Meta (evita seguir endereço arbitrário com o token)
   const host = new URL(info.url).hostname;
-  if (!/(^|\.)(fbcdn\.net|fbsbx\.com|facebook\.com|whatsapp\.net)$/.test(host)) throw new MetaSendError('URL de mídia inesperada', false);
+  if (!/(^|\.)(fbcdn\.net|fbsbx\.com|facebook\.com|whatsapp\.net)$/.test(host))
+    throw new MetaSendError('URL de mídia inesperada', false);
   const file = await fetchImpl(info.url, { headers: auth });
-  if (!file.ok) throw new MetaSendError(`download falhou (HTTP ${file.status})`, file.status === 429 || file.status >= 500);
+  if (!file.ok)
+    throw new MetaSendError(
+      `download falhou (HTTP ${file.status})`,
+      file.status === 429 || file.status >= 500,
+    );
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (bytes.byteLength > maxBytes) throw new MetaSendError('mídia acima do limite', false);
   return { bytes, mimeType: (info.mime_type ?? 'application/octet-stream').split(';')[0]!.trim() };

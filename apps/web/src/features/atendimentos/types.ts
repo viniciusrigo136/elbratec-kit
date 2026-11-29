@@ -68,7 +68,8 @@ export interface EvidenceView {
   id: string;
   label: string;
   type: string;
-  legibility: 'legivel' | 'parcial' | 'ilegivel';
+  /** Ausente quando o arquivo ainda não foi analisado. */
+  legibility?: 'legivel' | 'parcial' | 'ilegivel';
   note?: string;
 }
 
@@ -113,7 +114,12 @@ export interface ConversationDetail {
   timeline: BusbarEvent[];
   checklist?: { code: string; title: string; version: number; steps: ChecklistStepView[] };
   evidence: EvidenceView[];
-  diagnosis?: { summary: string; hypotheses: HypothesisView[] };
+  diagnosis?: {
+    summary: string;
+    hypotheses: HypothesisView[];
+    preliminary?: boolean;
+    byAi?: boolean;
+  };
   messages: ChatMessage[];
   aiSuggestion?: string;
 }

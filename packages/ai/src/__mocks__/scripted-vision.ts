@@ -1,5 +1,11 @@
 import type { LlmConfig } from '../llm';
-import { normalizeReview, type EvidenceReview, type VisionAnalyzer, type VisionInput, type VisionResult } from '../vision';
+import {
+  normalizeReview,
+  type EvidenceReview,
+  type VisionAnalyzer,
+  type VisionInput,
+  type VisionResult,
+} from '../vision';
 
 /** MOCK de teste: devolve análises roteirizadas. Nunca usar fora de testes. */
 export class MockScriptedVision implements VisionAnalyzer {

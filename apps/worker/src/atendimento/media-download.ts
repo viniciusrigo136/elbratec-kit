@@ -5,8 +5,15 @@ import { MetaSendError, type MetaCloudProvider } from '@elbratec/messaging';
 import type { Logger } from '../logger';
 
 const EXT: Record<string, string> = {
-  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a',
-  'video/mp4': 'mp4', 'video/quicktime': 'mov', 'application/pdf': 'pdf',
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'audio/ogg': 'ogg',
+  'audio/mpeg': 'mp3',
+  'audio/mp4': 'm4a',
+  'video/mp4': 'mp4',
+  'video/quicktime': 'mov',
+  'application/pdf': 'pdf',
 };
 
 /**
@@ -39,8 +46,13 @@ export async function downloadPendingMedia(
       done++;
     } catch (e) {
       const retryable = e instanceof MetaSendError ? e.retryable : true;
-      logger.warn('mídia do WhatsApp não baixada', { message_id: p.message_id, retryable, error: String((e as Error).message) });
-      if (attachmentId && !retryable) await sql`select jobs_api.inbound_media_done(${attachmentId}, false, ${String((e as Error).message)})`;
+      logger.warn('mídia do WhatsApp não baixada', {
+        message_id: p.message_id,
+        retryable,
+        error: String((e as Error).message),
+      });
+      if (attachmentId && !retryable)
+        await sql`select jobs_api.inbound_media_done(${attachmentId}, false, ${String((e as Error).message)})`;
     }
   }
   return done;

@@ -15,7 +15,13 @@ const esc = (v: unknown) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 const dt = (v: unknown) =>
-  v ? new Date(String(v)).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }) : '—';
+  v
+    ? new Date(String(v)).toLocaleString('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        dateStyle: 'short',
+        timeStyle: 'short',
+      })
+    : '—';
 
 const RESULT: Record<string, string> = {
   aprovado: 'Aprovado',
@@ -28,13 +34,16 @@ const RESULT: Record<string, string> = {
 };
 const CONF: Record<string, string> = { baixa: 'baixa', media: 'média', alta: 'alta' };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- snapshot jsonb do banco, lido só para exibir (tudo escapado)
 type D = Record<string, any>; // snapshot gerado pelo banco (private.report_snapshot); só leitura
 
 /** HTML do relatório de triagem: só dados estruturados do banco, tudo escapado, marcado PRELIMINAR. */
 export function renderTriagemHtml(data: D, version: number): string {
   const p = data.protocolo ?? {};
   const rows = (list: unknown[] | undefined, fn: (x: D) => string, vazio: string) =>
-    list && list.length ? list.map((x) => fn(x as D)).join('') : `<tr><td colspan="9" class="muted">${vazio}</td></tr>`;
+    list && list.length
+      ? list.map((x) => fn(x as D)).join('')
+      : `<tr><td colspan="9" class="muted">${vazio}</td></tr>`;
   const diag = data.diagnostico as D | null;
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório de triagem ${esc(p.numero)}</title>
 <style>
@@ -67,7 +76,18 @@ ${rows(data.testes, (t) => `<tr><td>${esc(t.checklist)} v${esc(t.versao)}</td><t
 </table>
 
 <h2>Evidências</h2><table><tr><th>Arquivo</th><th>Tipo</th><th>Legibilidade</th><th>Campos lidos</th><th>Análise</th></tr>
-${rows(data.evidencias, (e) => `<tr><td>${esc(e.arquivo)}</td><td>${esc(e.tipo) || '—'}</td><td>${esc(e.legibilidade) || '—'}</td><td>${e.campos && Object.keys(e.campos).length ? Object.entries(e.campos).map(([k, v]) => `${esc(k)}: ${esc(v)}`).join('<br>') : '—'}</td><td>${esc(e.analise)}</td></tr>`, 'Nenhuma evidência enviada.')}
+${rows(
+  data.evidencias,
+  (e) =>
+    `<tr><td>${esc(e.arquivo)}</td><td>${esc(e.tipo) || '—'}</td><td>${esc(e.legibilidade) || '—'}</td><td>${
+      e.campos && Object.keys(e.campos).length
+        ? Object.entries(e.campos)
+            .map(([k, v]) => `${esc(k)}: ${esc(v)}`)
+            .join('<br>')
+        : '—'
+    }</td><td>${esc(e.analise)}</td></tr>`,
+  'Nenhuma evidência enviada.',
+)}
 </table>
 
 <h2>Pendências</h2><table><tr><th>Evidência</th><th>Motivo</th><th>Desde</th></tr>
@@ -75,10 +95,20 @@ ${rows(data.pendencias, (x) => `<tr><td>${esc(x.evidencia)}</td><td>${esc(x.moti
 </table>
 
 <h2>Diagnóstico ${diag?.preliminar === false ? '(equipe)' : 'preliminar'}</h2>
-${diag ? `<p><strong>${esc(diag.categoria)}</strong> — ${esc(diag.resumo)}</p>
-${(diag.hipoteses ?? []).map((h: D) => `<div class="hip"><strong>${esc(h.hipotese)}</strong> <span class="muted">(confiança ${esc(CONF[h.confianca] ?? h.confianca)})</span>
-<div>A favor: ${(h.favor ?? []).map(esc).join('; ') || '—'}</div><div>Contra: ${(h.contra ?? []).map(esc).join('; ') || '—'}</div></div>`).join('')}
-<p><strong>Próximo passo sugerido:</strong> ${esc(diag.proximo_passo) || '—'}</p>` : '<p class="muted">Sem diagnóstico registrado.</p>'}
+${
+  diag
+    ? `<p><strong>${esc(diag.categoria)}</strong> — ${esc(diag.resumo)}</p>
+${(diag.hipoteses ?? [])
+  .map(
+    (
+      h: D,
+    ) => `<div class="hip"><strong>${esc(h.hipotese)}</strong> <span class="muted">(confiança ${esc(CONF[h.confianca] ?? h.confianca)})</span>
+<div>A favor: ${(h.favor ?? []).map(esc).join('; ') || '—'}</div><div>Contra: ${(h.contra ?? []).map(esc).join('; ') || '—'}</div></div>`,
+  )
+  .join('')}
+<p><strong>Próximo passo sugerido:</strong> ${esc(diag.proximo_passo) || '—'}</p>`
+    : '<p class="muted">Sem diagnóstico registrado.</p>'
+}
 
 <h2>Prazos</h2><table><tr><th>Marco</th><th>Tipo</th><th>Até</th><th>Cumprido</th></tr>
 ${rows(data.prazos, (x) => `<tr><td>${esc(x.marco)}</td><td>${esc(x.tipo)}</td><td>${dt(x.ate)}</td><td>${x.cumprido ? dt(x.cumprido) : '—'}</td></tr>`, 'Sem prazos.')}
@@ -96,7 +126,16 @@ export async function generateReport(
 ) {
   const { sql, storage, render, logger } = deps;
   const { report_id } = ReportPayload.parse(payload);
-  const [r] = await sql<{ id: string; organization_id: string; ticket_id: string; version: number; status: string; data: D }[]>`
+  const [r] = await sql<
+    {
+      id: string;
+      organization_id: string;
+      ticket_id: string;
+      version: number;
+      status: string;
+      data: D;
+    }[]
+  >`
     select * from jobs_api.report_data(${report_id})`;
   if (!r || r.status !== 'pendente') return;
   if (!render) {
@@ -105,7 +144,9 @@ export async function generateReport(
   }
   const pdf = await render(renderTriagemHtml(r.data, r.version));
   const path = `${r.organization_id}/${r.ticket_id}/triagem-v${r.version}-${report_id.slice(0, 8)}.pdf`;
-  const { error } = await storage.storage.from('reports').upload(path, pdf, { contentType: 'application/pdf', upsert: true }); // caminho único por relatório: repetir após falha é seguro
+  const { error } = await storage.storage
+    .from('reports')
+    .upload(path, pdf, { contentType: 'application/pdf', upsert: true }); // caminho único por relatório: repetir após falha é seguro
   if (error) throw new Error(`upload do relatório falhou: ${error.message}`);
   await sql`select jobs_api.report_done(${report_id}, ${path}, true)`;
   logger.info('relatório gerado', { report_id });
@@ -115,14 +156,22 @@ export async function generateReport(
 export async function chromiumRenderer(executablePath?: string): Promise<PdfRenderer | null> {
   try {
     const { chromium } = await import('playwright-core');
-    const browser = await chromium.launch({ ...(executablePath ? { executablePath } : {}), args: ['--no-sandbox'] });
+    const browser = await chromium.launch({
+      ...(executablePath ? { executablePath } : {}),
+      args: ['--no-sandbox'],
+    });
     await browser.close();
     return async (html) => {
-      const b = await chromium.launch({ ...(executablePath ? { executablePath } : {}), args: ['--no-sandbox'] });
+      const b = await chromium.launch({
+        ...(executablePath ? { executablePath } : {}),
+        args: ['--no-sandbox'],
+      });
       try {
         const page = await b.newPage();
         // Sem rede: o HTML é autocontido
-        await page.route('**/*', (route) => (route.request().url().startsWith('data:') ? route.continue() : route.abort()));
+        await page.route('**/*', (route) =>
+          route.request().url().startsWith('data:') ? route.continue() : route.abort(),
+        );
         await page.setContent(html, { waitUntil: 'load' });
         return await page.pdf({ format: 'A4', printBackground: true });
       } finally {

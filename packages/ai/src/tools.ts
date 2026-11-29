@@ -29,15 +29,49 @@ const AI_STATUSES = [
   'resolvido',
 ] as const;
 
-const CHECKLIST_RESULTS = ['aprovado', 'reprovado', 'pendente', 'nao_realizado', 'nao_aplicavel', 'evidencia_insuficiente', 'inseguro'] as const;
+const CHECKLIST_RESULTS = [
+  'aprovado',
+  'reprovado',
+  'pendente',
+  'nao_realizado',
+  'nao_aplicavel',
+  'evidencia_insuficiente',
+  'inseguro',
+] as const;
 // Só evidências que o cliente pode fornecer (as de profissional o banco recusa de qualquer forma)
-const CLIENT_EVIDENCE = ['foto_geral', 'etiqueta', 'display_led', 'cabo_conector', 'entorno_ventilacao', 'quadro_fechado', 'tela_app',
-  'status_ocpp', 'parametros_rede', 'tela_veiculo', 'video_ocorrencia', 'nota_fiscal', 'comissionamento'] as const;
+const CLIENT_EVIDENCE = [
+  'foto_geral',
+  'etiqueta',
+  'display_led',
+  'cabo_conector',
+  'entorno_ventilacao',
+  'quadro_fechado',
+  'tela_app',
+  'status_ocpp',
+  'parametros_rede',
+  'tela_veiculo',
+  'video_ocorrencia',
+  'nota_fiscal',
+  'comissionamento',
+] as const;
 // "defeito_confirmado" fica de fora: só pessoa com alçada
-const DIAGNOSIS_CATEGORIES = ['configuracao', 'rede_ocpp', 'instalacao', 'veiculo', 'limitacao', 'software', 'suspeita_defeito',
-  'desgaste', 'dano_externo', 'risco', 'inconclusivo'] as const;
+const DIAGNOSIS_CATEGORIES = [
+  'configuracao',
+  'rede_ocpp',
+  'instalacao',
+  'veiculo',
+  'limitacao',
+  'software',
+  'suspeita_defeito',
+  'desgaste',
+  'dano_externo',
+  'risco',
+  'inconclusivo',
+] as const;
 const uuid = z.string().regex(/^[0-9a-f-]{36}$/);
-const fato = z.object({ nome: z.string().regex(/^[a-z_]{2,40}$/), valor: z.string().max(60) }).strict();
+const fato = z
+  .object({ nome: z.string().regex(/^[a-z_]{2,40}$/), valor: z.string().max(60) })
+  .strict();
 const hipotese = z
   .object({
     hipotese: z.string().min(3).max(300),
@@ -76,7 +110,9 @@ export const ToolInputs = {
     })
     .strict(),
   registrar_reinicio: z.object({ execucao: uuid }).strict(),
-  solicitar_evidencia: z.object({ tipo: z.enum(CLIENT_EVIDENCE), motivo: z.string().min(3).max(500) }).strict(),
+  solicitar_evidencia: z
+    .object({ tipo: z.enum(CLIENT_EVIDENCE), motivo: z.string().min(3).max(500) })
+    .strict(),
   salvar_diagnostico_preliminar: z
     .object({
       categoria: z.enum(DIAGNOSIS_CATEGORIES),
