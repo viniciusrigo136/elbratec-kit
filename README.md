@@ -2,7 +2,7 @@
 
 Plataforma de pós-venda do Grupo Elbratec (Elbratec EcoCharge, Solar, BESS e serviços elétricos): atendimento multicanal com IA, protocolos, evidências, checklists de diagnóstico, garantias, RMA, comissionamento, manutenção e base de conhecimento com RAG.
 
-> **Estado atual:** Fase 0 concluída (estrutura, design system, layout, login, central de atendimento como componentes). Próxima: Fase 1, Fundação. Relatório em [`docs/fases/FASE_0.md`](docs/fases/FASE_0.md); prompts das próximas fases em [`PROMPTS_CLAUDE_CODE.md`](PROMPTS_CLAUDE_CODE.md).
+> **Estado atual:** Fases 0 e 1 concluídas: banco com RLS, protocolos, clientes, equipamentos, catálogo, permissões, SLA, anexos privados e auditoria, com telas funcionando. Próxima: Fase 2, Conhecimento. Relatórios em [`docs/fases/`](docs/fases/).
 
 ## Stack
 
@@ -37,10 +37,9 @@ Pré-requisitos: Node 22, pnpm 9 (`corepack enable`), Docker (para o Supabase lo
 
 ```bash
 pnpm install
-cp .env.example .env.local
-pnpm exec supabase start
-pnpm exec supabase db reset
-pnpm gen:types
+pnpm db:start
+pnpm db:reset
+pnpm env:local
 pnpm dev            # http://localhost:5173 (vitrine de design em /design)
 ```
 

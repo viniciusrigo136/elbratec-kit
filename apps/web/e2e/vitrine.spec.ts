@@ -7,6 +7,7 @@ test('sem sessão, áreas internas levam ao login', async ({ page }) => {
 });
 
 test('login avisa quando o Supabase não está configurado', async ({ page }) => {
+  test.skip(process.env.E2E_SUPABASE === '1', 'build com Supabase configurado');
   await page.goto('/entrar');
   await expect(page.getByText('Supabase não configurado neste ambiente.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Entrar' })).toBeDisabled();

@@ -29,14 +29,15 @@ Sistema **web** (navegador, responsivo; sem app nativo/PWA — ADR-017) de pós-
 
 ```bash
 pnpm install
-supabase start                 # stack local (Postgres, Auth, Storage, Studio)
-supabase db reset              # aplica migrations + seed.sql (somente LOCAL)
-supabase test db               # testes pgTAP (RLS, RPCs, concorrência)
+pnpm db:start                  # Supabase local (Docker)
+pnpm db:reset                  # aplica migrations + seed.sql (somente LOCAL)
+pnpm env:local                 # .env.local com URL e chave pública locais
+pnpm test:db                   # pgTAP (RLS, RPCs) + 50 aberturas simultâneas de protocolo
 pnpm gen:types                 # supabase gen types typescript --local > packages/db-types/src/database.ts
 pnpm dev                       # web (Vite) em http://localhost:5173
 pnpm worker:dev                # worker de jobs (pgmq)
 supabase functions serve       # Edge Functions locais
-pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm e2e -- --trace off
+pnpm lint && pnpm typecheck && pnpm test && pnpm build && E2E_SUPABASE=1 pnpm e2e -- --trace off
 # vitrine de design (fora de produção): http://localhost:5173/design
 ```
 

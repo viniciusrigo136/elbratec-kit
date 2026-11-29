@@ -14,6 +14,21 @@ import { LoginPage } from '@/features/auth/LoginPage';
 import { useSession } from '@/features/auth/session';
 import { ModulePage } from '@/features/modules/ModulePage';
 import { AtendimentosPage } from '@/features/atendimentos/AtendimentosPage';
+import { ProtocolosPage } from '@/features/protocolos/ProtocolosPage';
+import { TicketDetailPage } from '@/features/protocolos/TicketDetailPage';
+import { NewTicketPage } from '@/features/protocolos/NewTicketPage';
+import { OrgProvider } from '@/lib/org';
+import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { ClientesPage } from '@/features/clientes/ClientesPage';
+import { ClienteDetailPage } from '@/features/clientes/ClienteDetailPage';
+import { EquipamentosPage } from '@/features/equipamentos/EquipamentosPage';
+import { EquipamentoDetailPage } from '@/features/equipamentos/EquipamentoDetailPage';
+import { ProdutosPage } from '@/features/produtos/ProdutosPage';
+import { UsuariosPage } from '@/features/admin/UsuariosPage';
+import { ConfiguracoesPage } from '@/features/admin/ConfiguracoesPage';
+import { AuditoriaPage } from '@/features/admin/AuditoriaPage';
+import type { ModulePath } from './modules';
+
 import { PortalHome, PortalLayout } from '@/features/portal/PortalLayout';
 import { isDesignPreviewEnabled } from '@/lib/env';
 
@@ -50,7 +65,11 @@ function RequireAuth() {
   const session = useSession();
   if (session.status === 'loading') return <Loading />;
   if (session.status !== 'signed_in') return <Navigate to="/entrar" />;
-  return <AppShell />;
+  return (
+    <OrgProvider fallback={<Loading />}>
+      <AppShell />
+    </OrgProvider>
+  );
 }
 
 const rootRoute = createRootRoute({ component: Outlet, notFoundComponent: NotFound });
@@ -75,15 +94,50 @@ const appRoute = createRoute({
   component: RequireAuth,
 });
 
+/** Módulos já implementados; os demais mostram a ModulePage até a sua fase. */
+const IMPLEMENTED: Partial<Record<ModulePath, () => React.JSX.Element>> = {
+  '/dashboard': DashboardPage,
+  '/atendimentos': AtendimentosPage,
+  '/protocolos': ProtocolosPage,
+  '/clientes': ClientesPage,
+  '/equipamentos': EquipamentosPage,
+  '/produtos': ProdutosPage,
+  '/usuarios': UsuariosPage,
+  '/configuracoes': ConfiguracoesPage,
+  '/auditoria': AuditoriaPage,
+};
+
 const moduleRoutes = ALL_MODULES.map((module) =>
   createRoute({
     getParentRoute: () => appRoute,
     path: module.path,
     validateSearch: z.object({ q: z.string().optional() }),
-    component:
-      module.path === '/atendimentos' ? AtendimentosPage : () => <ModulePage module={module} />,
+    component: IMPLEMENTED[module.path] ?? (() => <ModulePage module={module} />),
   }),
 );
+
+const detailRoutes = [
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/protocolos/novo',
+    component: NewTicketPage,
+  }),
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/protocolos/$ticketId',
+    component: TicketDetailPage,
+  }),
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/clientes/$customerId',
+    component: ClienteDetailPage,
+  }),
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/equipamentos/$equipmentId',
+    component: EquipamentoDetailPage,
+  }),
+];
 
 const portalRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -126,7 +180,7 @@ const designAtendimentosRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   indexRoute,
   loginRoute,
-  appRoute.addChildren(moduleRoutes),
+  appRoute.addChildren([...moduleRoutes, ...detailRoutes]),
   portalRoute.addChildren([portalIndexRoute]),
   designRoute.addChildren([designIndexRoute, designAtendimentosRoute]),
 ]);

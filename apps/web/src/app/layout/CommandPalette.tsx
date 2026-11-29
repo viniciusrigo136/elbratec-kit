@@ -1,14 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useDeferredValue, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Command } from 'cmdk';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useNavigate } from '@tanstack/react-router';
-import { Search, ScrollText } from 'lucide-react';
+import { Building2, PlugZap, Search, ScrollText, UserRound } from 'lucide-react';
 import { isProtocol, normalizeBrPhone } from '@elbratec/shared';
 import { ALL_MODULES } from '@/app/modules';
+import { useOptionalOrg } from '@/lib/org';
+import { supabase } from '@/lib/supabase';
+
+const ICON = {
+  protocolo: ScrollText,
+  cliente: Building2,
+  equipamento: PlugZap,
+  contato: UserRound,
+} as const;
+const groupClass =
+  'pb-2 text-xs text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1';
+const itemClass =
+  'flex h-11 cursor-default items-center gap-2.5 rounded-control px-2 text-sm text-ink data-[selected=true]:bg-sunken';
 
 /**
- * Busca global (Ctrl/Cmd + K). Hoje navega entre módulos e reconhece protocolos e telefones.
- * A partir da Fase 1, a consulta por protocolo, série, cliente e telefone vai ao banco (RPC de busca com RLS).
+ * Busca global (Ctrl/Cmd + K): módulos + registros do banco (protocolo, cliente, série, telefone)
+ * via RPC search_global, que respeita RLS (cada pessoa encontra só o que pode ver).
  */
 export function CommandPalette({
   open,
@@ -18,6 +32,7 @@ export function CommandPalette({
   onOpenChange: (v: boolean) => void;
 }) {
   const navigate = useNavigate();
+  const org = useOptionalOrg();
   const [query, setQuery] = useState('');
 
   useEffect(() => {
@@ -31,15 +46,38 @@ export function CommandPalette({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onOpenChange]);
 
-  function go(path: string, search?: Record<string, string>) {
-    onOpenChange(false);
-    setQuery('');
-    navigate({ to: path, search: search as never });
-  }
-
   const trimmed = query.trim();
   const looksLikeProtocol = isProtocol(trimmed);
   const phone = normalizeBrPhone(trimmed);
+  const deferred = useDeferredValue(phone ?? trimmed);
+
+  const records = useQuery({
+    queryKey: ['search-global', org?.orgId, deferred],
+    enabled: Boolean(org && supabase && deferred.length >= 3),
+    queryFn: async () => {
+      const { data, error } = await supabase!.rpc('search_global', {
+        p_org: org!.orgId,
+        p_query: deferred,
+      });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  function close() {
+    onOpenChange(false);
+    setQuery('');
+  }
+
+  function openRecord(kind: string, id: string) {
+    close();
+    if (kind === 'protocolo') navigate({ to: '/protocolos/$ticketId', params: { ticketId: id } });
+    else if (kind === 'cliente')
+      navigate({ to: '/clientes/$customerId', params: { customerId: id } });
+    else if (kind === 'equipamento')
+      navigate({ to: '/equipamentos/$equipmentId', params: { equipmentId: id } });
+    else navigate({ to: '/clientes' });
+  }
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -62,19 +100,46 @@ export function CommandPalette({
             </div>
             <Command.List className="max-h-[60vh] overflow-y-auto p-2">
               <Command.Empty className="px-3 py-6 text-sm text-muted">
-                Nada encontrado para “{trimmed}”.
+                {records.isFetching ? 'Buscando…' : `Nada encontrado para “${trimmed}”.`}
               </Command.Empty>
-              {looksLikeProtocol || phone ? (
-                <Command.Group
-                  heading="Registros"
-                  className="pb-2 text-xs text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1"
-                >
+
+              {records.data && records.data.length > 0 ? (
+                <Command.Group heading="Registros" className={groupClass}>
+                  {records.data.map((r) => {
+                    const Icon = ICON[r.kind as keyof typeof ICON] ?? ScrollText;
+                    return (
+                      <Command.Item
+                        key={`${r.kind}-${r.id}`}
+                        value={`registro ${trimmed} ${r.kind} ${r.title} ${r.subtitle ?? ''} ${r.id}`}
+                        onSelect={() => openRecord(r.kind, r.id)}
+                        className={itemClass}
+                      >
+                        <Icon
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-muted"
+                          strokeWidth={1.75}
+                        />
+                        <span className="tabular truncate">{r.title}</span>
+                        <span className="truncate text-xs text-faint">{r.subtitle}</span>
+                      </Command.Item>
+                    );
+                  })}
+                </Command.Group>
+              ) : null}
+
+              {/* Sem sessão (vitrine de design): reconhece o formato e leva à lista filtrada */}
+              {!org && (looksLikeProtocol || phone) ? (
+                <Command.Group heading="Registros" className={groupClass}>
                   <Command.Item
                     value={`registro ${trimmed}`}
-                    onSelect={() =>
-                      go('/protocolos', { q: looksLikeProtocol ? trimmed.toUpperCase() : phone! })
-                    }
-                    className="flex h-10 cursor-default items-center gap-2 rounded-control px-2 text-sm text-ink data-[selected=true]:bg-sunken"
+                    onSelect={() => {
+                      close();
+                      navigate({
+                        to: '/protocolos',
+                        search: { q: looksLikeProtocol ? trimmed.toUpperCase() : phone! } as never,
+                      });
+                    }}
+                    className={itemClass}
                   >
                     <ScrollText aria-hidden="true" className="size-4 text-muted" />
                     {looksLikeProtocol
@@ -83,16 +148,17 @@ export function CommandPalette({
                   </Command.Item>
                 </Command.Group>
               ) : null}
-              <Command.Group
-                heading="Módulos"
-                className="text-xs text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1"
-              >
+
+              <Command.Group heading="Módulos" className={groupClass}>
                 {ALL_MODULES.map((m) => (
                   <Command.Item
                     key={m.path}
                     value={`${m.label} ${m.description}`}
-                    onSelect={() => go(m.path)}
-                    className="flex h-10 cursor-default items-center gap-2.5 rounded-control px-2 text-sm text-ink data-[selected=true]:bg-sunken"
+                    onSelect={() => {
+                      close();
+                      navigate({ to: m.path });
+                    }}
+                    className={itemClass}
                   >
                     <m.icon aria-hidden="true" className="size-4 text-muted" strokeWidth={1.75} />
                     <span>{m.label}</span>

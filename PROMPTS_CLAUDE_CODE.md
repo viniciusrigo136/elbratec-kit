@@ -25,7 +25,7 @@ Antes de codificar, apresente o plano em etapas. Ao final, rode lint/typecheck/t
 Crie docs/fases/FASE_0.md com o que foi feito, evidências e pendências. Atualize "Fase atual" no ROADMAP.
 ```
 
-## Prompt 1 — Fundação (PRÓXIMO)
+## Prompt 1 — Fundação (CONCLUÍDO em 29/11/2026, ver docs/fases/FASE_1.md)
 
 Antes de começar: leia docs/fases/FASE_0.md, docs/DESIGN_SYSTEM.md e docs/FRONTEND.md. Reaproveite o layout, os componentes de `apps/web/src/components/ui`, o mapa `app/modules.ts` e o vocabulário de `@elbratec/shared` (o banco deve usar os mesmos códigos de status, prioridade e classificação, com teste de paridade).
 
@@ -51,7 +51,9 @@ Registre novas decisões em docs/DECISOES_E_PENDENCIAS.md e atualize docs/BANCO_
 Não aplique nada em projeto Supabase remoto.
 ```
 
-## Prompt 2 — Conhecimento
+## Prompt 2 — Conhecimento (PRÓXIMO)
+
+Antes de começar: leia docs/fases/FASE_1.md. Reaproveite helpers de permissão (`private.has_permission`), auditoria (`private.tg_audit`), padrão de anexos/Storage e o padrão "escrita só por RPC".
 
 ```
 Execute a Fase 2 de docs/ROADMAP.md conforme docs/IA_E_RAG.md §5–6, docs/BANCO_DE_DADOS.md (0010–0011) e docs/CHECKLISTS_DC_SPLIT.md §2–3.

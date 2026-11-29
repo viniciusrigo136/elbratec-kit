@@ -16,10 +16,15 @@
     "e2e": "pnpm --filter @elbratec/web e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "gen:types": "supabase gen types typescript --local > packages/db-types/src/database.ts"
+    "gen:types": "supabase gen types typescript --local > packages/db-types/src/database.ts",
+    "db:start": "supabase start -x studio,imgproxy,logflare,vector,supavisor",
+    "db:reset": "supabase db reset",
+    "test:db": "supabase test db && node supabase/scripts/protocolo-concorrente.mjs 50",
+    "env:local": "node scripts/write-env-local.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9",
+    "@supabase/supabase-js": "^2",
     "eslint": "^9",
     "eslint-plugin-jsx-a11y": "^6",
     "eslint-plugin-react-hooks": "^5",

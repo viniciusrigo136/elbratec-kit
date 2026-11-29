@@ -1,6 +1,6 @@
 # Roadmap e critérios de aceitação por fase
 
-Fase atual: **Fase 1 — Fundação** (Fase 0 concluída em 29/11/2026, ver `docs/fases/FASE_0.md`).
+Fase atual: **Fase 2 — Conhecimento** (Fases 0 e 1 concluídas em 29/11/2026, ver `docs/fases/`).
 
 Cada fase termina com: migrações revisáveis, testes verdes, docs atualizadas, relatório da fase em `docs/fases/FASE_N.md` (o que foi entregue, evidência de testes, o que ficou pendente e por quê).
 

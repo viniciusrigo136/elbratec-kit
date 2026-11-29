@@ -1,13 +1,1135 @@
-// Arquivo GERADO por `pnpm gen:types` (supabase gen types typescript --local). Não editar à mão.
-// Estado atual: nenhuma migração aplicada (Fase 0). Será regenerado a cada migração a partir da Fase 1.
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  public: {
-    Tables: Record<never, never>;
-    Views: Record<never, never>;
-    Functions: Record<never, never>;
-    Enums: Record<never, never>;
-    CompositeTypes: Record<never, never>;
-  };
-};
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "approval_limits": {
+                  Row: {
+                    "created_at": string,"department_id": string | null,"id": string,"max_value_brl": number,"organization_id": string,"profile_id": string | null,"role_id": string | null,"scope": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"department_id"?: string | null,"id"?: string,"max_value_brl": number,"organization_id": string,"profile_id"?: string | null,"role_id"?: string | null,"scope": string
+                  }
+                  Update: {
+                    "created_at"?: string,"department_id"?: string | null,"id"?: string,"max_value_brl"?: number,"organization_id"?: string,"profile_id"?: string | null,"role_id"?: string | null,"scope"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "approval_limits_department_id_fkey"
+      columns: ["department_id"]
+isOneToOne: false
+      referencedRelation: "departments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "approval_limits_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "approval_limits_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "approval_limits_role_id_fkey"
+      columns: ["role_id"]
+isOneToOne: false
+      referencedRelation: "roles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"attachments": {
+                  Row: {
+                    "bucket": string,"checklist_item_code": string | null,"contains_sensitive": boolean,"created_at": string,"description": string | null,"equipment_id": string | null,"evidence_type": string | null,"file_name": string,"id": string,"message_id": string | null,"mime_type": string,"organization_id": string,"scan_status": string,"sha256": string | null,"size_bytes": number,"source": string,"storage_path": string,"ticket_id": string | null,"upload_status": string,"uploaded_by": string | null,"visibility": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bucket"?: string,"checklist_item_code"?: string | null,"contains_sensitive"?: boolean,"created_at"?: string,"description"?: string | null,"equipment_id"?: string | null,"evidence_type"?: string | null,"file_name": string,"id"?: string,"message_id"?: string | null,"mime_type": string,"organization_id": string,"scan_status"?: string,"sha256"?: string | null,"size_bytes": number,"source": string,"storage_path": string,"ticket_id"?: string | null,"upload_status"?: string,"uploaded_by"?: string | null,"visibility"?: string
+                  }
+                  Update: {
+                    "bucket"?: string,"checklist_item_code"?: string | null,"contains_sensitive"?: boolean,"created_at"?: string,"description"?: string | null,"equipment_id"?: string | null,"evidence_type"?: string | null,"file_name"?: string,"id"?: string,"message_id"?: string | null,"mime_type"?: string,"organization_id"?: string,"scan_status"?: string,"sha256"?: string | null,"size_bytes"?: number,"source"?: string,"storage_path"?: string,"ticket_id"?: string | null,"upload_status"?: string,"uploaded_by"?: string | null,"visibility"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attachments_equipment_id_fkey"
+      columns: ["equipment_id"]
+isOneToOne: false
+      referencedRelation: "equipment"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attachments_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attachments_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attachments_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"business_calendars": {
+                  Row: {
+                    "created_at": string,"cutoff_time": string,"holidays": (string)[],"id": string,"is_default": boolean,"name": string,"organization_id": string,"timezone": string,"updated_at": string,"work_hours": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"cutoff_time"?: string,"holidays"?: (string)[],"id"?: string,"is_default"?: boolean,"name": string,"organization_id": string,"timezone"?: string,"updated_at"?: string,"work_hours": NonNullable<Json>
+                  }
+                  Update: {
+                    "created_at"?: string,"cutoff_time"?: string,"holidays"?: (string)[],"id"?: string,"is_default"?: boolean,"name"?: string,"organization_id"?: string,"timezone"?: string,"updated_at"?: string,"work_hours"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "business_calendars_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"consents": {
+                  Row: {
+                    "contact_id": string,"evidence": NonNullable<Json>,"granted_at": string,"id": string,"organization_id": string,"purpose": string,"revoked_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact_id": string,"evidence"?: NonNullable<Json>,"granted_at"?: string,"id"?: string,"organization_id": string,"purpose": string,"revoked_at"?: string | null
+                  }
+                  Update: {
+                    "contact_id"?: string,"evidence"?: NonNullable<Json>,"granted_at"?: string,"id"?: string,"organization_id"?: string,"purpose"?: string,"revoked_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "consents_contact_id_fkey"
+      columns: ["contact_id"]
+isOneToOne: false
+      referencedRelation: "customer_contacts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "consents_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"customer_contacts": {
+                  Row: {
+                    "created_at": string,"customer_id": string,"email": string | null,"id": string,"is_primary": boolean,"name": string,"organization_id": string,"phone_e164": string | null,"role": string | null,"updated_at": string,"whatsapp_opt_in_at": string | null,"whatsapp_opt_out_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"customer_id": string,"email"?: string | null,"id"?: string,"is_primary"?: boolean,"name": string,"organization_id": string,"phone_e164"?: string | null,"role"?: string | null,"updated_at"?: string,"whatsapp_opt_in_at"?: string | null,"whatsapp_opt_out_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"customer_id"?: string,"email"?: string | null,"id"?: string,"is_primary"?: boolean,"name"?: string,"organization_id"?: string,"phone_e164"?: string | null,"role"?: string | null,"updated_at"?: string,"whatsapp_opt_in_at"?: string | null,"whatsapp_opt_out_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customer_contacts_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customer_contacts_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"customer_memberships": {
+                  Row: {
+                    "access_level": string,"created_at": string,"customer_id": string,"profile_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "access_level"?: string,"created_at"?: string,"customer_id": string,"profile_id": string
+                  }
+                  Update: {
+                    "access_level"?: string,"created_at"?: string,"customer_id"?: string,"profile_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customer_memberships_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customer_memberships_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"customers": {
+                  Row: {
+                    "archived_at": string | null,"city": string | null,"consumer_relationship": string,"created_at": string,"created_by": string | null,"document_hash": string | null,"document_last4": string | null,"id": string,"legal_name": string,"notes": string | null,"organization_id": string,"segment": string | null,"state": string | null,"trade_name": string | null,"type": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"city"?: string | null,"consumer_relationship"?: string,"created_at"?: string,"created_by"?: string | null,"document_hash"?: string | null,"document_last4"?: string | null,"id"?: string,"legal_name": string,"notes"?: string | null,"organization_id": string,"segment"?: string | null,"state"?: string | null,"trade_name"?: string | null,"type": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"city"?: string | null,"consumer_relationship"?: string,"created_at"?: string,"created_by"?: string | null,"document_hash"?: string | null,"document_last4"?: string | null,"id"?: string,"legal_name"?: string,"notes"?: string | null,"organization_id"?: string,"segment"?: string | null,"state"?: string | null,"trade_name"?: string | null,"type"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customers_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customers_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"departments": {
+                  Row: {
+                    "active": boolean,"code": string,"created_at": string,"id": string,"name": string,"organization_id": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"code": string,"created_at"?: string,"id"?: string,"name": string,"organization_id": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"code"?: string,"created_at"?: string,"id"?: string,"name"?: string,"organization_id"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "departments_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"equipment": {
+                  Row: {
+                    "component_role": string | null,"created_at": string,"created_by": string | null,"current_customer_id": string | null,"firmware_version": string | null,"id": string,"installed_at": string | null,"lot": string | null,"model_id": string,"notes": string | null,"ocpp_charge_point_id": string | null,"organization_id": string,"parent_equipment_id": string | null,"serial_number": string,"site_address": NonNullable<Json>,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "component_role"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_customer_id"?: string | null,"firmware_version"?: string | null,"id"?: string,"installed_at"?: string | null,"lot"?: string | null,"model_id": string,"notes"?: string | null,"ocpp_charge_point_id"?: string | null,"organization_id": string,"parent_equipment_id"?: string | null,"serial_number": string,"site_address"?: NonNullable<Json>,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "component_role"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_customer_id"?: string | null,"firmware_version"?: string | null,"id"?: string,"installed_at"?: string | null,"lot"?: string | null,"model_id"?: string,"notes"?: string | null,"ocpp_charge_point_id"?: string | null,"organization_id"?: string,"parent_equipment_id"?: string | null,"serial_number"?: string,"site_address"?: NonNullable<Json>,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "equipment_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "equipment_current_customer_id_fkey"
+      columns: ["current_customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "equipment_model_id_fkey"
+      columns: ["model_id"]
+isOneToOne: false
+      referencedRelation: "product_models"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "equipment_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "equipment_parent_equipment_id_fkey"
+      columns: ["parent_equipment_id"]
+isOneToOne: false
+      referencedRelation: "equipment"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"equipment_assignments": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"customer_id": string,"equipment_id": string,"id": string,"organization_id": string,"reason": string,"valid_from": string,"valid_to": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"customer_id": string,"equipment_id": string,"id"?: string,"organization_id": string,"reason": string,"valid_from"?: string,"valid_to"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"customer_id"?: string,"equipment_id"?: string,"id"?: string,"organization_id"?: string,"reason"?: string,"valid_from"?: string,"valid_to"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "equipment_assignments_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "equipment_assignments_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "equipment_assignments_equipment_id_fkey"
+      columns: ["equipment_id"]
+isOneToOne: false
+      referencedRelation: "equipment"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "equipment_assignments_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"equipment_firmware_history": {
+                  Row: {
+                    "equipment_id": string,"firmware_version": string,"id": string,"observed_at": string,"organization_id": string,"recorded_by": string | null,"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "equipment_id": string,"firmware_version": string,"id"?: string,"observed_at"?: string,"organization_id": string,"recorded_by"?: string | null,"source"?: string
+                  }
+                  Update: {
+                    "equipment_id"?: string,"firmware_version"?: string,"id"?: string,"observed_at"?: string,"organization_id"?: string,"recorded_by"?: string | null,"source"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "equipment_firmware_history_equipment_id_fkey"
+      columns: ["equipment_id"]
+isOneToOne: false
+      referencedRelation: "equipment"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "equipment_firmware_history_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "equipment_firmware_history_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"manufacturers": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"organization_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"organization_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"organization_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "manufacturers_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"membership_departments": {
+                  Row: {
+                    "department_id": string,"membership_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "department_id": string,"membership_id": string
+                  }
+                  Update: {
+                    "department_id"?: string,"membership_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "membership_departments_department_id_fkey"
+      columns: ["department_id"]
+isOneToOne: false
+      referencedRelation: "departments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "membership_departments_membership_id_fkey"
+      columns: ["membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"membership_roles": {
+                  Row: {
+                    "membership_id": string,"role_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "membership_id": string,"role_id": string
+                  }
+                  Update: {
+                    "membership_id"?: string,"role_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "membership_roles_membership_id_fkey"
+      columns: ["membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "membership_roles_role_id_fkey"
+      columns: ["role_id"]
+isOneToOne: false
+      referencedRelation: "roles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"memberships": {
+                  Row: {
+                    "active": boolean,"created_at": string,"id": string,"invited_by": string | null,"organization_id": string,"profile_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"id"?: string,"invited_by"?: string | null,"organization_id": string,"profile_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"id"?: string,"invited_by"?: string | null,"organization_id"?: string,"profile_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "memberships_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "memberships_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "memberships_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"model_specifications": {
+                  Row: {
+                    "approval_status": string,"approved_at": string | null,"approved_by": string | null,"created_at": string,"created_by": string | null,"firmware_range": string | null,"id": string,"model_id": string,"organization_id": string,"source_document_version_id": string | null,"source_page": number | null,"spec": NonNullable<Json>,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approval_status"?: string,"approved_at"?: string | null,"approved_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"firmware_range"?: string | null,"id"?: string,"model_id": string,"organization_id": string,"source_document_version_id"?: string | null,"source_page"?: number | null,"spec"?: NonNullable<Json>,"version": number
+                  }
+                  Update: {
+                    "approval_status"?: string,"approved_at"?: string | null,"approved_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"firmware_range"?: string | null,"id"?: string,"model_id"?: string,"organization_id"?: string,"source_document_version_id"?: string | null,"source_page"?: number | null,"spec"?: NonNullable<Json>,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "model_specifications_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "model_specifications_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "model_specifications_model_id_fkey"
+      columns: ["model_id"]
+isOneToOne: false
+      referencedRelation: "product_models"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "model_specifications_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organizations": {
+                  Row: {
+                    "cnpj": string | null,"created_at": string,"id": string,"is_demo": boolean,"name": string,"settings": NonNullable<Json>,"slug": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cnpj"?: string | null,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"name": string,"settings"?: NonNullable<Json>,"slug": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "cnpj"?: string | null,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"name"?: string,"settings"?: NonNullable<Json>,"slug"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"permissions": {
+                  Row: {
+                    "code": string,"description": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"description": string
+                  }
+                  Update: {
+                    "code"?: string,"description"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"product_models": {
+                  Row: {
+                    "code": string,"commercial_name": string,"connector_types": (string)[],"created_at": string,"department_id": string | null,"family": string,"id": string,"manufacturer_id": string | null,"notes": string | null,"organization_id": string,"power_kw": number | null,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"commercial_name": string,"connector_types"?: (string)[],"created_at"?: string,"department_id"?: string | null,"family": string,"id"?: string,"manufacturer_id"?: string | null,"notes"?: string | null,"organization_id": string,"power_kw"?: number | null,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "code"?: string,"commercial_name"?: string,"connector_types"?: (string)[],"created_at"?: string,"department_id"?: string | null,"family"?: string,"id"?: string,"manufacturer_id"?: string | null,"notes"?: string | null,"organization_id"?: string,"power_kw"?: number | null,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_models_department_id_fkey"
+      columns: ["department_id"]
+isOneToOne: false
+      referencedRelation: "departments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_models_manufacturer_id_fkey"
+      columns: ["manufacturer_id"]
+isOneToOne: false
+      referencedRelation: "manufacturers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_models_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"email": string | null,"full_name": string,"id": string,"kind": string,"phone_e164": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email"?: string | null,"full_name"?: string,"id": string,"kind"?: string,"phone_e164"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string | null,"full_name"?: string,"id"?: string,"kind"?: string,"phone_e164"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"role_permissions": {
+                  Row: {
+                    "permission_code": string,"role_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "permission_code": string,"role_id": string
+                  }
+                  Update: {
+                    "permission_code"?: string,"role_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "role_permissions_permission_code_fkey"
+      columns: ["permission_code"]
+isOneToOne: false
+      referencedRelation: "permissions"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "role_permissions_role_id_fkey"
+      columns: ["role_id"]
+isOneToOne: false
+      referencedRelation: "roles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"roles": {
+                  Row: {
+                    "code": string,"description": string,"id": string,"is_system": boolean,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"description"?: string,"id"?: string,"is_system"?: boolean,"name": string
+                  }
+                  Update: {
+                    "code"?: string,"description"?: string,"id"?: string,"is_system"?: boolean,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"sales_documents": {
+                  Row: {
+                    "created_at": string,"customer_id": string,"delivered_at": string | null,"equipment_id": string | null,"id": string,"issued_at": string | null,"kind": string,"number": string | null,"organization_id": string,"protected": boolean,"storage_path": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"customer_id": string,"delivered_at"?: string | null,"equipment_id"?: string | null,"id"?: string,"issued_at"?: string | null,"kind": string,"number"?: string | null,"organization_id": string,"protected"?: boolean,"storage_path"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"customer_id"?: string,"delivered_at"?: string | null,"equipment_id"?: string | null,"id"?: string,"issued_at"?: string | null,"kind"?: string,"number"?: string | null,"organization_id"?: string,"protected"?: boolean,"storage_path"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sales_documents_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sales_documents_equipment_id_fkey"
+      columns: ["equipment_id"]
+isOneToOne: false
+      referencedRelation: "equipment"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sales_documents_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sla_policies": {
+                  Row: {
+                    "active": boolean,"approved_at": string | null,"approved_by": string | null,"created_at": string,"department_id": string | null,"id": string,"milestones": NonNullable<Json>,"organization_id": string,"priority": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"approved_at"?: string | null,"approved_by"?: string | null,"created_at"?: string,"department_id"?: string | null,"id"?: string,"milestones": NonNullable<Json>,"organization_id": string,"priority": string,"version"?: number
+                  }
+                  Update: {
+                    "active"?: boolean,"approved_at"?: string | null,"approved_by"?: string | null,"created_at"?: string,"department_id"?: string | null,"id"?: string,"milestones"?: NonNullable<Json>,"organization_id"?: string,"priority"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sla_policies_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sla_policies_department_id_fkey"
+      columns: ["department_id"]
+isOneToOne: false
+      referencedRelation: "departments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sla_policies_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ticket_assignments": {
+                  Row: {
+                    "active": boolean,"assigned_by": string | null,"assignee_id": string,"created_at": string,"id": string,"organization_id": string,"reason": string | null,"ticket_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"assigned_by"?: string | null,"assignee_id": string,"created_at"?: string,"id"?: string,"organization_id": string,"reason"?: string | null,"ticket_id": string
+                  }
+                  Update: {
+                    "active"?: boolean,"assigned_by"?: string | null,"assignee_id"?: string,"created_at"?: string,"id"?: string,"organization_id"?: string,"reason"?: string | null,"ticket_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ticket_assignments_assigned_by_fkey"
+      columns: ["assigned_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_assignments_assignee_id_fkey"
+      columns: ["assignee_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_assignments_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_assignments_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ticket_deadlines": {
+                  Row: {
+                    "breached_at": string | null,"created_at": string,"due_at": string,"id": string,"kind": string,"label": string,"met_at": string | null,"milestone": string,"organization_id": string,"paused": boolean,"sla_policy_id": string | null,"starts_at": string,"ticket_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "breached_at"?: string | null,"created_at"?: string,"due_at": string,"id"?: string,"kind": string,"label": string,"met_at"?: string | null,"milestone": string,"organization_id": string,"paused"?: boolean,"sla_policy_id"?: string | null,"starts_at": string,"ticket_id": string
+                  }
+                  Update: {
+                    "breached_at"?: string | null,"created_at"?: string,"due_at"?: string,"id"?: string,"kind"?: string,"label"?: string,"met_at"?: string | null,"milestone"?: string,"organization_id"?: string,"paused"?: boolean,"sla_policy_id"?: string | null,"starts_at"?: string,"ticket_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ticket_deadlines_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_deadlines_sla_policy_id_fkey"
+      columns: ["sla_policy_id"]
+isOneToOne: false
+      referencedRelation: "sla_policies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_deadlines_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ticket_events": {
+                  Row: {
+                    "actor_id": string | null,"actor_kind": string,"from_value": string | null,"id": number,"occurred_at": string,"organization_id": string,"payload": NonNullable<Json>,"reason": string | null,"ticket_id": string,"to_value": string | null,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"actor_kind"?: string,"from_value"?: string | null,"id"?: never,"occurred_at"?: string,"organization_id": string,"payload"?: NonNullable<Json>,"reason"?: string | null,"ticket_id": string,"to_value"?: string | null,"type": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"actor_kind"?: string,"from_value"?: string | null,"id"?: never,"occurred_at"?: string,"organization_id"?: string,"payload"?: NonNullable<Json>,"reason"?: string | null,"ticket_id"?: string,"to_value"?: string | null,"type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ticket_events_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_events_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_events_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ticket_relations": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"kind": string,"organization_id": string,"related_id": string,"ticket_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": string,"organization_id": string,"related_id": string,"ticket_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: string,"organization_id"?: string,"related_id"?: string,"ticket_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ticket_relations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_relations_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_relations_related_id_fkey"
+      columns: ["related_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_relations_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ticket_status_transitions": {
+                  Row: {
+                    "allowed_actor_kinds": (string)[],"from_status": string,"permission_code": string,"requires_reason": boolean,"to_status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allowed_actor_kinds"?: (string)[],"from_status": string,"permission_code": string,"requires_reason"?: boolean,"to_status": string
+                  }
+                  Update: {
+                    "allowed_actor_kinds"?: (string)[],"from_status"?: string,"permission_code"?: string,"requires_reason"?: boolean,"to_status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ticket_status_transitions_from_status_fkey"
+      columns: ["from_status"]
+isOneToOne: false
+      referencedRelation: "ticket_statuses"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "ticket_status_transitions_to_status_fkey"
+      columns: ["to_status"]
+isOneToOne: false
+      referencedRelation: "ticket_statuses"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"ticket_statuses": {
+                  Row: {
+                    "code": string,"is_final": boolean,"label": string,"sort_order": number,"waits_customer": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"is_final"?: boolean,"label": string,"sort_order": number,"waits_customer"?: boolean
+                  }
+                  Update: {
+                    "code"?: string,"is_final"?: boolean,"label"?: string,"sort_order"?: number,"waits_customer"?: boolean
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"tickets": {
+                  Row: {
+                    "assigned_to": string | null,"category": string | null,"channel": string,"classification": string,"closed_at": string | null,"contact_id": string | null,"created_at": string,"created_by": string | null,"customer_id": string | null,"department_id": string,"description": string,"equipment_id": string | null,"first_manifestation_at": string,"first_manifestation_message_id": string | null,"id": string,"organization_id": string,"priority": string,"priority_locked": boolean,"protocol_number": string,"related_ticket_id": string | null,"reopened_count": number,"resolved_at": string | null,"risk_flags": (string)[],"status": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_to"?: string | null,"category"?: string | null,"channel": string,"classification": string,"closed_at"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"department_id": string,"description"?: string,"equipment_id"?: string | null,"first_manifestation_at": string,"first_manifestation_message_id"?: string | null,"id"?: string,"organization_id": string,"priority"?: string,"priority_locked"?: boolean,"protocol_number": string,"related_ticket_id"?: string | null,"reopened_count"?: number,"resolved_at"?: string | null,"risk_flags"?: (string)[],"status"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "assigned_to"?: string | null,"category"?: string | null,"channel"?: string,"classification"?: string,"closed_at"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"department_id"?: string,"description"?: string,"equipment_id"?: string | null,"first_manifestation_at"?: string,"first_manifestation_message_id"?: string | null,"id"?: string,"organization_id"?: string,"priority"?: string,"priority_locked"?: boolean,"protocol_number"?: string,"related_ticket_id"?: string | null,"reopened_count"?: number,"resolved_at"?: string | null,"risk_flags"?: (string)[],"status"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tickets_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tickets_contact_id_fkey"
+      columns: ["contact_id"]
+isOneToOne: false
+      referencedRelation: "customer_contacts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tickets_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tickets_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tickets_department_id_fkey"
+      columns: ["department_id"]
+isOneToOne: false
+      referencedRelation: "departments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tickets_equipment_id_fkey"
+      columns: ["equipment_id"]
+isOneToOne: false
+      referencedRelation: "equipment"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tickets_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tickets_related_ticket_id_fkey"
+      columns: ["related_ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tickets_status_fkey"
+      columns: ["status"]
+isOneToOne: false
+      referencedRelation: "ticket_statuses"
+      referencedColumns: ["code"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "attachment_confirm":
+{ Args: { "p_attachment": string,"p_ok": boolean }; Returns: undefined
+                           },
+"attachment_register":
+{ Args: { "p_description"?: string,"p_evidence_type"?: string,"p_file_name": string,"p_mime_type": string,"p_size_bytes": number,"p_ticket": string,"p_visibility"?: string }; Returns: {
+              "attachment_id": string,"bucket": string,"storage_path": string
+            }[]
+                           },
+"audit_list":
+{ Args: { "p_before_id"?: number,"p_entity"?: string,"p_entity_id"?: string,"p_limit"?: number,"p_org": string }; Returns: {
+              "action": string,"actor_id": string,"actor_kind": string,"actor_name": string,"after": Json,"at": string,"before": Json,"entity": string,"entity_id": string,"id": number
+            }[]
+                           },
+"customer_create":
+{ Args: { "p_city"?: string,"p_contact_email"?: string,"p_contact_name"?: string,"p_contact_phone"?: string,"p_document"?: string,"p_legal_name": string,"p_org": string,"p_segment"?: string,"p_state"?: string,"p_trade_name"?: string,"p_type": string }; Returns: string
+                           },
+"customer_find_by_document":
+{ Args: { "p_document": string,"p_org": string }; Returns: string
+                           },
+"dashboard_summary":
+{ Args: { "p_org": string }; Returns: Json
+                           },
+"equipment_assign":
+{ Args: { "p_customer": string,"p_equipment": string,"p_reason": string }; Returns: string
+                           },
+"member_set_active":
+{ Args: { "p_active": boolean,"p_membership": string }; Returns: undefined
+                           },
+"member_set_departments":
+{ Args: { "p_department_ids": (string)[],"p_membership": string }; Returns: undefined
+                           },
+"member_set_roles":
+{ Args: { "p_membership": string,"p_role_codes": (string)[] }; Returns: undefined
+                           },
+"model_specification_set_status":
+{ Args: { "p_spec": string,"p_status": string }; Returns: undefined
+                           },
+"my_permissions":
+{ Args: { "p_org": string }; Returns: (string)[]
+                           },
+"org_staff_directory":
+{ Args: { "p_org": string }; Returns: {
+              "full_name": string,"profile_id": string,"role_codes": (string)[]
+            }[]
+                           },
+"search_global":
+{ Args: { "p_limit"?: number,"p_org": string,"p_query": string }; Returns: {
+              "id": string,"kind": string,"rank": number,"subtitle": string,"title": string
+            }[]
+                           },
+"sla_policy_publish":
+{ Args: { "p_department"?: string,"p_milestones": Json,"p_org": string,"p_priority": string }; Returns: string
+                           },
+"ticket_add_note":
+{ Args: { "p_text": string,"p_ticket": string }; Returns: undefined
+                           },
+"ticket_assign":
+{ Args: { "p_assignee": string,"p_reason"?: string,"p_ticket": string }; Returns: undefined
+                           },
+"ticket_change_status":
+{ Args: { "p_reason"?: string,"p_ticket": string,"p_to": string }; Returns: number
+                           },
+"ticket_link":
+{ Args: { "p_kind": string,"p_related": string,"p_ticket": string }; Returns: undefined
+                           },
+"ticket_open":
+{ Args: { "p_category"?: string,"p_channel"?: string,"p_classification": string,"p_contact"?: string,"p_customer"?: string,"p_department_code": string,"p_description"?: string,"p_equipment"?: string,"p_first_manifestation_at"?: string,"p_org": string,"p_priority"?: string,"p_title": string }; Returns: {
+              "protocol_number": string,"ticket_id": string
+            }[]
+                           },
+"ticket_set_priority":
+{ Args: { "p_priority": string,"p_reason": string,"p_ticket": string }; Returns: undefined
+                           },
+"ticket_update_details":
+{ Args: { "p_category"?: string,"p_classification"?: string,"p_customer"?: string,"p_department_code"?: string,"p_description"?: string,"p_equipment"?: string,"p_ticket": string,"p_title"?: string }; Returns: undefined
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            
+          }
+        }
+} as const

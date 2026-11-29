@@ -181,6 +181,10 @@ Padrão por tabela: `enable row level security` + `force row level security`; po
 
 `tickets(protocol_number)`, `tickets(organization_id, status, priority)`, `tickets(customer_id)`, `tickets(equipment_id)`, `ticket_deadlines(due_at) where met_at is null`, `equipment(organization_id, serial_number)` + trigram, `customer_contacts(organization_id, phone_e164)`, `messages(conversation_id, created_at)`, `messages(provider_message_id)`, `webhook_events(provider, external_id)`, `outbox(status, next_attempt_at)`, `document_chunks` HNSW + GIN(tsv) + GIN(trgm), `documents` GIN(metadata), `audit_events(entity, entity_id, at)`.
 
+## 7.1 Estado implementado (Fase 1)
+
+Migrações 0001–0010 aplicadas e testadas (ver `docs/fases/FASE_1.md`). Diferenças em relação ao plano abaixo: catálogo de permissões e papéis ficou em 0010 (dados de sistema), `document_discrepancies` foi para a Fase 2 junto com documentos, e foram acrescentados `ticket_statuses`, `membership_departments`, `memberships.invited_by` e o schema `tests` (só em bancos de teste).
+
 ## 8. Plano de migrações (ordem)
 
 | #                                                                                       | Arquivo                       | Conteúdo                                                                                                                    |
