@@ -7,7 +7,7 @@ const MESSAGES: Record<string, string> = {
   ELB_NOT_FOUND: 'Registro não encontrado ou fora do seu acesso.',
   ELB_INVALID_TRANSITION: 'Essa mudança de status não é permitida a partir do status atual.',
   ELB_REASON_REQUIRED: 'Informe o motivo para continuar.',
-  ELB_TEXT_REQUIRED: 'Escreva o texto da anotação.',
+  ELB_TEXT_REQUIRED: 'Escreva o texto antes de enviar.',
   ELB_INVALID_DEPARTMENT: 'Setor inválido ou inativo.',
   ELB_INVALID_PRIORITY: 'Prioridade inválida.',
   ELB_INVALID_ASSIGNEE: 'A pessoa escolhida não é membro ativo da organização.',
@@ -31,6 +31,14 @@ const MESSAGES: Record<string, string> = {
   ELB_ALREADY_PROCESSING: 'Esta versão já está sendo processada.',
   ELB_INVALID_STATUS: 'Situação inválida para esta ação.',
   ELB_INVALID_INPUT: 'Dados incompletos ou inválidos. Revise os campos.',
+  ELB_RATE_LIMIT:
+    'Limite de envios atingido por hoje. Tente novamente amanhã ou fale com a equipe.',
+  ELB_TAKE_OVER_FIRST:
+    'Assuma a conversa antes de responder. Só o atendente responsável escreve para o cliente.',
+  ELB_RISK_NEEDS_HUMAN:
+    'Conversa com relato de risco elétrico continua com a equipe. Não é possível devolver à IA.',
+  ELB_EVAL_REQUIRED:
+    'Esta versão ainda não tem avaliação aprovada. Rode a avaliação de regressão antes de ativar.',
   ELB_INVITE_FAILED:
     'O convite não foi enviado. Confira o e-mail e a configuração de envio de e-mails do Supabase.',
 };

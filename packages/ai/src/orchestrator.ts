@@ -1,6 +1,12 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import type { LlmClient, LlmConfig } from './llm';
-import { TERMINAL_TOOLS, TOOL_DEFINITIONS, ToolInputs, type ToolExecutor, type ToolName } from './tools';
+import {
+  TERMINAL_TOOLS,
+  TOOL_DEFINITIONS,
+  ToolInputs,
+  type ToolExecutor,
+  type ToolName,
+} from './tools';
 import { validateReply } from './validator';
 
 /** Contexto devolvido por ai_api.context (já filtrado pelo nível de identidade) */
@@ -9,8 +15,18 @@ export interface ConversationContext {
   nivel_identidade: number;
   nome_exibicao: string | null;
   cliente: Record<string, unknown> | null;
-  protocolo_atual: { protocolo: string; status: string; prioridade: string; assunto: string } | null;
-  mensagens: { autor: 'customer' | 'ai' | 'human' | 'system'; tipo: string; texto: string; em: string }[];
+  protocolo_atual: {
+    protocolo: string;
+    status: string;
+    prioridade: string;
+    assunto: string;
+  } | null;
+  mensagens: {
+    autor: 'customer' | 'ai' | 'human' | 'system';
+    tipo: string;
+    texto: string;
+    em: string;
+  }[];
 }
 
 export interface ToolCallLog {
@@ -20,7 +36,8 @@ export interface ToolCallLog {
   ok: boolean;
 }
 
-export type TurnOutcome = 'respondido' | 'encaminhado' | 'bloqueado_validador' | 'recusado' | 'erro';
+export type TurnOutcome =
+  'respondido' | 'encaminhado' | 'bloqueado_validador' | 'recusado' | 'erro';
 
 export interface TurnResult {
   outcome: TurnOutcome;
@@ -43,7 +60,12 @@ export function buildMessages(ctx: ConversationContext): Anthropic.Beta.BetaMess
     if (m.autor === 'customer') {
       out.push({ role: 'user', content: wrapCustomer(m.texto, m.tipo) });
     } else if (m.texto) {
-      const prefix = m.autor === 'human' ? '[Atendente humano] ' : m.autor === 'system' ? '[Mensagem automática de segurança] ' : '';
+      const prefix =
+        m.autor === 'human'
+          ? '[Atendente humano] '
+          : m.autor === 'system'
+            ? '[Mensagem automática de segurança] '
+            : '';
       out.push({ role: 'assistant', content: prefix + m.texto });
     }
   }
@@ -70,7 +92,8 @@ function contextText(ctx: ConversationContext): string {
 function knownProtocols(ctx: ConversationContext, calls: ToolCallLog[]): string[] {
   const list: string[] = [];
   if (ctx.protocolo_atual) list.push(ctx.protocolo_atual.protocolo);
-  for (const p of (ctx.cliente?.protocolos_abertos as { protocolo: string }[] | undefined) ?? []) list.push(p.protocolo);
+  for (const p of (ctx.cliente?.protocolos_abertos as { protocolo: string }[] | undefined) ?? [])
+    list.push(p.protocolo);
   for (const c of calls) {
     const out = c.output as { protocolo?: string } | null;
     if (c.ok && out?.protocolo) list.push(out.protocolo);
@@ -96,20 +119,40 @@ export async function runAssistantTurn(params: {
   let model = config.model;
 
   if (!messages.some((m) => m.role === 'user')) {
-    return { outcome: 'erro', reply: null, reasons: ['sem mensagem do cliente'], toolCalls: calls, usage, model };
+    return {
+      outcome: 'erro',
+      reply: null,
+      reasons: ['sem mensagem do cliente'],
+      toolCalls: calls,
+      usage,
+      model,
+    };
   }
 
   for (let round = 0; round <= config.maxToolRounds; round++) {
-    const res = await llm.create({ system: params.systemPrompt, messages, tools: TOOL_DEFINITIONS }, config);
+    const res = await llm.create(
+      { system: params.systemPrompt, messages, tools: TOOL_DEFINITIONS },
+      config,
+    );
     usage.input += res.usage.input_tokens;
     usage.output += res.usage.output_tokens;
     model = res.model;
 
     if (res.stop_reason === 'refusal') {
-      return { outcome: 'recusado', reply: null, reasons: [res.stop_details?.category ?? 'recusa'], toolCalls: calls, usage, model };
+      return {
+        outcome: 'recusado',
+        reply: null,
+        reasons: [res.stop_details?.category ?? 'recusa'],
+        toolCalls: calls,
+        usage,
+        model,
+      };
     }
     // Conteúdo completo de volta (preserva blocos de raciocínio)
-    messages.push({ role: 'assistant', content: res.content as Anthropic.Beta.BetaContentBlockParam[] });
+    messages.push({
+      role: 'assistant',
+      content: res.content as Anthropic.Beta.BetaContentBlockParam[],
+    });
 
     if (res.stop_reason === 'pause_turn') continue;
     if (res.stop_reason === 'tool_use') {
@@ -121,32 +164,78 @@ export async function runAssistantTurn(params: {
         const schema = ToolInputs[name];
         const parsed = schema?.safeParse(block.input);
         if (!schema || !parsed?.success) {
-          calls.push({ tool: block.name, input: block.input, output: { erro: 'entrada inválida' }, ok: false });
-          results.push({ type: 'tool_result', tool_use_id: block.id, content: 'Entrada inválida para esta ferramenta.', is_error: true });
+          calls.push({
+            tool: block.name,
+            input: block.input,
+            output: { erro: 'entrada inválida' },
+            ok: false,
+          });
+          results.push({
+            type: 'tool_result',
+            tool_use_id: block.id,
+            content: 'Entrada inválida para esta ferramenta.',
+            is_error: true,
+          });
           continue;
         }
         try {
           const output = await tools.run(name, parsed.data as never);
           calls.push({ tool: name, input: parsed.data, output, ok: true });
-          results.push({ type: 'tool_result', tool_use_id: block.id, content: JSON.stringify(output) });
+          results.push({
+            type: 'tool_result',
+            tool_use_id: block.id,
+            content: JSON.stringify(output),
+          });
           if (TERMINAL_TOOLS.has(name)) terminal = true;
         } catch (e) {
           calls.push({ tool: name, input: parsed.data, output: { erro: String(e) }, ok: false });
-          results.push({ type: 'tool_result', tool_use_id: block.id, content: 'A ferramenta falhou. Não afirme que a ação foi realizada.', is_error: true });
+          results.push({
+            type: 'tool_result',
+            tool_use_id: block.id,
+            content: 'A ferramenta falhou. Não afirme que a ação foi realizada.',
+            is_error: true,
+          });
         }
       }
       // Encaminhado a humano ou risco: a IA para aqui, sem resposta concorrente
-      if (terminal) return { outcome: 'encaminhado', reply: null, reasons: [], toolCalls: calls, usage, model };
+      if (terminal)
+        return { outcome: 'encaminhado', reply: null, reasons: [], toolCalls: calls, usage, model };
       messages.push({ role: 'user', content: results });
       continue;
     }
     if (res.stop_reason === 'end_turn' || res.stop_reason === 'stop_sequence') {
-      const reply = res.content.filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text').map((b) => b.text).join('\n').trim();
+      const reply = res.content
+        .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text')
+        .map((b) => b.text)
+        .join('\n')
+        .trim();
       const v = validateReply({ reply, knownProtocols: knownProtocols(context, calls) });
-      if (!v.ok) return { outcome: 'bloqueado_validador', reply, reasons: v.reasons, toolCalls: calls, usage, model };
+      if (!v.ok)
+        return {
+          outcome: 'bloqueado_validador',
+          reply,
+          reasons: v.reasons,
+          toolCalls: calls,
+          usage,
+          model,
+        };
       return { outcome: 'respondido', reply, reasons: [], toolCalls: calls, usage, model };
     }
-    return { outcome: 'erro', reply: null, reasons: [`parada inesperada: ${res.stop_reason}`], toolCalls: calls, usage, model };
+    return {
+      outcome: 'erro',
+      reply: null,
+      reasons: [`parada inesperada: ${res.stop_reason}`],
+      toolCalls: calls,
+      usage,
+      model,
+    };
   }
-  return { outcome: 'erro', reply: null, reasons: ['limite de rodadas de ferramentas atingido'], toolCalls: calls, usage, model };
+  return {
+    outcome: 'erro',
+    reply: null,
+    reasons: ['limite de rodadas de ferramentas atingido'],
+    toolCalls: calls,
+    usage,
+    model,
+  };
 }

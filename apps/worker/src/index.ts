@@ -15,15 +15,32 @@ const config = loadConfig();
 const logger = createLogger(config.LOG_LEVEL);
 
 async function main() {
-  if (!config.DATABASE_URL_JOB_WORKER || !config.DATABASE_URL_AI_WORKER || !config.SUPABASE_URL || !config.SUPABASE_SECRET_KEY) {
-    logger.error('worker não configurado: defina DATABASE_URL_JOB_WORKER, DATABASE_URL_AI_WORKER, SUPABASE_URL e SUPABASE_SECRET_KEY (veja .env.example)');
+  if (
+    !config.DATABASE_URL_JOB_WORKER ||
+    !config.DATABASE_URL_AI_WORKER ||
+    !config.SUPABASE_URL ||
+    !config.SUPABASE_SECRET_KEY
+  ) {
+    logger.error(
+      'worker não configurado: defina DATABASE_URL_JOB_WORKER, DATABASE_URL_AI_WORKER, SUPABASE_URL e SUPABASE_SECRET_KEY (veja .env.example)',
+    );
     process.exitCode = 1;
     return;
   }
   // Dois papéis de banco: job_worker (documentos, entrada, saída) e ai_worker (só ai_api)
-  const jobSql = postgres(config.DATABASE_URL_JOB_WORKER, { max: 4, idle_timeout: 30, prepare: false });
-  const aiSql = postgres(config.DATABASE_URL_AI_WORKER, { max: 4, idle_timeout: 30, prepare: false });
-  const storage = createClient(config.SUPABASE_URL, config.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+  const jobSql = postgres(config.DATABASE_URL_JOB_WORKER, {
+    max: 4,
+    idle_timeout: 30,
+    prepare: false,
+  });
+  const aiSql = postgres(config.DATABASE_URL_AI_WORKER, {
+    max: 4,
+    idle_timeout: 30,
+    prepare: false,
+  });
+  const storage = createClient(config.SUPABASE_URL, config.SUPABASE_SECRET_KEY, {
+    auth: { persistSession: false },
+  });
   const embeddings = embeddingProviderFromEnv(process.env);
   const llm = llmFromEnv(process.env);
   const whatsapp = metaProviderFromEnv(process.env);
@@ -47,24 +64,44 @@ async function main() {
   const max = config.WORKER_MAX_ATTEMPTS;
 
   const steps: Record<string, () => Promise<boolean>> = {
-    docs: () => processNextDoc({ sql: jobSql, storage, embeddings, logger, visibilitySeconds: config.WORKER_VISIBILITY_SECONDS, maxAttempts: max }),
-    inbound: () => processOne({
-      name: 'inbound', maxAttempts: max, logger,
-      read: async () => (await jobSql<QueueMsg[]>`select * from jobs_api.queue_read('inbound', 60, 1)`)[0],
-      finish: async (id, ok, err, dead) => { await jobSql`select jobs_api.queue_finish('inbound', ${id}, ${ok}, ${err}, ${dead})`; },
-      handle: (m) => processWebhookEvent(jobSql, m.message, logger),
-    }),
-    ai: () => processOne({
-      name: 'ai_inbound', maxAttempts: max, logger,
-      read: async () => (await aiSql<QueueMsg[]>`select * from ai_api.queue_read(180, 1)`)[0],
-      finish: async (id, ok, err, dead) => { await aiSql`select ai_api.queue_finish(${id}, ${ok}, ${err}, ${dead})`; },
-      handle: (m) => handleAiTurn(aiSql, llm, m.message, logger),
-      // Esgotou as tentativas (ex.: provedor fora do ar): conversa vai para humanos, com o motivo
-      onDead: async (m, error) => {
-        const c = (m.message as { conversation_id?: string }).conversation_id;
-        if (c) await aiSql`select ai_api.unavailable(${c}, ${'provedor de IA indisponível: ' + error.slice(0, 200)})`;
-      },
-    }),
+    docs: () =>
+      processNextDoc({
+        sql: jobSql,
+        storage,
+        embeddings,
+        logger,
+        visibilitySeconds: config.WORKER_VISIBILITY_SECONDS,
+        maxAttempts: max,
+      }),
+    inbound: () =>
+      processOne({
+        name: 'inbound',
+        maxAttempts: max,
+        logger,
+        read: async () =>
+          (await jobSql<QueueMsg[]>`select * from jobs_api.queue_read('inbound', 60, 1)`)[0],
+        finish: async (id, ok, err, dead) => {
+          await jobSql`select jobs_api.queue_finish('inbound', ${id}, ${ok}, ${err}, ${dead})`;
+        },
+        handle: (m) => processWebhookEvent(jobSql, m.message, logger),
+      }),
+    ai: () =>
+      processOne({
+        name: 'ai_inbound',
+        maxAttempts: max,
+        logger,
+        read: async () => (await aiSql<QueueMsg[]>`select * from ai_api.queue_read(180, 1)`)[0],
+        finish: async (id, ok, err, dead) => {
+          await aiSql`select ai_api.queue_finish(${id}, ${ok}, ${err}, ${dead})`;
+        },
+        handle: (m) => handleAiTurn(aiSql, llm, m.message, logger),
+        // Esgotou as tentativas (ex.: provedor fora do ar): conversa vai para humanos, com o motivo
+        onDead: async (m, error) => {
+          const c = (m.message as { conversation_id?: string }).conversation_id;
+          if (c)
+            await aiSql`select ai_api.unavailable(${c}, ${'provedor de IA indisponível: ' + error.slice(0, 200)})`;
+        },
+      }),
     outbox: async () => (await dispatchOutbox(jobSql, whatsapp, logger)) > 0,
   };
 
@@ -91,7 +128,10 @@ async function main() {
       }
     }
   });
-  const heartbeat = setInterval(() => reportIntegrations(jobSql, { llm, embeddings, whatsapp }).catch(() => undefined), 5 * 60_000);
+  const heartbeat = setInterval(
+    () => reportIntegrations(jobSql, { llm, embeddings, whatsapp }).catch(() => undefined),
+    5 * 60_000,
+  );
   await Promise.all(loops);
   clearInterval(heartbeat);
   await Promise.all([jobSql.end({ timeout: 5 }), aiSql.end({ timeout: 5 })]);

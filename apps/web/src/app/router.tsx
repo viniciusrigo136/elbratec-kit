@@ -32,6 +32,8 @@ import { DocumentoDetailPage } from '@/features/documentos/DocumentoDetailPage';
 import { ConhecimentoPage } from '@/features/conhecimento/ConhecimentoPage';
 import { ArtigoPage } from '@/features/conhecimento/ArtigoPage';
 import { AssistentePage } from '@/features/assistente/AssistentePage';
+import { IntegracoesPage } from '@/features/integracoes/IntegracoesPage';
+import { ConfiguracoesIaPage } from '@/features/ia/ConfiguracoesIaPage';
 import type { ModulePath } from './modules';
 
 import { PortalHome, PortalLayout } from '@/features/portal/PortalLayout';
@@ -113,6 +115,8 @@ const IMPLEMENTED: Partial<Record<ModulePath, () => React.JSX.Element>> = {
   '/documentos': DocumentosPage,
   '/conhecimento': ConhecimentoPage,
   '/assistente-tecnico': AssistentePage,
+  '/integracoes': IntegracoesPage,
+  '/configuracoes/ia': ConfiguracoesIaPage,
 };
 
 const moduleRoutes = ALL_MODULES.map((module) =>

@@ -1,6 +1,6 @@
 # Roadmap e critérios de aceitação por fase
 
-Fase atual: **Fase 3 — Atendimento** (Fases 0, 1 e 2 concluídas em 29/11/2026, ver `docs/fases/`).
+Fase atual: **Fase 4 — Diagnóstico** (Fases 0 a 3 concluídas em 29/11/2026, ver `docs/fases/`).
 
 Cada fase termina com: migrações revisáveis, testes verdes, docs atualizadas, relatório da fase em `docs/fases/FASE_N.md` (o que foi entregue, evidência de testes, o que ficou pendente e por quê).
 
@@ -21,12 +21,12 @@ Migrações 0010–0011. `/documentos` (upload, metadados, versões, status de p
 
 ## Fase 3 — Atendimento
 
-Migrações 0012–0014. Webhook WhatsApp, filas, outbox, adaptador Meta, `/atendimentos` (3 painéis; no navegador do celular, em abas; Realtime), assumir/devolver conversa, notas internas, sugestões da IA, orquestrador com ferramentas `ai_api`, triagem, pré-filtro de risco, identidade níveis 0–2, `/portal` (login OTP, meus equipamentos/protocolos, envio de evidências), `/integracoes` (status real), `/configuracoes/ia` (prompts, versões, avaliação).
+Migrações 0013–0016 (implementado; ver `docs/fases/FASE_3.md`). Webhook WhatsApp, filas, outbox, adaptador Meta, `/atendimentos` (3 painéis; no navegador do celular, em abas; Realtime), assumir/devolver conversa, notas internas, sugestões da IA, orquestrador com ferramentas `ai_api`, triagem, pré-filtro de risco, identidade níveis 0–2, `/portal` (login OTP, meus equipamentos/protocolos, envio de evidências), `/integracoes` (status real), `/configuracoes/ia` (prompts, versões, avaliação).
 **Aceite:** CA-02, CA-03, CA-08, CA-12, CA-15 (portal + storage), CA-16 (mensagem), CA-17; integração WhatsApp marcada `ativa` somente com número de homologação real conectado.
 
 ## Fase 4 — Diagnóstico
 
-Migração 0015–0016. Construtor `/checklists` (versões, aprovação), motor de regras, templates AC/DC/POP-ECO-001, análise de evidências por visão, transcrição, quadros de vídeo, diagnóstico preliminar, relatório de triagem PDF.
+Migrações a partir de 0017. Construtor `/checklists` (versões, aprovação), motor de regras, templates AC/DC/POP-ECO-001, análise de evidências por visão, transcrição, quadros de vídeo, diagnóstico preliminar, relatório de triagem PDF.
 **Aceite:** CA-04, CA-05, CA-06, CA-07, CA-09; versão nova não altera execuções antigas; relatório marcado preliminar.
 
 ## Fase 5 — Garantias e assistência

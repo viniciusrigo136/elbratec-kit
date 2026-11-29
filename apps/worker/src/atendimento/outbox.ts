@@ -15,7 +15,11 @@ interface Claimed {
  * Despacha a fila de saída. A revalidação do controle (IA × humano) acontece no banco, em outbox_claim,
  * dentro da mesma transação que reserva o item (ADR-004).
  */
-export async function dispatchOutbox(sql: Sql, whatsapp: MetaCloudProvider | null, logger: Logger): Promise<number> {
+export async function dispatchOutbox(
+  sql: Sql,
+  whatsapp: MetaCloudProvider | null,
+  logger: Logger,
+): Promise<number> {
   const items = await sql<Claimed[]>`select * from jobs_api.outbox_claim(20)`;
   for (const it of items) {
     if (it.channel === 'portal') {

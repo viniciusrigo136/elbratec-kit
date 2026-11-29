@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vitest run",
-    "run:once": "tsx src/index.ts --once"
+    "run:once": "tsx src/index.ts --once",
+    "eval": "tsx src/evals/run.ts"
   },
   "dependencies": {
     "@elbratec/ai": "workspace:^",
@@ -27,6 +28,7 @@
     "esbuild": "^0.25",
     "pdf-lib": "^1.17.1",
     "tsx": "^4",
-    "vitest": "^3"
+    "vitest": "^3",
+    "yaml": "^2.9.1"
   }
 }

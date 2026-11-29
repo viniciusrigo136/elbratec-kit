@@ -6,7 +6,14 @@ import type { MetaCloudProvider } from '@elbratec/messaging';
  * Informa o estado REAL das integrações (spec §21: nada simulado como ativo).
  * "configurada" = credenciais presentes; vira "ativa" só quando houver tráfego real confirmado.
  */
-export async function reportIntegrations(sql: Sql, deps: { llm: LlmClient | null; embeddings: EmbeddingProvider | null; whatsapp: MetaCloudProvider | null }) {
+export async function reportIntegrations(
+  sql: Sql,
+  deps: {
+    llm: LlmClient | null;
+    embeddings: EmbeddingProvider | null;
+    whatsapp: MetaCloudProvider | null;
+  },
+) {
   const orgs = await sql<{ id: string }[]>`select jobs_api.organizations() as id`;
   for (const { id } of orgs) {
     await sql`select jobs_api.integration_report(${id}, 'worker', 'ativa', ${sql.json({ heartbeat: new Date().toISOString() })})`;

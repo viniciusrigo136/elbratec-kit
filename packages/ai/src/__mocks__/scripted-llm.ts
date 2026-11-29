@@ -25,6 +25,7 @@ export class MockScriptedLlm implements LlmClient {
   }
 }
 
-export const text = (t: string) => ({ type: 'text', text: t, citations: null }) as Anthropic.Beta.BetaTextBlock;
+export const text = (t: string) =>
+  ({ type: 'text', text: t, citations: null }) as Anthropic.Beta.BetaTextBlock;
 export const toolUse = (id: string, name: string, input: unknown) =>
   ({ type: 'tool_use', id, name, input }) as Anthropic.Beta.BetaToolUseBlock;

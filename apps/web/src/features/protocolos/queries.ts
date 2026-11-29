@@ -75,6 +75,7 @@ export function useTicket(id: string) {
 export function useTicketEvents(id: string) {
   return useQuery({
     queryKey: ['ticket-events', id],
+    enabled: Boolean(id),
     queryFn: async () => {
       const { data, error } = await db()
         .from('ticket_events')

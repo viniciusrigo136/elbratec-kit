@@ -1,5 +1,5 @@
 begin;
-select plan(22);
+select plan(27);
 
 -- ---------- CA-02: webhook repetido ----------
 select public.webhook_ingest('meta', 'wamid.TESTE1', 'message', true, '{"x":1}');
@@ -65,6 +65,32 @@ select tests.login('10000000-0000-4000-8000-000000000001');
 select throws_ok($$ select public.ai_prompt_activate('00000000-0000-4000-8000-000000000001', 'atendimento',
                      public.ai_prompt_save('00000000-0000-4000-8000-000000000001', 'atendimento', 'novo texto')) $$,
   'P0001', 'ELB_EVAL_REQUIRED', 'nova versão de prompt exige avaliação aprovada');
+select tests.logout();
+
+-- ---------- Protocolo vinculado à conversa é visível a quem atende (ADR-035) ----------
+create temp table _rt as select current_ticket_id as id from public.conversations
+  where id = ((select r from _r2) ->> 'conversation_id')::uuid;
+grant select on _rt to authenticated;
+select tests.login('10000000-0000-4000-8000-000000000005');
+select is((select count(*)::int from public.tickets where id = (select id from _rt)), 1,
+  'atendente (escopo por setor) vê o protocolo de risco da conversa que atende');
+select throws_ok($$ select public.ai_model_config_set('00000000-0000-4000-8000-000000000001', 'atendimento', 'outro-modelo', '{}') $$,
+  'P0001', 'ELB_FORBIDDEN', 'atendente não altera o modelo da IA');
+select tests.logout();
+
+-- ---------- Modelo e avaliação ----------
+select tests.login('10000000-0000-4000-8000-000000000001');
+select throws_ok($$ select public.ai_model_config_set('00000000-0000-4000-8000-000000000001', 'atendimento', 'claude-opus-5-5', '{"api_key": "x"}') $$,
+  'P0001', 'ELB_INVALID_INPUT', 'parâmetro desconhecido (ex.: chave) é recusado');
+select lives_ok($$ select public.ai_model_config_set('00000000-0000-4000-8000-000000000001', 'atendimento', 'claude-opus-5-5', '{"effort": "high"}') $$,
+  'admin ajusta o esforço do modelo de atendimento');
+create temp table _pv as select public.ai_prompt_save('00000000-0000-4000-8000-000000000001', 'atendimento', 'texto avaliado', 'teste') as v;
+grant select on _pv to authenticated;
+select tests.logout();
+select jobs_api.eval_record('00000000-0000-4000-8000-000000000001', 'atendimento', (select v from _pv), 'claude-opus-5-5', 12, 0, 0, '[]');
+select tests.login('10000000-0000-4000-8000-000000000001');
+select lives_ok(format('select public.ai_prompt_activate(%L, %L, %s)', '00000000-0000-4000-8000-000000000001', 'atendimento', (select v from _pv)),
+  'com avaliação aprovada a versão é ativada por quem tem alçada');
 select tests.logout();
 
 select * from finish();

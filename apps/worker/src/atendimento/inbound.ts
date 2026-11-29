@@ -23,7 +23,9 @@ export async function processWebhookEvent(sql: Sql, payload: unknown, logger: Lo
       await sql`select jobs_api.message_status('meta', ${item.messageId}, ${item.status}, ${item.error})`;
       continue;
     }
-    const [org] = await sql<{ org: string | null }[]>`select jobs_api.org_for_whatsapp_number(${item.phoneNumberId}) as org`;
+    const [org] = await sql<
+      { org: string | null }[]
+    >`select jobs_api.org_for_whatsapp_number(${item.phoneNumberId}) as org`;
     if (!org?.org) {
       problems.push(`número ${item.phoneNumberId} não vinculado a nenhuma organização`);
       continue;
@@ -33,7 +35,8 @@ export async function processWebhookEvent(sql: Sql, payload: unknown, logger: Lo
     const [r] = await sql<{ r: { duplicate: boolean; risk: string[] } }[]>`
       select jobs_api.inbound_message(${org.org}, 'whatsapp', ${item.from}, ${item.profileName}, ${item.type}, ${body},
                                       'meta', ${item.externalId}, ${item.timestamp}) as r`;
-    if (r?.r.risk?.length) logger.warn('risco detectado em mensagem recebida', { categorias: r.r.risk });
+    if (r?.r.risk?.length)
+      logger.warn('risco detectado em mensagem recebida', { categorias: r.r.risk });
   }
   await sql`select jobs_api.webhook_done(${webhook_event_id}, ${problems.length ? problems.join('; ') : null})`;
 }

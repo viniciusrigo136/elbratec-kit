@@ -33,7 +33,9 @@ export class AnthropicLlm implements LlmClient {
       messages: req.messages,
       tools: req.tools,
       output_config: { effort: cfg.effort },
-      ...(cfg.fallbacks ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: cfg.fallbacks } : {}),
+      ...(cfg.fallbacks
+        ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: cfg.fallbacks }
+        : {}),
     });
   }
 }

@@ -1721,7 +1721,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "ai_prompt_activate":
+            "ai_model_config_set":
+{ Args: { "p_model": string,"p_org": string,"p_params": Json,"p_purpose": string }; Returns: undefined
+                           },
+"ai_prompt_activate":
 { Args: { "p_key": string,"p_org": string,"p_version": number }; Returns: undefined
                            },
 "ai_prompt_save":
@@ -1827,6 +1830,11 @@ isOneToOne: false
 "org_staff_directory":
 { Args: { "p_org": string }; Returns: {
               "full_name": string,"profile_id": string,"role_codes": (string)[]
+            }[]
+                           },
+"portal_attachment_register":
+{ Args: { "p_description"?: string,"p_file_name": string,"p_mime_type": string,"p_size_bytes": number,"p_ticket": string }; Returns: {
+              "attachment_id": string,"bucket": string,"storage_path": string
             }[]
                            },
 "portal_send_message":

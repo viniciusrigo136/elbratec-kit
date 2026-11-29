@@ -37,6 +37,9 @@ pnpm gen:types                 # supabase gen types typescript --local > package
 pnpm dev                       # web (Vite) em http://localhost:5173
 pnpm worker:dev                # worker de jobs (pgmq): sem ele documentos ficam "Na fila"
 node apps/worker/scripts/ingestao-ponta-a-ponta.mjs   # teste real de ingestão (upload → fila → worker → busca)
+node apps/worker/scripts/atendimento-ponta-a-ponta.mjs # webhook → fila → worker → saída, sem credenciais externas
+INTEGRATION=1 pnpm --filter @elbratec/worker test     # turno da IA contra o banco local (provedor roteirizado de teste)
+pnpm eval -- --seco            # valida evals/cases; sem --seco roda o modelo (exige ANTHROPIC_API_KEY) e grava ai_eval_runs
 supabase functions serve       # Edge Functions locais
 pnpm lint && pnpm typecheck && pnpm test && pnpm build && E2E_SUPABASE=1 pnpm e2e -- --trace off
 # vitrine de design (fora de produção): http://localhost:5173/design

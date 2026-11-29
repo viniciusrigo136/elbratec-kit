@@ -29,6 +29,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Casos de avaliação de prompt válidos (sem chamar o modelo)
+        run: pnpm eval -- --seco
       - run: pnpm build
 
   banco:
@@ -60,6 +62,12 @@ jobs:
           pnpm build
       - name: Ingestão de documentos de ponta a ponta (worker)
         run: node apps/worker/scripts/ingestao-ponta-a-ponta.mjs
+      - name: Atendimento de ponta a ponta (webhook → fila → worker → saída), sem credenciais externas
+        run: node apps/worker/scripts/atendimento-ponta-a-ponta.mjs
+      - name: Turno da IA contra o banco real (provedor roteirizado de teste)
+        run: pnpm --filter @elbratec/worker test
+        env:
+          INTEGRATION: '1'
       - name: Worker em segundo plano para os testes E2E
         run: nohup pnpm --filter @elbratec/worker dev > worker.log 2>&1 &
       - name: Navegador para E2E

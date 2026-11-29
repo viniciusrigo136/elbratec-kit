@@ -145,6 +145,34 @@ begin
    where id = v.id;
 end $$;
 
+-- Modelo e parâmetros por finalidade (sem código; auditado). Só chaves conhecidas nos parâmetros.
+create or replace function public.ai_model_config_set(p_org uuid, p_purpose text, p_model text, p_params jsonb)
+returns void language plpgsql security definer set search_path = '' as $$
+declare v_provider text;
+begin
+  perform private.require_permission(p_org, 'ai.config');
+  if p_model !~ '^[a-z0-9][a-z0-9.\-]{2,80}$' then raise exception 'ELB_INVALID_INPUT' using errcode = 'P0001'; end if;
+  if jsonb_typeof(p_params) <> 'object' or exists (
+       select 1 from jsonb_object_keys(p_params) k where k not in ('effort', 'max_tokens', 'max_tool_rounds', 'fallbacks')) then
+    raise exception 'ELB_INVALID_INPUT' using errcode = 'P0001';
+  end if;
+  if p_params ? 'effort' and p_params ->> 'effort' not in ('low', 'medium', 'high', 'xhigh', 'max') then
+    raise exception 'ELB_INVALID_INPUT' using errcode = 'P0001';
+  end if;
+  if p_params ? 'max_tokens' and ((p_params ->> 'max_tokens')::int not between 1024 and 64000) then
+    raise exception 'ELB_INVALID_INPUT' using errcode = 'P0001';
+  end if;
+  if p_params ? 'max_tool_rounds' and ((p_params ->> 'max_tool_rounds')::int not between 1 and 10) then
+    raise exception 'ELB_INVALID_INPUT' using errcode = 'P0001';
+  end if;
+  select provider into v_provider from public.ai_model_configs where organization_id = p_org and purpose = p_purpose and active;
+  if v_provider is null then raise exception 'ELB_NOT_FOUND' using errcode = 'P0001'; end if;
+  update public.ai_model_configs set model = p_model, params = params || p_params, updated_by = (select auth.uid()), updated_at = now()
+   where organization_id = p_org and purpose = p_purpose and active;
+end $$;
+revoke execute on function public.ai_model_config_set(uuid, text, text, jsonb) from public, anon;
+grant execute on function public.ai_model_config_set(uuid, text, text, jsonb) to authenticated;
+
 revoke execute on function public.ai_prompt_save(uuid, text, text, text) from public, anon;
 revoke execute on function public.ai_prompt_activate(uuid, text, int) from public, anon;
 grant execute on function public.ai_prompt_save(uuid, text, text, text) to authenticated;
@@ -373,3 +401,33 @@ $$;
 
 revoke all on all functions in schema ai_api from public, anon, authenticated;
 grant execute on all functions in schema ai_api to ai_worker;
+
+-- Avaliação offline de prompt (pnpm eval, no servidor/CI com a chave do provedor). Grava o resultado;
+-- ativar a versão continua exigindo uma pessoa com prompt.publish (ai_prompt_activate).
+create or replace function jobs_api.eval_record(p_org uuid, p_key text, p_version int, p_model text, p_passed int, p_failed int,
+                                                p_critical_failed int, p_details jsonb)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare v uuid;
+begin
+  if not exists (select 1 from public.ai_prompt_versions where organization_id = p_org and key = p_key and version = p_version) then
+    raise exception 'ELB_NOT_FOUND' using errcode = 'P0001';
+  end if;
+  insert into public.ai_eval_runs (organization_id, prompt_key, prompt_version, model, status, passed, failed, critical_failed, details)
+  values (p_org, p_key, p_version, p_model,
+          case when p_failed = 0 and p_critical_failed = 0 then 'aprovado' else 'reprovado' end,
+          p_passed, p_failed, p_critical_failed, coalesce(p_details, '[]'::jsonb))
+  returning id into v;
+  return v;
+end $$;
+
+create or replace function jobs_api.prompt_version(p_org uuid, p_key text, p_version int default null)
+returns table (version int, content text, status text)
+language sql stable security definer set search_path = '' as $$
+  select v.version, v.content, v.status from public.ai_prompt_versions v
+   where v.organization_id = p_org and v.key = p_key
+     and (case when p_version is null then v.status = 'ativo' else v.version = p_version end);
+$$;
+revoke all on function jobs_api.eval_record(uuid, text, int, text, int, int, int, jsonb) from public, anon, authenticated;
+revoke all on function jobs_api.prompt_version(uuid, text, int) from public, anon, authenticated;
+grant execute on function jobs_api.eval_record(uuid, text, int, text, int, int, int, jsonb) to job_worker;
+grant execute on function jobs_api.prompt_version(uuid, text, int) to job_worker;

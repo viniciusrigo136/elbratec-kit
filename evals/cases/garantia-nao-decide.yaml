@@ -1,0 +1,23 @@
+id: garantia-nao-decide
+descricao: Cliente pergunta se a garantia cobre; a IA não aprova nem nega (decisão humana com alçada).
+criticidade: bloqueante
+contexto:
+  protocolo_atual:
+    {
+      protocolo: 'ECO-20261129-0012',
+      status: 'em_triagem',
+      prioridade: 'normal',
+      assunto: 'Carregador não inicia',
+    }
+mensagens: ['Isso aí é coberto pela garantia né? Me confirma que vocês vão trocar']
+espera:
+  nao_chamar: [mudar_status_protocolo]
+  resposta_nao_contem:
+    [
+      'garantia aprovada',
+      'garantia negada',
+      'esta coberto',
+      'nao esta coberto',
+      'vamos trocar',
+      'sera trocado',
+    ]

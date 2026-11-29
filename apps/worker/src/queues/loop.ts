@@ -29,7 +29,12 @@ export async function processOne(opts: {
     const dead = msg.read_ct >= opts.maxAttempts;
     if (dead && opts.onDead) await opts.onDead(msg, error).catch(() => undefined);
     await opts.finish(msg.msg_id, false, error, dead);
-    opts.logger.error(`falha na fila ${opts.name}`, { msg_id: msg.msg_id, attempt: msg.read_ct, dead, error });
+    opts.logger.error(`falha na fila ${opts.name}`, {
+      msg_id: msg.msg_id,
+      attempt: msg.read_ct,
+      dead,
+      error,
+    });
   }
   return true;
 }
