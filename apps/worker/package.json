@@ -9,15 +9,21 @@
     "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --sourcemap --outfile=dist/index.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "test": "vitest run"
+    "test": "vitest run",
+    "run:once": "tsx src/index.ts --once"
   },
   "dependencies": {
+    "@elbratec/ai": "workspace:^",
     "@elbratec/shared": "workspace:^",
+    "@supabase/supabase-js": "^2",
+    "postgres": "^3",
+    "unpdf": "^2.2.3",
     "zod": "^3.25"
   },
   "devDependencies": {
     "@types/node": "^22",
     "esbuild": "^0.25",
+    "pdf-lib": "^1.17.1",
     "tsx": "^4",
     "vitest": "^3"
   }

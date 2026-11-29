@@ -58,6 +58,10 @@ jobs:
           pnpm db:reset
           pnpm env:local
           pnpm build
+      - name: Ingestão de documentos de ponta a ponta (worker)
+        run: node apps/worker/scripts/ingestao-ponta-a-ponta.mjs
+      - name: Worker em segundo plano para os testes E2E
+        run: nohup pnpm --filter @elbratec/worker dev > worker.log 2>&1 &
       - name: Navegador para E2E
         run: pnpm --filter @elbratec/web exec playwright install --with-deps chromium
       - name: E2E (vitrine + fluxo real)

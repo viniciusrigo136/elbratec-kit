@@ -2,7 +2,7 @@
 
 Plataforma de pós-venda do Grupo Elbratec (Elbratec EcoCharge, Solar, BESS e serviços elétricos): atendimento multicanal com IA, protocolos, evidências, checklists de diagnóstico, garantias, RMA, comissionamento, manutenção e base de conhecimento com RAG.
 
-> **Estado atual:** Fases 0 e 1 concluídas: banco com RLS, protocolos, clientes, equipamentos, catálogo, permissões, SLA, anexos privados e auditoria, com telas funcionando. Próxima: Fase 2, Conhecimento. Relatórios em [`docs/fases/`](docs/fases/).
+> **Estado atual:** Fases 0, 1 e 2 concluídas: protocolos, clientes, equipamentos, permissões, SLA, auditoria, documentos técnicos com processamento e aprovação, base de conhecimento e assistente técnico com fontes. Próxima: Fase 3, Atendimento (WhatsApp e IA). Relatórios em [`docs/fases/`](docs/fases/).
 
 ## Stack
 
@@ -20,7 +20,7 @@ apps/worker/              Worker de filas (IA, mídia, documentos, outbox, relat
 packages/brand/           Identidade visual centralizada (cores, fontes, logo)
 packages/shared/          Vocabulário de domínio, protocolo, telefone
 packages/db-types/        Tipos gerados do Supabase
-packages/ai/              Adaptadores de provedores de IA (Fase 2)
+packages/ai/              Adaptadores de provedores de IA (embeddings; texto e visão na Fase 3)
 supabase/migrations/      Migrações SQL versionadas
 supabase/functions/       Edge Functions (webhooks, signed URLs, endpoints leves)
 supabase/tests/           Testes pgTAP (RLS, RPCs, concorrência)

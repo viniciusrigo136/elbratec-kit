@@ -25,6 +25,11 @@ const MESSAGES: Record<string, string> = {
   ELB_APPEND_ONLY: 'O histórico não pode ser alterado.',
   ELB_LEGAL_DEADLINE_IMMUTABLE: 'Prazos legais não podem ser alterados nem pausados.',
   ELB_INVALID_MILESTONES: 'Metas de SLA em formato inválido.',
+  ELB_NOT_INDEXED: 'A versão ainda não terminou de ser processada. Aguarde o status Indexado.',
+  ELB_OPEN_DISCREPANCY:
+    'Há divergência aberta nesta versão. Resolva ou registre a decisão antes de aprovar.',
+  ELB_ALREADY_PROCESSING: 'Esta versão já está sendo processada.',
+  ELB_INVALID_STATUS: 'Situação inválida para esta ação.',
   ELB_INVALID_INPUT: 'Dados incompletos ou inválidos. Revise os campos.',
   ELB_INVITE_FAILED:
     'O convite não foi enviado. Confira o e-mail e a configuração de envio de e-mails do Supabase.',

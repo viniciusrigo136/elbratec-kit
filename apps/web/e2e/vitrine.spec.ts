@@ -42,6 +42,7 @@ test('celular: áreas da central em abas', async ({ page, isMobile }) => {
 test('busca global abre com Ctrl+K e reconhece protocolo', async ({ page, isMobile }) => {
   test.skip(isMobile, 'atalho de teclado');
   await page.goto('/design');
+  await expect(page.getByRole('heading', { name: /Design system/ })).toBeVisible();
   await page.keyboard.press('Control+k');
   await page.getByPlaceholder('Protocolo, série, telefone ou módulo').fill('ELB-20261129-000011');
   await expect(

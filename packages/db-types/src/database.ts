@@ -243,6 +243,198 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"document_chunks": {
+                  Row: {
+                    "chunk_index": number,"content": string,"content_tsv": unknown,"embedding": string | null,"embedding_model": string | null,"id": string,"organization_id": string,"page_from": number,"page_to": number,"section_path": (string)[],"token_estimate": number,"version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chunk_index": number,"content": string,"content_tsv"?: never,"embedding"?: string | null,"embedding_model"?: string | null,"id"?: string,"organization_id": string,"page_from": number,"page_to": number,"section_path"?: (string)[],"token_estimate": number,"version_id": string
+                  }
+                  Update: {
+                    "chunk_index"?: number,"content"?: string,"content_tsv"?: never,"embedding"?: string | null,"embedding_model"?: string | null,"id"?: string,"organization_id"?: string,"page_from"?: number,"page_to"?: number,"section_path"?: (string)[],"token_estimate"?: number,"version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_chunks_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_chunks_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "document_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"document_discrepancies": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"description": string,"expected_value": string | null,"field": string,"found_value": string | null,"id": string,"model_id": string | null,"organization_id": string,"origin": string,"page": number | null,"resolution": string | null,"resolved_at": string | null,"resolved_by": string | null,"status": string,"version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"description": string,"expected_value"?: string | null,"field": string,"found_value"?: string | null,"id"?: string,"model_id"?: string | null,"organization_id": string,"origin"?: string,"page"?: number | null,"resolution"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"version_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"description"?: string,"expected_value"?: string | null,"field"?: string,"found_value"?: string | null,"id"?: string,"model_id"?: string | null,"organization_id"?: string,"origin"?: string,"page"?: number | null,"resolution"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_discrepancies_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_discrepancies_model_id_fkey"
+      columns: ["model_id"]
+isOneToOne: false
+      referencedRelation: "product_models"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_discrepancies_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_discrepancies_resolved_by_fkey"
+      columns: ["resolved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_discrepancies_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "document_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"document_models": {
+                  Row: {
+                    "document_id": string,"model_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "document_id": string,"model_id": string
+                  }
+                  Update: {
+                    "document_id"?: string,"model_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_models_document_id_fkey"
+      columns: ["document_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_models_model_id_fkey"
+      columns: ["model_id"]
+isOneToOne: false
+      referencedRelation: "product_models"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"document_pages": {
+                  Row: {
+                    "content": string,"has_text": boolean,"page_number": number,"version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content"?: string,"has_text": boolean,"page_number": number,"version_id": string
+                  }
+                  Update: {
+                    "content"?: string,"has_text"?: boolean,"page_number"?: number,"version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_pages_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "document_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"document_versions": {
+                  Row: {
+                    "approval_note": string | null,"approval_status": string,"approved_at": string | null,"approved_by": string | null,"created_at": string,"document_id": string,"embedding_status": string,"file_name": string,"firmware_range": string | null,"id": string,"mime_type": string,"organization_id": string,"page_count": number | null,"pages_without_text": number,"processing_error": string | null,"processing_status": string,"sha256": string,"size_bytes": number,"storage_path": string,"updated_at": string,"upload_status": string,"uploaded_by": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approval_note"?: string | null,"approval_status"?: string,"approved_at"?: string | null,"approved_by"?: string | null,"created_at"?: string,"document_id": string,"embedding_status"?: string,"file_name": string,"firmware_range"?: string | null,"id"?: string,"mime_type": string,"organization_id": string,"page_count"?: number | null,"pages_without_text"?: number,"processing_error"?: string | null,"processing_status"?: string,"sha256": string,"size_bytes": number,"storage_path": string,"updated_at"?: string,"upload_status"?: string,"uploaded_by"?: string | null,"version": number
+                  }
+                  Update: {
+                    "approval_note"?: string | null,"approval_status"?: string,"approved_at"?: string | null,"approved_by"?: string | null,"created_at"?: string,"document_id"?: string,"embedding_status"?: string,"file_name"?: string,"firmware_range"?: string | null,"id"?: string,"mime_type"?: string,"organization_id"?: string,"page_count"?: number | null,"pages_without_text"?: number,"processing_error"?: string | null,"processing_status"?: string,"sha256"?: string,"size_bytes"?: number,"storage_path"?: string,"updated_at"?: string,"upload_status"?: string,"uploaded_by"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_versions_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_versions_document_id_fkey"
+      columns: ["document_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_versions_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_versions_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"documents": {
+                  Row: {
+                    "archived_at": string | null,"audience": string,"created_at": string,"created_by": string | null,"department_id": string | null,"doc_type": string,"family": string | null,"id": string,"language": string,"manufacturer_id": string | null,"notes": string | null,"organization_id": string,"power_range": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"audience"?: string,"created_at"?: string,"created_by"?: string | null,"department_id"?: string | null,"doc_type": string,"family"?: string | null,"id"?: string,"language"?: string,"manufacturer_id"?: string | null,"notes"?: string | null,"organization_id": string,"power_range"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"audience"?: string,"created_at"?: string,"created_by"?: string | null,"department_id"?: string | null,"doc_type"?: string,"family"?: string | null,"id"?: string,"language"?: string,"manufacturer_id"?: string | null,"notes"?: string | null,"organization_id"?: string,"power_range"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "documents_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_department_id_fkey"
+      columns: ["department_id"]
+isOneToOne: false
+      referencedRelation: "departments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_manufacturer_id_fkey"
+      columns: ["manufacturer_id"]
+isOneToOne: false
+      referencedRelation: "manufacturers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"equipment": {
                   Row: {
                     "component_role": string | null,"created_at": string,"created_by": string | null,"current_customer_id": string | null,"firmware_version": string | null,"id": string,"installed_at": string | null,"lot": string | null,"model_id": string,"notes": string | null,"ocpp_charge_point_id": string | null,"organization_id": string,"parent_equipment_id": string | null,"serial_number": string,"site_address": NonNullable<Json>,"status": string,"updated_at": string
@@ -354,6 +546,134 @@ isOneToOne: false
       columns: ["recorded_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"field_cases": {
+                  Row: {
+                    "applicability": string,"created_at": string,"created_by": string | null,"deidentified": boolean,"family": string | null,"firmware": string | null,"hypothesis": string | null,"id": string,"model_id": string | null,"occurred_on": string | null,"organization_id": string,"outcome": string | null,"summary": string,"ticket_id": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "applicability"?: string,"created_at"?: string,"created_by"?: string | null,"deidentified"?: boolean,"family"?: string | null,"firmware"?: string | null,"hypothesis"?: string | null,"id"?: string,"model_id"?: string | null,"occurred_on"?: string | null,"organization_id": string,"outcome"?: string | null,"summary": string,"ticket_id"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "applicability"?: string,"created_at"?: string,"created_by"?: string | null,"deidentified"?: boolean,"family"?: string | null,"firmware"?: string | null,"hypothesis"?: string | null,"id"?: string,"model_id"?: string | null,"occurred_on"?: string | null,"organization_id"?: string,"outcome"?: string | null,"summary"?: string,"ticket_id"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "field_cases_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "field_cases_model_id_fkey"
+      columns: ["model_id"]
+isOneToOne: false
+      referencedRelation: "product_models"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "field_cases_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "field_cases_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"jobs": {
+                  Row: {
+                    "attempts": number,"created_at": string,"finished_at": string | null,"id": string,"idempotency_key": string,"last_error": string | null,"max_attempts": number,"msg_id": number | null,"organization_id": string | null,"payload": NonNullable<Json>,"queue": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"created_at"?: string,"finished_at"?: string | null,"id"?: string,"idempotency_key": string,"last_error"?: string | null,"max_attempts"?: number,"msg_id"?: number | null,"organization_id"?: string | null,"payload": NonNullable<Json>,"queue": string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"created_at"?: string,"finished_at"?: string | null,"id"?: string,"idempotency_key"?: string,"last_error"?: string | null,"max_attempts"?: number,"msg_id"?: number | null,"organization_id"?: string | null,"payload"?: NonNullable<Json>,"queue"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "jobs_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"knowledge_articles": {
+                  Row: {
+                    "audience": string,"created_at": string,"created_by": string | null,"current_version": number,"department_id": string | null,"family": string | null,"id": string,"kind": string,"model_ids": (string)[],"organization_id": string,"published_at": string | null,"published_by": string | null,"published_version": number | null,"slug": string,"status": string,"unpublished_reason": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience"?: string,"created_at"?: string,"created_by"?: string | null,"current_version"?: number,"department_id"?: string | null,"family"?: string | null,"id"?: string,"kind"?: string,"model_ids"?: (string)[],"organization_id": string,"published_at"?: string | null,"published_by"?: string | null,"published_version"?: number | null,"slug": string,"status"?: string,"unpublished_reason"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "audience"?: string,"created_at"?: string,"created_by"?: string | null,"current_version"?: number,"department_id"?: string | null,"family"?: string | null,"id"?: string,"kind"?: string,"model_ids"?: (string)[],"organization_id"?: string,"published_at"?: string | null,"published_by"?: string | null,"published_version"?: number | null,"slug"?: string,"status"?: string,"unpublished_reason"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "knowledge_articles_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "knowledge_articles_department_id_fkey"
+      columns: ["department_id"]
+isOneToOne: false
+      referencedRelation: "departments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "knowledge_articles_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "knowledge_articles_published_by_fkey"
+      columns: ["published_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"knowledge_versions": {
+                  Row: {
+                    "article_id": string,"author_id": string | null,"body_md": string,"change_note": string | null,"content_tsv": unknown,"created_at": string,"id": string,"organization_id": string,"sources": NonNullable<Json>,"structured": NonNullable<Json>,"title": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "article_id": string,"author_id"?: string | null,"body_md": string,"change_note"?: string | null,"content_tsv"?: never,"created_at"?: string,"id"?: string,"organization_id": string,"sources"?: NonNullable<Json>,"structured"?: NonNullable<Json>,"title": string,"version": number
+                  }
+                  Update: {
+                    "article_id"?: string,"author_id"?: string | null,"body_md"?: string,"change_note"?: string | null,"content_tsv"?: never,"created_at"?: string,"id"?: string,"organization_id"?: string,"sources"?: NonNullable<Json>,"structured"?: NonNullable<Json>,"title"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "knowledge_versions_article_id_fkey"
+      columns: ["article_id"]
+isOneToOne: false
+      referencedRelation: "knowledge_articles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "knowledge_versions_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "knowledge_versions_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
       referencedColumns: ["id"]
     }
                   ]
@@ -496,6 +816,12 @@ isOneToOne: false
       columns: ["organization_id"]
 isOneToOne: false
       referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "model_specifications_source_fk"
+      columns: ["source_document_version_id"]
+isOneToOne: false
+      referencedRelation: "document_versions"
       referencedColumns: ["id"]
     }
                   ]
@@ -953,8 +1279,39 @@ isOneToOne: false
 "dashboard_summary":
 { Args: { "p_org": string }; Returns: Json
                            },
+"document_discrepancy_create":
+{ Args: { "p_description": string,"p_expected"?: string,"p_field": string,"p_found"?: string,"p_model"?: string,"p_page"?: number,"p_version": string }; Returns: string
+                           },
+"document_discrepancy_resolve":
+{ Args: { "p_id": string,"p_resolution": string }; Returns: undefined
+                           },
+"document_register":
+{ Args: { "p_audience"?: string,"p_department"?: string,"p_doc_type"?: string,"p_document"?: string,"p_family"?: string,"p_file_name": string,"p_firmware_range"?: string,"p_language"?: string,"p_manufacturer"?: string,"p_mime_type": string,"p_model_ids"?: (string)[],"p_org": string,"p_power_range"?: string,"p_sha256": string,"p_size_bytes": number,"p_title"?: string }; Returns: {
+              "document_id": string,"duplicate_of": string,"storage_path": string,"version": number,"version_id": string
+            }[]
+                           },
+"document_version_confirm":
+{ Args: { "p_ok": boolean,"p_version": string }; Returns: undefined
+                           },
+"document_version_reprocess":
+{ Args: { "p_version": string }; Returns: undefined
+                           },
+"document_version_review":
+{ Args: { "p_decision": string,"p_note"?: string,"p_version": string }; Returns: undefined
+                           },
 "equipment_assign":
 { Args: { "p_customer": string,"p_equipment": string,"p_reason": string }; Returns: string
+                           },
+"knowledge_publish":
+{ Args: { "p_article": string,"p_version": number }; Returns: undefined
+                           },
+"knowledge_save":
+{ Args: { "p_article"?: string,"p_audience"?: string,"p_body_md": string,"p_change_note"?: string,"p_department"?: string,"p_family"?: string,"p_kind"?: string,"p_model_ids"?: (string)[],"p_org": string,"p_slug"?: string,"p_sources"?: Json,"p_structured"?: Json,"p_title": string }; Returns: {
+              "article_id": string,"version": number
+            }[]
+                           },
+"knowledge_unpublish":
+{ Args: { "p_article": string,"p_reason": string }; Returns: undefined
                            },
 "member_set_active":
 { Args: { "p_active": boolean,"p_membership": string }; Returns: undefined
@@ -964,6 +1321,11 @@ isOneToOne: false
                            },
 "member_set_roles":
 { Args: { "p_membership": string,"p_role_codes": (string)[] }; Returns: undefined
+                           },
+"model_open_discrepancies":
+{ Args: { "p_family"?: string,"p_model"?: string,"p_org": string }; Returns: {
+              "description": string,"doc_version": number,"document_title": string,"field": string,"id": string,"page": number
+            }[]
                            },
 "model_specification_set_status":
 { Args: { "p_spec": string,"p_status": string }; Returns: undefined
@@ -979,6 +1341,11 @@ isOneToOne: false
 "search_global":
 { Args: { "p_limit"?: number,"p_org": string,"p_query": string }; Returns: {
               "id": string,"kind": string,"rank": number,"subtitle": string,"title": string
+            }[]
+                           },
+"search_knowledge":
+{ Args: { "p_family"?: string,"p_include_unapproved"?: boolean,"p_limit"?: number,"p_model"?: string,"p_org": string,"p_query": string,"p_query_embedding"?: string }; Returns: {
+              "approved": boolean,"audience": string,"doc_version": number,"excerpt": string,"open_discrepancies": number,"page_from": number,"page_to": number,"parent_id": string,"score": number,"section_path": (string)[],"source_id": string,"source_kind": string,"title": string
             }[]
                            },
 "sla_policy_publish":
