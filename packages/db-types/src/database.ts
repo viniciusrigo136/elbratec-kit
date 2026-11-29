@@ -23,7 +23,181 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "approval_limits": {
+            "ai_eval_runs": {
+                  Row: {
+                    "created_at": string,"critical_failed": number,"details": NonNullable<Json>,"failed": number,"id": string,"model": string,"organization_id": string,"passed": number,"prompt_key": string,"prompt_version": number,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"critical_failed"?: number,"details"?: NonNullable<Json>,"failed"?: number,"id"?: string,"model": string,"organization_id": string,"passed"?: number,"prompt_key": string,"prompt_version": number,"status": string
+                  }
+                  Update: {
+                    "created_at"?: string,"critical_failed"?: number,"details"?: NonNullable<Json>,"failed"?: number,"id"?: string,"model"?: string,"organization_id"?: string,"passed"?: number,"prompt_key"?: string,"prompt_version"?: number,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_eval_runs_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_feedback": {
+                  Row: {
+                    "author_id": string,"correction": string | null,"created_at": string,"id": string,"message_id": string,"organization_id": string,"rating": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id": string,"correction"?: string | null,"created_at"?: string,"id"?: string,"message_id": string,"organization_id": string,"rating": string
+                  }
+                  Update: {
+                    "author_id"?: string,"correction"?: string | null,"created_at"?: string,"id"?: string,"message_id"?: string,"organization_id"?: string,"rating"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_feedback_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_feedback_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_feedback_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_model_configs": {
+                  Row: {
+                    "active": boolean,"id": string,"model": string,"organization_id": string,"params": NonNullable<Json>,"provider": string,"purpose": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"id"?: string,"model": string,"organization_id": string,"params"?: NonNullable<Json>,"provider": string,"purpose": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "active"?: boolean,"id"?: string,"model"?: string,"organization_id"?: string,"params"?: NonNullable<Json>,"provider"?: string,"purpose"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_model_configs_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_model_configs_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_prompt_versions": {
+                  Row: {
+                    "activated_at": string | null,"activated_by": string | null,"activation_eval_id": string | null,"change_note": string | null,"content": string,"created_at": string,"created_by": string | null,"id": string,"key": string,"organization_id": string,"status": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activated_at"?: string | null,"activated_by"?: string | null,"activation_eval_id"?: string | null,"change_note"?: string | null,"content": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"key": string,"organization_id": string,"status"?: string,"version": number
+                  }
+                  Update: {
+                    "activated_at"?: string | null,"activated_by"?: string | null,"activation_eval_id"?: string | null,"change_note"?: string | null,"content"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"key"?: string,"organization_id"?: string,"status"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_prompt_versions_activated_by_fkey"
+      columns: ["activated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_prompt_versions_activation_eval_id_fkey"
+      columns: ["activation_eval_id"]
+isOneToOne: false
+      referencedRelation: "ai_eval_runs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_prompt_versions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_prompt_versions_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_runs": {
+                  Row: {
+                    "conversation_id": string | null,"created_at": string,"error": string | null,"id": string,"input_tokens": number | null,"latency_ms": number | null,"message_id": string | null,"model": string | null,"organization_id": string,"outcome": string,"output_tokens": number | null,"prompt_version_id": string | null,"provider": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "conversation_id"?: string | null,"created_at"?: string,"error"?: string | null,"id"?: string,"input_tokens"?: number | null,"latency_ms"?: number | null,"message_id"?: string | null,"model"?: string | null,"organization_id": string,"outcome": string,"output_tokens"?: number | null,"prompt_version_id"?: string | null,"provider"?: string | null
+                  }
+                  Update: {
+                    "conversation_id"?: string | null,"created_at"?: string,"error"?: string | null,"id"?: string,"input_tokens"?: number | null,"latency_ms"?: number | null,"message_id"?: string | null,"model"?: string | null,"organization_id"?: string,"outcome"?: string,"output_tokens"?: number | null,"prompt_version_id"?: string | null,"provider"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_runs_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_runs_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_runs_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_runs_prompt_version_id_fkey"
+      columns: ["prompt_version_id"]
+isOneToOne: false
+      referencedRelation: "ai_prompt_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_tool_calls": {
+                  Row: {
+                    "created_at": string,"id": number,"input": NonNullable<Json>,"ok": boolean,"output": Json | null,"run_id": string,"tool": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"input": NonNullable<Json>,"ok": boolean,"output"?: Json | null,"run_id": string,"tool": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"input"?: NonNullable<Json>,"ok"?: boolean,"output"?: Json | null,"run_id"?: string,"tool"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_tool_calls_run_id_fkey"
+      columns: ["run_id"]
+isOneToOne: false
+      referencedRelation: "ai_runs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"approval_limits": {
                   Row: {
                     "created_at": string,"department_id": string | null,"id": string,"max_value_brl": number,"organization_id": string,"profile_id": string | null,"role_id": string | null,"scope": string
                   }
@@ -139,6 +313,82 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "consents_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"conversation_control_events": {
+                  Row: {
+                    "actor_id": string | null,"actor_kind": string,"at": string,"control_version": number,"conversation_id": string,"from_mode": string,"id": number,"organization_id": string,"reason": string | null,"to_mode": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"actor_kind": string,"at"?: string,"control_version": number,"conversation_id": string,"from_mode": string,"id"?: never,"organization_id": string,"reason"?: string | null,"to_mode": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"actor_kind"?: string,"at"?: string,"control_version"?: number,"conversation_id"?: string,"from_mode"?: string,"id"?: never,"organization_id"?: string,"reason"?: string | null,"to_mode"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conversation_control_events_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversation_control_events_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversation_control_events_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"conversations": {
+                  Row: {
+                    "channel": string,"contact_id": string | null,"control_changed_at": string,"control_mode": string,"control_owner_id": string | null,"control_version": number,"created_at": string,"current_ticket_id": string | null,"customer_id": string | null,"display_name": string | null,"external_ref": string,"id": string,"identity_expires_at": string | null,"identity_level": number,"last_inbound_at": string | null,"last_message_at": string | null,"last_message_preview": string | null,"needs_human": boolean,"organization_id": string,"risk_flag": boolean,"status": string,"unread_count": number,"updated_at": string,"window_expires_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "channel": string,"contact_id"?: string | null,"control_changed_at"?: string,"control_mode"?: string,"control_owner_id"?: string | null,"control_version"?: number,"created_at"?: string,"current_ticket_id"?: string | null,"customer_id"?: string | null,"display_name"?: string | null,"external_ref": string,"id"?: string,"identity_expires_at"?: string | null,"identity_level"?: number,"last_inbound_at"?: string | null,"last_message_at"?: string | null,"last_message_preview"?: string | null,"needs_human"?: boolean,"organization_id": string,"risk_flag"?: boolean,"status"?: string,"unread_count"?: number,"updated_at"?: string,"window_expires_at"?: string | null
+                  }
+                  Update: {
+                    "channel"?: string,"contact_id"?: string | null,"control_changed_at"?: string,"control_mode"?: string,"control_owner_id"?: string | null,"control_version"?: number,"created_at"?: string,"current_ticket_id"?: string | null,"customer_id"?: string | null,"display_name"?: string | null,"external_ref"?: string,"id"?: string,"identity_expires_at"?: string | null,"identity_level"?: number,"last_inbound_at"?: string | null,"last_message_at"?: string | null,"last_message_preview"?: string | null,"needs_human"?: boolean,"organization_id"?: string,"risk_flag"?: boolean,"status"?: string,"unread_count"?: number,"updated_at"?: string,"window_expires_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conversations_contact_id_fkey"
+      columns: ["contact_id"]
+isOneToOne: false
+      referencedRelation: "customer_contacts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversations_control_owner_id_fkey"
+      columns: ["control_owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversations_current_ticket_id_fkey"
+      columns: ["current_ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversations_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversations_organization_id_fkey"
       columns: ["organization_id"]
 isOneToOne: false
       referencedRelation: "organizations"
@@ -587,6 +837,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"integrations": {
+                  Row: {
+                    "details": NonNullable<Json>,"id": string,"kind": string,"last_check_at": string | null,"last_error": string | null,"organization_id": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "details"?: NonNullable<Json>,"id"?: string,"kind": string,"last_check_at"?: string | null,"last_error"?: string | null,"organization_id": string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "details"?: NonNullable<Json>,"id"?: string,"kind"?: string,"last_check_at"?: string | null,"last_error"?: string | null,"organization_id"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "integrations_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"jobs": {
                   Row: {
                     "attempts": number,"created_at": string,"finished_at": string | null,"id": string,"idempotency_key": string,"last_error": string | null,"max_attempts": number,"msg_id": number | null,"organization_id": string | null,"payload": NonNullable<Json>,"queue": string,"status": string,"updated_at": string
@@ -781,6 +1051,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"messages": {
+                  Row: {
+                    "attachment_id": string | null,"author_id": string | null,"author_kind": string,"body": string,"conversation_id": string,"created_at": string,"direction": string,"error": string | null,"id": string,"is_internal_note": boolean,"organization_id": string,"provider": string | null,"provider_message_id": string | null,"risk_categories": (string)[],"status": string,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attachment_id"?: string | null,"author_id"?: string | null,"author_kind": string,"body"?: string,"conversation_id": string,"created_at"?: string,"direction": string,"error"?: string | null,"id"?: string,"is_internal_note"?: boolean,"organization_id": string,"provider"?: string | null,"provider_message_id"?: string | null,"risk_categories"?: (string)[],"status"?: string,"type"?: string
+                  }
+                  Update: {
+                    "attachment_id"?: string | null,"author_id"?: string | null,"author_kind"?: string,"body"?: string,"conversation_id"?: string,"created_at"?: string,"direction"?: string,"error"?: string | null,"id"?: string,"is_internal_note"?: boolean,"organization_id"?: string,"provider"?: string | null,"provider_message_id"?: string | null,"risk_categories"?: (string)[],"status"?: string,"type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "messages_attachment_id_fkey"
+      columns: ["attachment_id"]
+isOneToOne: false
+      referencedRelation: "attachments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"model_specifications": {
                   Row: {
                     "approval_status": string,"approved_at": string | null,"approved_by": string | null,"created_at": string,"created_by": string | null,"firmware_range": string | null,"id": string,"model_id": string,"organization_id": string,"source_document_version_id": string | null,"source_page": number | null,"spec": NonNullable<Json>,"version": number
@@ -825,6 +1133,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"notifications": {
+                  Row: {
+                    "body": string | null,"created_at": string,"id": string,"link": string | null,"organization_id": string,"read_at": string | null,"recipient_id": string,"title": string,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string | null,"created_at"?: string,"id"?: string,"link"?: string | null,"organization_id": string,"read_at"?: string | null,"recipient_id": string,"title": string,"type": string
+                  }
+                  Update: {
+                    "body"?: string | null,"created_at"?: string,"id"?: string,"link"?: string | null,"organization_id"?: string,"read_at"?: string | null,"recipient_id"?: string,"title"?: string,"type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_recipient_id_fkey"
+      columns: ["recipient_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"organizations": {
                   Row: {
                     "cnpj": string | null,"created_at": string,"id": string,"is_demo": boolean,"name": string,"settings": NonNullable<Json>,"slug": string,"updated_at": string
@@ -838,6 +1172,38 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"outbox": {
+                  Row: {
+                    "attempts": number,"author_kind": string,"channel": string,"control_version_at_enqueue": number,"conversation_id": string,"created_at": string,"id": string,"idempotency_key": string,"last_error": string | null,"message_id": string,"next_attempt_at": string,"organization_id": string,"sent_at": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"author_kind": string,"channel": string,"control_version_at_enqueue": number,"conversation_id": string,"created_at"?: string,"id"?: string,"idempotency_key": string,"last_error"?: string | null,"message_id": string,"next_attempt_at"?: string,"organization_id": string,"sent_at"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"author_kind"?: string,"channel"?: string,"control_version_at_enqueue"?: number,"conversation_id"?: string,"created_at"?: string,"id"?: string,"idempotency_key"?: string,"last_error"?: string | null,"message_id"?: string,"next_attempt_at"?: string,"organization_id"?: string,"sent_at"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "outbox_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "outbox_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: true
+      referencedRelation: "messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "outbox_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"permissions": {
                   Row: {
@@ -899,6 +1265,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"risk_terms": {
+                  Row: {
+                    "active": boolean,"category": string,"created_at": string,"created_by": string | null,"id": string,"organization_id": string,"pattern": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"category": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"organization_id": string,"pattern": string
+                  }
+                  Update: {
+                    "active"?: boolean,"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"organization_id"?: string,"pattern"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "risk_terms_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "risk_terms_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"role_permissions": {
                   Row: {
                     "permission_code": string,"role_id": string
@@ -938,6 +1330,32 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"safety_messages": {
+                  Row: {
+                    "body": string,"organization_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"organization_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "body"?: string,"organization_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "safety_messages_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: true
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "safety_messages_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"sales_documents": {
                   Row: {
@@ -1105,6 +1523,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ticket_messages": {
+                  Row: {
+                    "message_id": string,"ticket_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "message_id": string,"ticket_id": string
+                  }
+                  Update: {
+                    "message_id"?: string,"ticket_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ticket_messages_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_messages_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"ticket_relations": {
                   Row: {
                     "created_at": string,"created_by": string | null,"id": string,"kind": string,"organization_id": string,"related_id": string,"ticket_id": string
@@ -1251,13 +1695,39 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
+                },"webhook_events": {
+                  Row: {
+                    "error": string | null,"external_id": string,"id": string,"kind": string,"organization_id": string | null,"payload": NonNullable<Json>,"processed_at": string | null,"provider": string,"received_at": string,"signature_valid": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "error"?: string | null,"external_id": string,"id"?: string,"kind": string,"organization_id"?: string | null,"payload": NonNullable<Json>,"processed_at"?: string | null,"provider": string,"received_at"?: string,"signature_valid": boolean
+                  }
+                  Update: {
+                    "error"?: string | null,"external_id"?: string,"id"?: string,"kind"?: string,"organization_id"?: string | null,"payload"?: NonNullable<Json>,"processed_at"?: string | null,"provider"?: string,"received_at"?: string,"signature_valid"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "webhook_events_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "attachment_confirm":
+            "ai_prompt_activate":
+{ Args: { "p_key": string,"p_org": string,"p_version": number }; Returns: undefined
+                           },
+"ai_prompt_save":
+{ Args: { "p_content": string,"p_key": string,"p_note"?: string,"p_org": string }; Returns: number
+                           },
+"attachment_confirm":
 { Args: { "p_attachment": string,"p_ok": boolean }; Returns: undefined
                            },
 "attachment_register":
@@ -1269,6 +1739,27 @@ isOneToOne: false
 { Args: { "p_before_id"?: number,"p_entity"?: string,"p_entity_id"?: string,"p_limit"?: number,"p_org": string }; Returns: {
               "action": string,"actor_id": string,"actor_kind": string,"actor_name": string,"after": Json,"at": string,"before": Json,"entity": string,"entity_id": string,"id": number
             }[]
+                           },
+"conversation_add_note":
+{ Args: { "p_body": string,"p_conversation": string }; Returns: string
+                           },
+"conversation_link":
+{ Args: { "p_conversation": string,"p_customer": string,"p_ticket"?: string }; Returns: undefined
+                           },
+"conversation_mark_read":
+{ Args: { "p_conversation": string }; Returns: undefined
+                           },
+"conversation_open_ticket":
+{ Args: { "p_classification": string,"p_conversation": string,"p_department": string,"p_priority"?: string,"p_title": string }; Returns: string
+                           },
+"conversation_return_to_ai":
+{ Args: { "p_conversation": string,"p_reason": string }; Returns: number
+                           },
+"conversation_send_human":
+{ Args: { "p_body": string,"p_conversation": string }; Returns: string
+                           },
+"conversation_take_over":
+{ Args: { "p_conversation": string }; Returns: number
                            },
 "customer_create":
 { Args: { "p_city"?: string,"p_contact_email"?: string,"p_contact_name"?: string,"p_contact_phone"?: string,"p_document"?: string,"p_legal_name": string,"p_org": string,"p_segment"?: string,"p_state"?: string,"p_trade_name"?: string,"p_type": string }; Returns: string
@@ -1338,6 +1829,9 @@ isOneToOne: false
               "full_name": string,"profile_id": string,"role_codes": (string)[]
             }[]
                            },
+"portal_send_message":
+{ Args: { "p_body": string }; Returns: Json
+                           },
 "search_global":
 { Args: { "p_limit"?: number,"p_org": string,"p_query": string }; Returns: {
               "id": string,"kind": string,"rank": number,"subtitle": string,"title": string
@@ -1373,6 +1867,9 @@ isOneToOne: false
                            },
 "ticket_update_details":
 { Args: { "p_category"?: string,"p_classification"?: string,"p_customer"?: string,"p_department_code"?: string,"p_description"?: string,"p_equipment"?: string,"p_ticket": string,"p_title"?: string }; Returns: undefined
+                           },
+"webhook_ingest":
+{ Args: { "p_external_id": string,"p_kind": string,"p_org"?: string,"p_payload": Json,"p_provider": string,"p_signature_valid": boolean }; Returns: Json
                            }
           }
           Enums: {
