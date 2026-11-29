@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@elbratec/ai": "workspace:^",
+    "@elbratec/messaging": "workspace:^",
     "@elbratec/shared": "workspace:^",
     "@supabase/supabase-js": "^2",
     "postgres": "^3",
@@ -21,6 +22,7 @@
     "zod": "^3.25"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@types/node": "^22",
     "esbuild": "^0.25",
     "pdf-lib": "^1.17.1",

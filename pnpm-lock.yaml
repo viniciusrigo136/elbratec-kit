@@ -156,6 +156,9 @@ importers:
       '@elbratec/ai':
         specifier: workspace:^
         version: link:../../packages/ai
+      '@elbratec/messaging':
+        specifier: workspace:^
+        version: link:../../packages/messaging
       '@elbratec/shared':
         specifier: workspace:^
         version: link:../../packages/shared
@@ -172,6 +175,9 @@ importers:
         specifier: ^3.25
         version: 3.25.76
     devDependencies:
+      '@anthropic-ai/sdk':
+        specifier: ^1.14.0
+        version: 1.14.0(zod@3.25.76)
       '@types/node':
         specifier: ^22
         version: 22.20.7

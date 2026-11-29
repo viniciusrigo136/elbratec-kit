@@ -22,6 +22,7 @@ writeFileSync(
     `SUPABASE_URL=${status.API_URL}`,
     `SUPABASE_SECRET_KEY=${status.SECRET_KEY}`,
     `DATABASE_URL_JOB_WORKER=postgresql://job_worker:job_worker_local_only@${dbHost.host}/postgres`,
+    `DATABASE_URL_AI_WORKER=postgresql://ai_worker:ai_worker_local_only@${dbHost.host}/postgres`,
     '',
   ].join('\n'),
 );
