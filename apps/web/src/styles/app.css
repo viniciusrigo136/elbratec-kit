@@ -1,0 +1,113 @@
+@import 'tailwindcss';
+@import '@elbratec/brand/tokens.css';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Tailwind lê as cores dos tokens da marca: trocar a marca = editar tokens.css */
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-tint: var(--brand-tint);
+  --color-on-brand: var(--on-brand);
+  --color-surface: var(--surface);
+  --color-sunken: var(--surface-sunken);
+  --color-raised: var(--surface-raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-nav: var(--nav-bg);
+  --color-nav-text: var(--nav-text);
+  --color-nav-muted: var(--nav-text-muted);
+  --color-nav-active: var(--nav-active);
+  --color-nav-line: var(--nav-line);
+  --color-attention: var(--attention);
+  --color-attention-tint: var(--attention-tint);
+  --color-critical: var(--critical);
+  --color-critical-tint: var(--critical-tint);
+  --color-neutral-tint: var(--neutral-tint);
+
+  --font-display: var(--font-display);
+  --font-text: var(--font-text);
+
+  --text-xs: var(--fs-12);
+  --text-sm: var(--fs-14);
+  --text-base: var(--fs-16);
+  --text-lg: var(--fs-18);
+  --text-xl: var(--fs-21);
+  --text-2xl: var(--fs-24);
+  --text-3xl: var(--fs-36);
+
+  --radius-control: var(--radius-control);
+  --radius-panel: var(--radius-panel);
+  --radius-plate: var(--radius-plate);
+  --shadow-float: var(--shadow-float);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-text);
+    font-size: 100%;
+    background: var(--surface);
+    color: var(--text);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--surface);
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-stretch: 88%;
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  ::selection {
+    background: var(--brand-tint);
+    color: var(--text);
+  }
+}
+
+@layer utilities {
+  /* Numerais de largura fixa para protocolos, séries, horários e contagens */
+  .tabular {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  /* Listas longas: o navegador pula a renderização do que está fora da tela */
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 84px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.busbar-dashed {
+  background-image: linear-gradient(to bottom, var(--line-strong) 55%, transparent 55%);
+  background-size: 6px 8px;
+}

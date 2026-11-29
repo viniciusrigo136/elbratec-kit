@@ -1,0 +1,307 @@
+/**
+ * DADOS DE DEMONSTRAÇÃO — exclusivos da vitrine de design (/design), que não existe em produção.
+ * Pessoas, números de série e protocolos são fictícios (prefixo DEMO nas séries).
+ * Não usar em testes de regra de negócio nem como seed do banco.
+ */
+import type { ConversationDetail, ConversationSummary } from '@/features/atendimentos/types';
+
+const t = (hhmm: string, day = '2026-11-29') => {
+  const [h, m] = hhmm.split(':').map(Number) as [number, number];
+  // horário de Brasília (UTC-3) → UTC
+  return new Date(
+    Date.UTC(
+      Number(day.slice(0, 4)),
+      Number(day.slice(5, 7)) - 1,
+      Number(day.slice(8, 10)),
+      h + 3,
+      m,
+    ),
+  ).toISOString();
+};
+
+export const DEMO_NOW = new Date(t('11:12'));
+
+export const demoConversations: ConversationSummary[] = [
+  {
+    id: 'c-queimado',
+    contactName: 'Rogério Antunes',
+    organizationName: 'Posto Rota Sul',
+    channel: 'whatsapp',
+    lastMessage: 'Desliguei o disjuntor como vocês pediram. Ninguém está perto.',
+    lastAt: t('11:09'),
+    unread: 1,
+    priority: 'critica',
+    status: 'aguardando_parecer_tecnico',
+    controlMode: 'human',
+    controlOwner: 'Juliana (resp. técnica)',
+    protocol: 'ELB-20261129-000014',
+    department: 'ecocharge',
+    riskFlag: true,
+  },
+  {
+    id: 'c-offline',
+    contactName: 'Marina Duarte',
+    organizationName: 'Condomínio Parque das Águas',
+    channel: 'whatsapp',
+    lastMessage: 'Segue o print do ipconfig do notebook.',
+    lastAt: t('11:04'),
+    unread: 2,
+    priority: 'normal',
+    status: 'evidencias_em_analise',
+    controlMode: 'ai',
+    protocol: 'ELB-20261129-000011',
+    department: 'ecocharge',
+  },
+  {
+    id: 'c-garantia-dc',
+    contactName: 'Eduardo Lins',
+    organizationName: 'Eletroposto Via Litoral',
+    channel: 'whatsapp',
+    lastMessage: 'Assistente: o relatório preliminar foi enviado para análise técnica.',
+    lastAt: t('10:41'),
+    unread: 0,
+    priority: 'alta',
+    status: 'em_analise_garantia',
+    controlMode: 'ai',
+    protocol: 'ELB-20261129-000009',
+    department: 'ecocharge',
+  },
+  {
+    id: 'c-solar',
+    contactName: 'Helena Prado',
+    channel: 'whatsapp',
+    lastMessage: 'O app mostra o inversor offline desde ontem.',
+    lastAt: t('10:22'),
+    unread: 0,
+    priority: 'normal',
+    status: 'aguardando_evidencias',
+    controlMode: 'ai',
+    protocol: 'ELB-20261129-000006',
+    department: 'solar',
+  },
+  {
+    id: 'c-instalador',
+    contactName: 'Tiago Moura',
+    organizationName: 'Moura Instalações',
+    channel: 'portal',
+    lastMessage: 'Preciso do checklist de comissionamento completo do DC.',
+    lastAt: t('09:47'),
+    unread: 0,
+    priority: 'normal',
+    status: 'atendimento_humano',
+    controlMode: 'human',
+    controlOwner: 'Carlos (atendente)',
+    protocol: 'ELB-20261129-000004',
+    department: 'suporte_tecnico',
+  },
+  {
+    id: 'c-bess',
+    contactName: 'Fernanda Kühl',
+    channel: 'whatsapp',
+    lastMessage: 'Quero entender se um BESS ajuda na minha demanda contratada.',
+    lastAt: t('17:30', '2026-11-28'),
+    unread: 0,
+    priority: 'baixa',
+    status: 'aguardando_identificacao',
+    controlMode: 'ai',
+    protocol: 'ELB-20261128-000031',
+    department: 'bess',
+  },
+];
+
+export const demoDetail: ConversationDetail = {
+  summary: demoConversations[1]!,
+  phoneMasked: '+55 47 9****-2210',
+  identityLevel: 1,
+  customer: { name: 'Condomínio Parque das Águas', kind: 'pj', city: 'Joinville/SC' },
+  equipment: {
+    model: 'EcoCharge AC (ACU6X)',
+    family: 'AC',
+    serial: 'DEMO-AC-0001234',
+    firmware: 'Não informado',
+    ocppId: 'PQAGUAS-01',
+    installedAt: t('14:00', '2026-08-12'),
+  },
+  ticket: {
+    protocol: 'ELB-20261129-000011',
+    status: 'evidencias_em_analise',
+    priority: 'normal',
+    classification: 'SUP',
+    firstManifestationAt: t('10:31'),
+    deadlines: [
+      { label: 'Análise humana', dueAt: t('12:31'), kind: 'interno' },
+      { label: 'Decisão do próximo passo', dueAt: t('16:00'), kind: 'interno' },
+    ],
+  },
+  timeline: [
+    {
+      id: 'e1',
+      title: 'Primeira manifestação',
+      detail: '“O carregador aparece offline na plataforma.”',
+      at: t('10:31'),
+      actor: 'WhatsApp',
+      state: 'done',
+    },
+    {
+      id: 'e2',
+      title: 'Protocolo aberto',
+      detail: 'Suporte, EcoCharge',
+      at: t('10:31'),
+      actor: 'Sistema',
+      state: 'done',
+    },
+    {
+      id: 'e3',
+      title: 'Identificação confirmada',
+      detail: 'Nível 1: número de série conferido',
+      at: t('10:36'),
+      actor: 'IA',
+      state: 'done',
+    },
+    {
+      id: 'e4',
+      title: 'POP-ECO-001 iniciado',
+      detail: 'Diagnóstico de internet e OCPP',
+      at: t('10:38'),
+      actor: 'IA',
+      state: 'done',
+    },
+    {
+      id: 'e5',
+      title: 'Evidências em análise',
+      detail: 'Print do ipconfig recebido',
+      at: t('11:04'),
+      actor: 'IA',
+      state: 'current',
+    },
+    { id: 'e6', title: 'Configuração manual e reinício', state: 'next' },
+    { id: 'e7', title: 'Confirmação com o cliente', state: 'next' },
+  ],
+  checklist: {
+    code: 'POP-ECO-001',
+    title: 'Internet e comunicação OCPP',
+    version: 1,
+    steps: [
+      { code: 'P0', title: 'Contexto e segurança', result: 'aprovado' },
+      { code: 'P1', title: 'Configurações básicas no app', result: 'aprovado' },
+      { code: 'P2', title: 'DHCP/Auto', result: 'reprovado' },
+      { code: 'P3', title: 'Reinício seguro e espera', result: 'nao_aplicavel' },
+      { code: 'P4', title: 'Teste com notebook', current: true },
+      { code: 'P5', title: 'IP manual e DNS' },
+      { code: 'P6', title: 'Infraestrutura física' },
+      { code: 'P7', title: 'MAC e plataforma' },
+      { code: 'P8', title: 'Firmware e encaminhamento' },
+    ],
+  },
+  evidence: [
+    { id: 'ev1', label: 'Etiqueta do carregador', type: 'etiqueta', legibility: 'legivel' },
+    {
+      id: 'ev2',
+      label: 'Parameter Settings no app',
+      type: 'tela_app',
+      legibility: 'legivel',
+      note: 'DHCP retornou “Failed”',
+    },
+    {
+      id: 'ev3',
+      label: 'ipconfig /all do notebook',
+      type: 'parametros_rede',
+      legibility: 'parcial',
+      note: 'DNS cortado na imagem',
+    },
+  ],
+  diagnosis: {
+    summary:
+      'Rede/OCPP: o carregador não mantém os parâmetros por DHCP. Preliminar até parecer humano.',
+    hypotheses: [
+      {
+        text: 'DHCP não persiste no carregador',
+        confidence: 'media',
+        favor: [
+          'App exibiu “Failed” e voltou para Manual Setting',
+          'Notebook obtém IP na mesma rede',
+        ],
+        against: ['Firmware ainda não identificado'],
+      },
+      {
+        text: 'Falha de infraestrutura de rede',
+        confidence: 'baixa',
+        favor: [],
+        against: ['Notebook navega normalmente no mesmo SSID'],
+      },
+    ],
+  },
+  messages: [
+    {
+      id: 'm1',
+      author: 'customer',
+      body: 'Bom dia. O carregador do condomínio aparece offline na plataforma desde ontem à noite.',
+      at: t('10:31'),
+    },
+    {
+      id: 'm2',
+      author: 'ai',
+      body: 'Bom dia, Marina. Abri o protocolo ELB-20261129-000011 para acompanhar. Antes de tudo: o carregador apresenta cheiro de queimado, fumaça ou dano visível?',
+      at: t('10:31'),
+      delivery: 'read',
+    },
+    {
+      id: 'm3',
+      author: 'customer',
+      body: 'Não, está tudo normal fisicamente. Só não conecta.',
+      at: t('10:33'),
+    },
+    {
+      id: 'm4',
+      author: 'ai',
+      body: 'Ótimo. Pode me enviar uma foto da etiqueta lateral, com o número de série legível?',
+      at: t('10:33'),
+      delivery: 'read',
+    },
+    {
+      id: 'm5',
+      author: 'customer',
+      body: '',
+      at: t('10:35'),
+      media: [{ id: 'ev1', kind: 'image', label: 'Etiqueta do carregador' }],
+    },
+    {
+      id: 'm6',
+      author: 'ai',
+      body: 'Série conferida com o cadastro. No app Hardhitter Home, abra Parameter Settings e tente a configuração automática (DHCP/Auto). Depois me envie um print da tela, sem senhas.',
+      at: t('10:38'),
+      delivery: 'read',
+    },
+    {
+      id: 'm7',
+      author: 'customer',
+      body: 'Apareceu “Failed” e voltou para Manual Setting.',
+      at: t('10:46'),
+      media: [{ id: 'ev2', kind: 'image', label: 'Parameter Settings no app' }],
+    },
+    {
+      id: 'n1',
+      author: 'human',
+      authorName: 'Carlos',
+      internal: true,
+      body: 'Mesmo padrão do caso de campo de 23/11. Acompanhar.',
+      at: t('10:49'),
+    },
+    {
+      id: 'm8',
+      author: 'ai',
+      body: 'Obrigado. Vamos confirmar se a rede funciona: conecte um notebook ao mesmo Wi-Fi, perto do carregador, abra o Prompt de Comando (Windows + R, digite cmd) e rode ipconfig /all. Envie um print do resultado.',
+      at: t('10:50'),
+      delivery: 'read',
+    },
+    {
+      id: 'm9',
+      author: 'customer',
+      body: 'Segue o print do ipconfig do notebook.',
+      at: t('11:04'),
+      media: [{ id: 'ev3', kind: 'image', label: 'ipconfig /all do notebook' }],
+    },
+  ],
+  aiSuggestion:
+    'O print mostra IPv4, máscara e gateway, mas o campo DNS ficou cortado. Pedir um novo print rolando a tela até “Servidores DNS”.',
+};

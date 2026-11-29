@@ -1,0 +1,107 @@
+/*
+ * Tokens de design Elbratec. Fonte única de cor, tipo e espaçamento.
+ * Para trocar a marca: altere --brand-* aqui e `colors` em index.ts.
+ * Base aprovada (spec §4): verde institucional, branco, preto e cinzas.
+ * Âmbar e vermelho são exclusivamente cores de ESTADO.
+ */
+:root {
+  color-scheme: light;
+
+  /* Marca */
+  --brand: #127a4e;
+  --brand-strong: #0c5a39;
+  --brand-deep: #083f28;
+  --brand-tint: #e4f1ea;
+  --on-brand: #ffffff;
+
+  /* Superfícies e texto */
+  --surface: #ffffff;
+  --surface-sunken: #f3f5f4;
+  --surface-raised: #ffffff;
+  --line: #dde2e0;
+  --line-strong: #c3cac7;
+  --text: #000000;
+  --text-muted: #5a625f;
+  --text-faint: #7b8481;
+
+  /* Navegação lateral (superfície verde) */
+  --nav-bg: var(--brand-strong);
+  --nav-text: #ffffff;
+  --nav-text-muted: #c4ded1;
+  --nav-active: var(--brand-deep);
+  --nav-line: #1d6b4a;
+
+  /* Estados (funcionais) */
+  --ok: var(--brand);
+  --ok-tint: var(--brand-tint);
+  --attention: #9a6700;
+  --attention-tint: #fff3d1;
+  --critical: #c8102e;
+  --critical-tint: #fde8eb;
+  --neutral-state: #5a625f;
+  --neutral-tint: #eef1f0;
+
+  /* Foco */
+  --focus: #127a4e;
+
+  /* Tipografia — escala clássica (Bringhurst) */
+  --font-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --font-text:
+    'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --fs-12: 0.75rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-21: 1.3125rem;
+  --fs-24: 1.5rem;
+  --fs-36: 2.25rem;
+
+  /* Forma: raio encoda hierarquia (controle < painel); plaqueta tem raio próprio */
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-plate: 3px;
+
+  /* Elevação só para camadas flutuantes (menus, diálogos) */
+  --shadow-float: 0 12px 32px -8px rgb(0 0 0 / 0.22), 0 2px 6px rgb(0 0 0 / 0.08);
+
+  /* Movimento */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --brand: #3fae7a;
+  --brand-strong: #127a4e;
+  --brand-deep: #0a4a2f;
+  --brand-tint: #0f2a1e;
+  --on-brand: #000000;
+
+  --surface: #000000;
+  --surface-sunken: #0d100f;
+  --surface-raised: #161a19;
+  --line: #262d2a;
+  --line-strong: #39423e;
+  --text: #ffffff;
+  --text-muted: #a7b0ac;
+  --text-faint: #828b87;
+
+  --nav-bg: #06301f;
+  --nav-text: #ffffff;
+  --nav-text-muted: #9cc5b1;
+  --nav-active: #0c4a31;
+  --nav-line: #124a33;
+
+  --ok-tint: #0f2a1e;
+  --attention: #f0b429;
+  --attention-tint: #2b2109;
+  --critical: #ff5a6e;
+  --critical-tint: #33080f;
+  --neutral-state: #a7b0ac;
+  --neutral-tint: #1a1f1d;
+
+  --focus: #6fd3a1;
+  --shadow-float: 0 12px 32px -8px rgb(0 0 0 / 0.7), 0 0 0 1px #262d2a;
+}

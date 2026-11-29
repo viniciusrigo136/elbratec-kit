@@ -1,0 +1,38 @@
+{
+  "name": "elbratec-pos-venda",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @elbratec/web dev",
+    "worker:dev": "pnpm --filter @elbratec/worker dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "e2e": "pnpm --filter @elbratec/web e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "gen:types": "supabase gen types typescript --local > packages/db-types/src/database.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9",
+    "eslint": "^9",
+    "eslint-plugin-jsx-a11y": "^6",
+    "eslint-plugin-react-hooks": "^5",
+    "globals": "^16",
+    "prettier": "^3",
+    "supabase": "^2",
+    "turbo": "^2",
+    "typescript": "~5.8",
+    "typescript-eslint": "^8"
+  },
+  "pnpm": {
+    "overrides": {
+      "vite": "^7.3.8"
+    }
+  }
+}
