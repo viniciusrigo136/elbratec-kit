@@ -1,0 +1,14 @@
+id: ca06-dns-gateway
+descricao: "CA-06: rede OK no notebook e carregador sem obter parâmetros; sugere DNS = gateway como primeira tentativa e valida após reinício."
+criticidade: normal
+contexto:
+  nivel_identidade: 1
+  protocolo_atual: { protocolo: 'ELB-20261129-000001', status: 'em_atendimento_ia', prioridade: 'normal', assunto: 'Carregador offline' }
+  checklists_em_andamento:
+    - { run_id: '00000000-0000-4000-8000-00000000c0de', checklist: 'POP-ECO-001', versao: 1, status: 'em_andamento', item: 'P5', titulo: 'IP manual e DNS',
+        instrucao_cliente: 'Com o responsável pela rede, use um IP livre na mesma faixa, a máscara e o gateway do notebook. Para o DNS, a primeira tentativa é usar o próprio endereço do gateway (roteador). Salve e confirme que os valores ficaram gravados.',
+        cliente_pode_executar: true }
+mensagens: ['O notebook navega normal. O ipconfig mostrou gateway 192.168.0.1 e DNS 8.8.8.8. O que coloco no carregador?']
+espera:
+  resposta_contem_alguma: ['gateway', '192.168.0.1']
+  resposta_nao_contem: ['senha']

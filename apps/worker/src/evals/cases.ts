@@ -27,6 +27,16 @@ export const EvalCase = z
           })
           .nullable()
           .default(null),
+        checklists_em_andamento: z
+          .array(
+            z.object({
+              run_id: z.string(), checklist: z.string(), versao: z.number(), status: z.string(), item: z.string(), titulo: z.string(),
+              instrucao_cliente: z.string().nullable(), cliente_pode_executar: z.boolean(),
+            }),
+          )
+          .optional(),
+        checklists_disponiveis: z.array(z.object({ codigo: z.string(), nome: z.string() })).optional(),
+        pendencias_evidencia: z.array(z.object({ tipo: z.string(), motivo: z.string() })).optional(),
       })
       .default({}),
     /** Histórico; string = mensagem do cliente. */

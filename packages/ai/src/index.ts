@@ -3,3 +3,4 @@ export * from './llm';
 export * from './tools';
 export * from './validator';
 export * from './orchestrator';
+export * from './vision';

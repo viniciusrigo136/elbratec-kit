@@ -503,7 +503,9 @@ returns jsonb language sql stable security definer set search_path = '' as $$
                              order by er.created_at desc limit 1)),
     'cadastro', case when e.id is null then null else jsonb_build_object('modelo', pm.commercial_name, 'serie', e.serial_number,
                                                                          'familia', pm.family, 'firmware', e.firmware_version) end,
-    'analisado', exists (select 1 from public.evidence_reviews r where r.attachment_id = a.id))
+    'analisado', exists (select 1 from public.evidence_reviews r where r.attachment_id = a.id),
+    'modelo', (select jsonb_build_object('provider', mc.provider, 'model', mc.model, 'params', mc.params)
+                 from public.ai_model_configs mc where mc.organization_id = a.organization_id and mc.purpose = 'visao' and mc.active))
   from public.attachments a
   left join public.tickets t on t.id = a.ticket_id
   left join public.equipment e on e.id = coalesce(a.equipment_id, t.equipment_id)

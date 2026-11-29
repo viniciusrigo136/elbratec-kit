@@ -286,7 +286,9 @@ insert into public.safety_messages (organization_id, body) values ('00000000-000
 insert into public.ai_model_configs (organization_id, purpose, provider, model, params) values
   ('00000000-0000-4000-8000-000000000001', 'atendimento', 'anthropic', 'claude-opus-5-5',
    '{"effort": "medium", "max_tokens": 16000, "max_tool_rounds": 6, "fallbacks": "default"}'),
-  ('00000000-0000-4000-8000-000000000001', 'embeddings', 'voyage', 'voyage-3.5', '{"dimension": 1024}');
+  ('00000000-0000-4000-8000-000000000001', 'embeddings', 'voyage', 'voyage-3.5', '{"dimension": 1024}'),
+  ('00000000-0000-4000-8000-000000000001', 'visao', 'anthropic', 'claude-opus-5-5',
+   '{"effort": "medium", "max_tokens": 4000, "fallbacks": "default"}');
 
 -- Prompt inicial do atendimento: texto da especificação (§8) + regras operacionais. Versão de partida, ativa.
 -- Novas versões só são ativadas com avaliação aprovada (ai_prompt_activate).
@@ -317,6 +319,8 @@ insert into public.integrations (organization_id, kind, status) values
   ('00000000-0000-4000-8000-000000000001', 'whatsapp', 'nao_configurada'),
   ('00000000-0000-4000-8000-000000000001', 'ai_text', 'nao_configurada'),
   ('00000000-0000-4000-8000-000000000001', 'ai_embeddings', 'nao_configurada'),
+  ('00000000-0000-4000-8000-000000000001', 'ai_vision', 'nao_configurada'),
+  ('00000000-0000-4000-8000-000000000001', 'ai_transcription', 'nao_configurada'),
   ('00000000-0000-4000-8000-000000000001', 'worker', 'nao_configurada');
 
 commit;
