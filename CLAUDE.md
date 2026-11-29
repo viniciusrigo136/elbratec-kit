@@ -35,7 +35,8 @@ pnpm env:local                 # .env.local com URL e chave pública locais
 pnpm test:db                   # pgTAP (RLS, RPCs) + 50 aberturas simultâneas de protocolo
 pnpm gen:types                 # supabase gen types typescript --local > packages/db-types/src/database.ts
 pnpm dev                       # web (Vite) em http://localhost:5173
-pnpm worker:dev                # worker de jobs (pgmq)
+pnpm worker:dev                # worker de jobs (pgmq): sem ele documentos ficam "Na fila"
+node apps/worker/scripts/ingestao-ponta-a-ponta.mjs   # teste real de ingestão (upload → fila → worker → busca)
 supabase functions serve       # Edge Functions locais
 pnpm lint && pnpm typecheck && pnpm test && pnpm build && E2E_SUPABASE=1 pnpm e2e -- --trace off
 # vitrine de design (fora de produção): http://localhost:5173/design

@@ -198,4 +198,74 @@ from public.tickets t where t.title = 'Inversor aparece offline no aplicativo';
 
 select set_config('request.jwt.claims', '', true);
 
+-- ---------------------------------------------------------------------------
+-- Conhecimento (Fase 2): POP-ECO-001 como RASCUNHO (texto da especificação, aguarda revisão técnica)
+-- e os dois casos de campo de novembro/2026, com aplicabilidade a confirmar (RN-63)
+-- ---------------------------------------------------------------------------
+select set_config('request.jwt.claims',
+  '{"sub":"10000000-0000-4000-8000-000000000003","role":"authenticated"}', true);
+
+select public.knowledge_save(
+  '00000000-0000-4000-8000-000000000001',
+  'POP-ECO-001 — Diagnóstico de internet e comunicação OCPP',
+  $md$
+**Status:** rascunho v1, aguardando revisão do responsável técnico. Origem: experiências de campo Elbratec (nov/2026) e manuais AC/DC. Casos isolados não são regra universal.
+
+Execute **uma etapa por vez**: apresente o passo, aguarde o resultado, registre e decida o seguinte.
+
+## Passo 0 — Contexto e segurança
+AC ou DC, modelo, série, firmware, aplicativo, tipo de conexão (Wi-Fi, Ethernet, 4G), plataforma, primeira instalação ou falha após operação normal, alteração recente. Diferenciar falta de internet, falha OCPP, DHCP que não persiste e desconexão intermitente. Prints **sem senhas nem tokens**.
+
+## Passo 1 — Configurações básicas
+Wi-Fi: SSID correto, senha digitada pelo proprietário (nunca pedir no chat), sinal. Ethernet: cabo, porta, link visível, sem abrir gabinete. 4G: cobertura, SIM, APN. OCPP: modo, WS/WSS, domínio, porta, caminho, ID e autenticação conforme a plataforma.
+AC via Hardhitter Home: My Devices → carregador → Bluetooth → engrenagem → Device Settings → Parameter Settings. Conferir OCPP Communications, Platform Connection, Smart Recognition (quando suportado) e Distribution Network Type. Validar modelo e firmware antes de alterar (ACU6X e ACU7X têm orientações diferentes).
+
+## Passo 2 — Configuração automática
+DHCP/Auto, salvar e verificar IP, máscara, gateway e DNS. Se aparecer `Failed` ou voltar para `Manual Setting`, registrar e não repetir indefinidamente.
+
+## Passo 3 — Reinício seguro e espera
+Encerrar recarga, usar o procedimento seguro do modelo, nunca o botão de emergência como reset. Proposta operacional (a confirmar): 30 s desligado e 60 a 120 s após a inicialização antes de verificar o OCPP. Não declarar falha antes da espera.
+
+## Passo 4 — Teste com notebook Windows
+Notebook no mesmo cabo/porta ou no mesmo SSID. `Windows + R` → `cmd`:
+```
+ipconfig /all
+ping ENDERECO_DO_GATEWAY
+ping 8.8.8.8
+nslookup google.com
+nslookup DOMINIO_OCPP
+arp -a
+```
+Ping pode ser bloqueado; TCP positivo não prova OCPP. Se o notebook também falha, investigar a infraestrutura antes do carregador.
+
+## Passo 5 — Configuração manual
+IP livre confirmado pelo administrador da rede, máscara e gateway do adaptador correto, DNS funcional. **Experiência prática prioritária: DNS igual ao gateway padrão** quando Auto/DNS anterior falhou e o gateway resolve nomes. Não é regra universal. Salvar, conferir persistência, reiniciar e aguardar.
+
+## Passos 6 a 8
+Infraestrutura física e rede alternativa; MAC e cadastro na plataforma (nunca dois carregadores com o mesmo ID); firmware e reset de fábrica só como último recurso autorizado, com backup. Persistindo, relatório e encaminhamento ao responsável no mesmo dia útil.
+$md$,
+  null, 'pop-eco-001-rede-ocpp', 'pop', 'tecnico',
+  (select id from public.departments where organization_id = '00000000-0000-4000-8000-000000000001' and code = 'ecocharge'),
+  null, '{}',
+  '{"sintomas":"Carregador offline na plataforma, sem internet ou sem comunicação OCPP","responsavel":"Responsável técnico (revisão pendente)"}',
+  '[]', 'Versão inicial a partir da especificação do projeto');
+
+insert into public.field_cases (organization_id, family, occurred_on, title, summary, hypothesis, outcome, created_by)
+values
+  ('00000000-0000-4000-8000-000000000001', 'ac', '2026-11-23', 'DHCP/Auto falhou após atualização do aplicativo',
+   'Após alteração/atualização do aplicativo, o equipamento apresentava Failed e voltava a Manual Setting. O notebook confirmou os parâmetros da rede.',
+   'Falha de firmware/DHCP suspeita, não comprovada para todos os equipamentos.',
+   'Configuração manual e reinicialização restabeleceram a conexão; instabilidade inicial e depois comunicação estável com Heartbeat em torno de 30 s.',
+   '10000000-0000-4000-8000-000000000003'),
+  ('00000000-0000-4000-8000-000000000001', null, '2026-11-28', 'Ethernet: DNS igual ao gateway restabeleceu conexão',
+   'Cabo de rede próximo à alimentação trifásica e MAC aparentemente anômalo. Teste junto ao switch com cabo curto e hub, parâmetros levantados por notebook.',
+   'Interferência eletromagnética é hipótese, não causa isolada comprovada.',
+   'IP manual, DNS igual ao gateway e reinício restabeleceram a conexão.',
+   '10000000-0000-4000-8000-000000000003');
+
+select set_config('request.jwt.claims', '', true);
+
 commit;
+
+-- Senha LOCAL do role do worker (somente ambiente local; em homologação/produção vem de segredo)
+alter role job_worker password 'job_worker_local_only';

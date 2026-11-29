@@ -185,6 +185,10 @@ Padrão por tabela: `enable row level security` + `force row level security`; po
 
 Migrações 0001–0010 aplicadas e testadas (ver `docs/fases/FASE_1.md`). Diferenças em relação ao plano abaixo: catálogo de permissões e papéis ficou em 0010 (dados de sistema), `document_discrepancies` foi para a Fase 2 junto com documentos, e foram acrescentados `ticket_statuses`, `membership_departments`, `memberships.invited_by` e o schema `tests` (só em bancos de teste).
 
+## 7.2 Estado implementado (Fase 2)
+
+Migrações 0011 (documentos, RAG, fila de ingestão) e 0012 (conhecimento e busca). Acréscimos ao plano: `document_pages` (texto por página preservado), `documents.audience` copiado na busca, `jobs` como espelho da fila, schema `jobs_api` como única interface do worker.
+
 ## 8. Plano de migrações (ordem)
 
 | #                                                                                       | Arquivo                       | Conteúdo                                                                                                                    |

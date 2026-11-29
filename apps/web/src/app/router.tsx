@@ -27,6 +27,11 @@ import { ProdutosPage } from '@/features/produtos/ProdutosPage';
 import { UsuariosPage } from '@/features/admin/UsuariosPage';
 import { ConfiguracoesPage } from '@/features/admin/ConfiguracoesPage';
 import { AuditoriaPage } from '@/features/admin/AuditoriaPage';
+import { DocumentosPage } from '@/features/documentos/DocumentosPage';
+import { DocumentoDetailPage } from '@/features/documentos/DocumentoDetailPage';
+import { ConhecimentoPage } from '@/features/conhecimento/ConhecimentoPage';
+import { ArtigoPage } from '@/features/conhecimento/ArtigoPage';
+import { AssistentePage } from '@/features/assistente/AssistentePage';
 import type { ModulePath } from './modules';
 
 import { PortalHome, PortalLayout } from '@/features/portal/PortalLayout';
@@ -105,6 +110,9 @@ const IMPLEMENTED: Partial<Record<ModulePath, () => React.JSX.Element>> = {
   '/usuarios': UsuariosPage,
   '/configuracoes': ConfiguracoesPage,
   '/auditoria': AuditoriaPage,
+  '/documentos': DocumentosPage,
+  '/conhecimento': ConhecimentoPage,
+  '/assistente-tecnico': AssistentePage,
 };
 
 const moduleRoutes = ALL_MODULES.map((module) =>
@@ -136,6 +144,21 @@ const detailRoutes = [
     getParentRoute: () => appRoute,
     path: '/equipamentos/$equipmentId',
     component: EquipamentoDetailPage,
+  }),
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/documentos/$documentId',
+    component: DocumentoDetailPage,
+  }),
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/conhecimento/novo',
+    component: ArtigoPage,
+  }),
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/conhecimento/$articleId',
+    component: ArtigoPage,
   }),
 ];
 

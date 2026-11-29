@@ -1,6 +1,6 @@
 # Roadmap e critérios de aceitação por fase
 
-Fase atual: **Fase 2 — Conhecimento** (Fases 0 e 1 concluídas em 29/11/2026, ver `docs/fases/`).
+Fase atual: **Fase 3 — Atendimento** (Fases 0, 1 e 2 concluídas em 29/11/2026, ver `docs/fases/`).
 
 Cada fase termina com: migrações revisáveis, testes verdes, docs atualizadas, relatório da fase em `docs/fases/FASE_N.md` (o que foi entregue, evidência de testes, o que ficou pendente e por quê).
 

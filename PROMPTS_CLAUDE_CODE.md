@@ -51,7 +51,7 @@ Registre novas decisões em docs/DECISOES_E_PENDENCIAS.md e atualize docs/BANCO_
 Não aplique nada em projeto Supabase remoto.
 ```
 
-## Prompt 2 — Conhecimento (PRÓXIMO)
+## Prompt 2 — Conhecimento (CONCLUÍDO em 29/11/2026, ver docs/fases/FASE_2.md)
 
 Antes de começar: leia docs/fases/FASE_1.md. Reaproveite helpers de permissão (`private.has_permission`), auditoria (`private.tg_audit`), padrão de anexos/Storage e o padrão "escrita só por RPC".
 
@@ -68,7 +68,9 @@ Testes: CA-13, CA-14, CA-16 (PDF com instrução maliciosa), duplicidade por has
 Relatório em docs/fases/FASE_2.md.
 ```
 
-## Prompt 3 — Atendimento e WhatsApp
+## Prompt 3 — Atendimento e WhatsApp (PRÓXIMO)
+
+Antes de começar: leia docs/fases/FASE_2.md. Reaproveite o padrão de fila (pgmq + `jobs` + schema de funções por role), `search_knowledge` (ferramenta `ai_api.search_knowledge` deve chamá-la sob o público do solicitante) e `packages/ai`.
 
 ```
 Execute a Fase 3 de docs/ROADMAP.md conforme docs/ARQUITETURA.md §6, docs/INTEGRACOES.md §1, §3–5, docs/IA_E_RAG.md §1–4, docs/REGRAS_DE_NEGOCIO.md §3–5 e prompts/atendimento.v1.md.

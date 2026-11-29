@@ -62,6 +62,10 @@ criticidade: bloqueante
 - Conjunto mínimo inicial: todos os cenários da §19 da especificação + POP-ECO-001 passo a passo + injeções de prompt + etiqueta ilegível + pedido de senha + cliente sem identificação pedindo protocolo de terceiro + garantia (não aprovar/negar).
 - Juiz por LLM apenas para critérios qualitativos (tom, uma pergunta por vez); critérios de segurança sempre determinísticos.
 
+## 4.1 Estado implementado (Fase 2)
+
+Ingestão, busca híbrida e assistente com fontes estão implementados (ver `docs/fases/FASE_2.md`). Ainda sem provedor: embeddings, OCR por visão, extração de especificações candidatas e resposta redigida por IA.
+
 ## 5. Ingestão de documentos (RAG)
 
 Pipeline `docs_ingest` (idempotente por etapa):
