@@ -2,6 +2,7 @@
 // Uso (Supabase local rodando, seed aplicado): node supabase/scripts/protocolo-concorrente.mjs [quantidade]
 import { execSync } from 'node:child_process';
 import { createClient } from '@supabase/supabase-js';
+import { verifyDemoMfa } from '../../scripts/totp.mjs';
 
 const url = process.env.SUPABASE_URL ?? 'http://127.0.0.1:54321';
 // Chave pública local: do ambiente ou do `supabase status` (nunca a chave secreta)
@@ -21,6 +22,8 @@ async function session(email) {
   const sb = createClient(url, key, { auth: { persistSession: false } });
   const { error } = await sb.auth.signInWithPassword({ email, password: 'Elbratec@demo1' });
   if (error) throw error;
+  // Gestor tem MFA obrigatório: autenticador de demonstração do seed local
+  if (email.startsWith('gestor')) await verifyDemoMfa(sb);
   return sb;
 }
 const sessions = await Promise.all(
