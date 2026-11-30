@@ -214,3 +214,14 @@ Migrações 0011 (documentos, RAG, fila de ingestão) e 0012 (conhecimento e bus
 | 0019                                                                                    | `field`                       | commissionings, maintenance                                                                                                 |
 | 0020                                                                                    | `reports_feedback_automation` | reports, customer_feedback, notifications, automation_*                                                                     |
 | Cada migração vem com testes pgTAP correspondentes em `supabase/tests/NNNN_*.test.sql`. |
+
+**Numeração real a partir do pacote 4.1** (a tabela acima é o plano original; prevalece `supabase/migrations/`):
+
+| Arquivo               | Conteúdo                                                                                                                                                                                                 |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0019 `security_mfa`   | MFA (aal2) em `has_permission`/`require_permission`, eventos de segurança, bloqueio por tentativas, recuperação com segunda pessoa                                                                       |
+| 0020 `file_scanning`  | quarentena, política de arquivos, `file_scans`, antivírus pelo worker                                                                                                                                    |
+| 0021 `ai_quality`     | sugestões ao atendente, avaliação de respostas da IA, melhorias, indicadores                                                                                                                             |
+| 0022 `warranty`       | `warranty_policies`, `warranty_claims`, `technical_reviews` (imutável), `decisions` (imutável, alçada), `decision_messages`, prazo legal de saneamento, fila `decision_draft`                            |
+| 0023 `assistance`     | `technicians` (qualificações com validade), `service_orders` (OS-…), `service_visits` (qualificação vigente, sem conflito de agenda, check-in/out), `rma_cases` (RMA-…) + `rma_events`/`rma_transitions` |
+| 0024 `sla_automation` | `departments.escalation_chain`, alertas 50/80/100 % e escalonamento em `ticket_deadlines`, `automation_rules`/`automation_runs`, `jobs_api.sla_tick`, `decisions_today`, `sla_overview`                  |

@@ -68,3 +68,12 @@ Tickets com marco `decisao_mesmo_dia` vencendo hoje, ordenados por prioridade e 
 - **Tempo de primeira resposta** (p50/p90), **tempo até parecer**, **tempo até resolução** em horas úteis e corridas.
 - **Recorrência** = tickets por equipamento/modelo/lote/firmware/região em janela móvel.
 - **CSAT** = média de `customer_feedback.score` / taxa de resposta.
+
+## 7. Implementação (Fase 5)
+
+- **Solicitação**: `warranty_claim_open` (equipe com `ticket.write`) calcula pendências (comprovante, data de compra, identificação, descrição, evidências pedidas, instalação), avalia a política contratual aprovada mais específica (modelo > família > geral) e cria o prazo legal. Sem política contratual aprovada: "garantia contratual: pendente de definição".
+- **Parecer**: `technical_review_sign` (`review.sign`, MFA) — imutável, revisões encadeadas; instalação/dano externo exigem evidência verificada vinculada. Cumpre o marco "análise humana".
+- **Decisão**: `decision_register` — permissão por tipo (cobertura → `warranty.decide`; reparo/troca/visita/retorno/fabricante → `repair.authorize`), MFA, alçada por escopo (`warranty`, `repair`, `replacement`, `expense` quando há valor). Cumpre o marco "decisão no mesmo dia". Gera o rascunho da comunicação (modelo padrão + IA) para revisão humana.
+- **Assistência**: OS (`OS-AAAAMMDD-NNNNNN`) e RMA (`RMA-AAAAMMDD-NNNNNN`) numerados por `fn_next_protocol`; etapas do RMA em `rma_transitions`; visitas com NR10 vigente por padrão para equipamento elétrico.
+- **SLA**: worker chama `jobs_api.sla_tick()` a cada minuto; "Decisões de hoje" em `/assistencia` (RPC `decisions_today`).
+- **Automações** (`/automacoes`): `escalonamento_critico` (ativa; 15 min sem ação humana) e `lembrete_pendencia` (pausada até o gestor ativar).
