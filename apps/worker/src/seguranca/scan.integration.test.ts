@@ -16,7 +16,6 @@ if (process.env.INTEGRATION === '1' && existsSync(envFile)) process.loadEnvFile(
 const enabled =
   process.env.INTEGRATION === '1' &&
   Boolean(process.env.DATABASE_URL_JOB_WORKER && process.env.CLAMAV_HOST);
-const ORG = '00000000-0000-4000-8000-000000000001';
 const logger = createLogger('error');
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
