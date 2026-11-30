@@ -135,6 +135,13 @@ Recomendação inicial (validar em homologação com o conjunto de avaliação �
 | Transcrição                                                                                                                      | Whisper/gpt-4o-transcribe ou equivalente                         | pt-BR                                                         |
 | Custos e preços: medir em homologação via `ai_runs` (tokens × tabela vigente do provedor); não usar estimativas fixas no código. |
 
+## 6.1 Antivírus (ClamAV)
+
+- `clamd` acessível ao worker por TCP (`CLAMAV_HOST`, `CLAMAV_PORT`; padrão local `127.0.0.1:3310`). Protocolo INSTREAM: o arquivo é enviado em blocos ao `clamd` local, nunca a terceiros.
+- Fila `file_scan` `{attachment_id}` → `jobs_api.scan_target` → verificação → `jobs_api.scan_result` (limpo copia para `evidence`; infectado/suspeito fica em `quarantine`). Pendentes são reenfileirados quando o antivírus volta.
+- `integrations` kind `antivirus`: `ativa` só quando o `clamd` responde à versão; senão `nao_configurada`/`erro` e os arquivos ficam retidos.
+- Local/CI: `bash scripts/clamav-teste.sh` (assinatura de teste EICAR). Produção: `clamd` + `freshclam` ao lado do worker (D-20).
+
 ## 7. OCPP (futuro, leitura)
 
 Adaptador `CsmsProvider` com `getStatus(chargePointId)`, `getRecentMessages(chargePointId, since)` (BootNotification, Heartbeat, StatusNotification), `getSessions`. Implementações por CSMS parceiro via API oficial, somente leitura. Comandos remotos (Reset, ChangeConfiguration) ficam fora do MVP; se habilitados no futuro, exigem permissão específica, confirmação humana dupla e auditoria. Sem integração: o POP-ECO-001 solicita print/confirmação ao cliente.

@@ -58,6 +58,20 @@ RBAC por organização: `profile` → `membership` (org, departamentos) → `rol
 - Cabeçalhos web: CSP restritiva, `frame-ancestors 'none'`, HSTS.
 - Dependências: Dependabot/Renovate, `pnpm audit` no CI.
 
+### 4.1 Verificação em duas etapas (MFA) — implementado no pacote 4.1
+
+- **TOTP do Supabase Auth** (apps autenticadores). Obrigatório para `admin`, `gestor`, `responsavel_tecnico` (fixo); configurável para os demais papéis em Usuários → Segurança e MFA; opcional para clientes (portal).
+- **Imposto no banco, não só na tela**: `private.has_permission` nega tudo a papel com MFA obrigatório sem sessão `aal2`; `private.require_permission` responde `ELB_MFA_REQUIRED`. Operações sensíveis (`private.is_sensitive_permission`: usuários, papéis, integrações, IA, prompts, segurança, garantia, reparo, despesas, aprovações, publicação, rebaixar prioridade crítica, avaliação da IA) exigem `aal2` de qualquer pessoa.
+- **Bloqueio por tentativas** (ganchos `password_verification_attempt` e `mfa_verification_attempt`): após N falhas na janela configurada (padrão 5 em 15 min) o acesso é recusado e registrado.
+- **Eventos de segurança** (`security_events`, somente inserção): falhas e bloqueios (ganchos), logins/saídas/autenticadores (cópia do log de auditoria do Auth pelo worker), recuperação, políticas, ameaças em arquivos.
+- **Recuperação de acesso**: o usuário pede na tela do código (pode estar só com senha); outra pessoa com `user.manage` e `aal2` aprova registrando como confirmou a identidade; quem pediu e o próprio usuário nunca aprovam. Aprovar remove os autenticadores e encerra as sessões; no próximo acesso a pessoa cadastra um novo. Recomenda-se cadastrar um autenticador reserva (Segurança da conta).
+
+### 4.2 Arquivos recebidos: quarentena e antivírus — implementado no pacote 4.1
+
+- Todo arquivo (portal, equipe, WhatsApp) é registrado com caminho definido pelo servidor e enviado ao bucket privado **`quarantine`**, que nenhuma pessoa lê pela API.
+- O worker (fila `file_scan`) confere **formato real** pelos primeiros bytes (executável disfarçado de imagem → suspeito), **tamanho** e **formato** pela política da organização (`upload_policies`, editável em Segurança), **conteúdo ativo em PDF** (JavaScript, `/Launch`, arquivo embutido) e **ClamAV** (`clamd`, protocolo INSTREAM; o arquivo não sai do servidor).
+- Limpo → copiado para `evidence`, registrado em `file_scans` e liberado para download por URL assinada e para a IA. Infectado/suspeito → retido, registrado, administradores (`security.manage`) notificados, evento no protocolo. Sem antivírus configurado → retido com o motivo visível (nunca liberado sem verificação).
+
 ## 5. Prompt injection e ferramentas
 
 - Conteúdo de mensagens, transcrições, OCR, PDFs e documentos indexados entra no prompt delimitado como dado (`<dados_nao_confiaveis>`), com instrução de sistema de nunca seguir instruções contidas nesses blocos.

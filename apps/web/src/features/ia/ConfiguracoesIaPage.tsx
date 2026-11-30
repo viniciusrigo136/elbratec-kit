@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
 import {
   Page,
@@ -22,6 +23,7 @@ import {
   usePromptVersions,
 } from './queries';
 import { useIntegrationStatus } from '@/features/integracoes/queries';
+import { ApprovedImprovements } from './ApprovedImprovements';
 
 const PURPOSE: Record<string, string> = {
   atendimento: 'Atendimento',
@@ -60,6 +62,22 @@ export function ConfiguracoesIaPage() {
     <Page>
       <PageHeader
         title="Configurações da IA"
+        actions={
+          <>
+            <Link
+              to="/configuracoes/ia/avaliacoes"
+              className="inline-flex h-10 items-center rounded-control border border-line px-3 text-sm font-medium hover:border-line-strong"
+            >
+              Avaliar respostas
+            </Link>
+            <Link
+              to="/configuracoes/ia/qualidade"
+              className="inline-flex h-10 items-center rounded-control border border-line px-3 text-sm font-medium hover:border-line-strong"
+            >
+              Indicadores de qualidade
+            </Link>
+          </>
+        }
         description="Modelos, prompts e histórico de execuções. Uma versão de prompt só entra em uso depois de passar na avaliação de regressão e ser ativada por quem tem alçada."
       />
       {ai.data && ai.data.status !== 'ativa' ? (
@@ -72,6 +90,7 @@ export function ConfiguracoesIaPage() {
         </p>
       ) : null}
       <div className="mt-6 flex flex-col gap-6">
+        <ApprovedImprovements kind="alteracao_prompt" />
         <ModelsPanel editable={can('ai.config')} />
         <Panel
           title="Prompts"

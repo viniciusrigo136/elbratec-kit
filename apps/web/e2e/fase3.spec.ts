@@ -53,6 +53,11 @@ test('portal → central: cliente escreve, atendente assume e responde, cliente 
   const take = thread.getByRole('button', { name: /^Assumir/ });
   if (await take.isVisible()) await take.click();
   await expect(thread.getByText(/Atendimento humano: Carlos Lima/)).toBeVisible();
+  // A IA continua ajudando por dentro: sem chave, o painel diz que as sugestões estão indisponíveis (nada é simulado)
+  await expect(thread.getByLabel('Sugestões da IA para o atendente')).toBeVisible();
+  await expect(
+    thread.getByText(/Sugestões indisponíveis: IA não configurada|Preparando sugestão/),
+  ).toBeVisible({ timeout: 20_000 });
   const reply = `Olá Rogério, aqui é o Carlos. Pode enviar uma foto do display? ${marker}`;
   await thread.getByPlaceholder('Escreva para o cliente').fill(reply);
   await thread.getByRole('button', { name: 'Enviar' }).click();

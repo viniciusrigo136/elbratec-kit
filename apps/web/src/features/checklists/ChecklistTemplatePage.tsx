@@ -15,6 +15,7 @@ import {
   type ChecklistItem,
 } from './model';
 import { useChecklistMutations, useChecklistTemplate, useEvidenceTypes } from './queries';
+import { ApprovedImprovements } from '@/features/ia/ApprovedImprovements';
 
 const STATUS_LABEL = {
   aprovado: 'Aprovada (em uso)',
@@ -87,6 +88,7 @@ export function ChecklistTemplatePage() {
         ) : null}
       </header>
 
+      <ApprovedImprovements kind="atualizacao_procedimento" templateId={t.id} />
       {editing ? (
         <Editor
           templateId={t.id}

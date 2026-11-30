@@ -33,6 +33,7 @@ import type { ConversationDetail } from './types';
 import { useIntegrationStatus } from '@/features/integracoes/queries';
 import { useDiagnoses, useEvidenceAnalyses, useTicketRuns } from '@/features/diagnostico/queries';
 import type { ChecklistResult } from '@elbratec/shared';
+import { SuggestionPanel, useSuggestionActions } from './SuggestionPanel';
 
 /** Central de atendimento sobre o banco real: WhatsApp e portal, IA e humano (ADR-004). */
 export function AtendimentosPage() {
@@ -55,6 +56,14 @@ export function AtendimentosPage() {
   const analyses = useEvidenceAnalyses(row?.current_ticket_id);
   const diagnoses = useDiagnoses(row?.current_ticket_id);
   const actions = useConversationActions(row?.id);
+  const suggestionActions = useSuggestionActions(row?.id);
+  // Sugestão escolhida pelo atendente: vai para o campo de resposta; ao enviar, o banco registra se foi usada ou editada
+  const [draft, setDraft] = useState<{ text: string; nonce: number } | undefined>();
+  const [usedSuggestion, setUsedSuggestion] = useState<string | null>(null);
+  useEffect(() => {
+    setDraft(undefined);
+    setUsedSuggestion(null);
+  }, [row?.id]);
 
   // Mensagens que chegaram depois de abrir a conversa recebem animação de entrada
   const seen = useRef(new Set<string>());
@@ -283,7 +292,28 @@ export function AtendimentosPage() {
         controlBusy={actions.takeOver.isPending || actions.returnToAi.isPending}
         canReply={isOwner && can('conversation.reply')}
         ownedByMe={row ? isOwner : undefined}
-        onSend={(body) => actions.send.mutateAsync(body)}
+        onSend={async (body) => {
+          await actions.send.mutateAsync(body);
+          if (usedSuggestion) {
+            await suggestionActions.decide
+              .mutateAsync({ id: usedSuggestion, action: 'usar', finalText: body })
+              .catch(() => undefined);
+            setUsedSuggestion(null);
+          }
+        }}
+        draft={draft}
+        suggestionPanel={
+          row ? (
+            <SuggestionPanel
+              conversationId={row.id}
+              canReply={isOwner && can('conversation.reply')}
+              onUse={(id, text) => {
+                setUsedSuggestion(id);
+                setDraft({ text, nonce: Date.now() });
+              }}
+            />
+          ) : undefined
+        }
         onNote={(body) => actions.note.mutateAsync(body)}
         contextActions={contextActions}
         mobileTab={tab}

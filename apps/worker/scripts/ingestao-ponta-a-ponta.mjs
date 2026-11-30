@@ -5,6 +5,7 @@ import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { verifyDemoMfa } from '../../../scripts/totp.mjs';
 
 process.loadEnvFile('.env.local');
 const ORG = '00000000-0000-4000-8000-000000000001';
@@ -16,6 +17,8 @@ const { error: loginErr } = await sb.auth.signInWithPassword({
   password: 'Elbratec@demo1',
 });
 if (loginErr) throw loginErr;
+// Responsável técnico: papel com MFA obrigatório (autenticador de demonstração do seed local)
+await verifyDemoMfa(sb);
 
 // PDF sintético, com marcador único para não colidir com execuções anteriores (deduplicação por hash)
 const marker = `TESTE${Date.now()}`;

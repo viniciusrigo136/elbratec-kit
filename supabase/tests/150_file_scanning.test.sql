@@ -1,5 +1,5 @@
 begin;
-select plan(16);
+select plan(17);
 
 create temp table _t as select id from public.tickets where protocol_number like 'ELB-%-000001';
 grant select on _t to authenticated;
@@ -41,6 +41,14 @@ select is((select count(*)::int from storage.objects where bucket_id = 'quaranti
 select tests.logout();
 select tests.login('10000000-0000-4000-8000-000000000006'); -- cliente A, dono do protocolo
 select is((select count(*)::int from public.attachments where id = (select attachment_id from _a)), 0, 'cliente não vê arquivo ainda não verificado');
+select tests.logout();
+
+-- Cliente envia para a quarentena o arquivo que ele mesmo registrou (mesmo sem enxergar o registro)
+select tests.login('10000000-0000-4000-8000-000000000006');
+create temp table _pc as select * from public.portal_attachment_register((select id from _t), 'foto.png', 'image/png', 100);
+grant select on _pc to authenticated;
+select lives_ok($$ insert into storage.objects (bucket_id, name, owner_id) select 'quarantine', storage_path, '10000000-0000-4000-8000-000000000006' from _pc $$,
+  'cliente envia o próprio arquivo para a quarentena');
 select tests.logout();
 
 -- ---------- Ameaça ----------

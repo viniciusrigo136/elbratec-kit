@@ -30,8 +30,13 @@ export default async function globalSetup() {
       const { error } = await s.auth.signInWithPassword({ email, password: 'Elbratec@demo1' });
       if (error) throw error;
       const { data: f } = await s.auth.mfa.listFactors();
-      const v = await s.auth.mfa.challengeAndVerify({ factorId: f!.totp[0]!.id, code: totp() });
-      if (v.error) throw v.error;
+      // Código já usado por outro processo nesta janela de 30 s: espera a próxima
+      for (let i = 0; ; i++) {
+        const v = await s.auth.mfa.challengeAndVerify({ factorId: f!.totp[0]!.id, code: totp() });
+        if (!v.error) break;
+        if (i === 2) throw v.error;
+        await new Promise((r) => setTimeout(r, 30_000 - (Date.now() % 30_000) + 500));
+      }
       const { data } = await s.auth.getSession();
       writeFileSync(
         resolve(SESSION_DIR, `${email}.json`),

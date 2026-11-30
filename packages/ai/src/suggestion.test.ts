@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MockScriptedLlm, text } from './__mocks__/scripted-llm';
-import { generateSuggestion, SUGGESTION_JSON_SCHEMA, Suggestion } from './suggestion';
+import type { Suggestion } from './suggestion';
+import { generateSuggestion, SUGGESTION_JSON_SCHEMA } from './suggestion';
 import type { ConversationContext } from './orchestrator';
 
 const ctx: ConversationContext = {

@@ -38,6 +38,8 @@ import { ChecklistsPage } from '@/features/checklists/ChecklistsPage';
 import { ChecklistTemplatePage } from '@/features/checklists/ChecklistTemplatePage';
 import { ContaSegurancaPage } from '@/features/seguranca/ContaSegurancaPage';
 import { SegurancaAdminPage } from '@/features/seguranca/SegurancaAdminPage';
+import { AvaliacoesPage } from '@/features/ia/AvaliacoesPage';
+import { QualidadePage } from '@/features/ia/QualidadePage';
 import type { ModulePath } from './modules';
 
 import { PortalHome, PortalLayout } from '@/features/portal/PortalLayout';
@@ -158,6 +160,16 @@ const detailRoutes = [
     getParentRoute: () => appRoute,
     path: '/documentos/$documentId',
     component: DocumentoDetailPage,
+  }),
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/configuracoes/ia/avaliacoes',
+    component: AvaliacoesPage,
+  }),
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/configuracoes/ia/qualidade',
+    component: QualidadePage,
   }),
   createRoute({
     getParentRoute: () => appRoute,

@@ -1,6 +1,6 @@
 # Roadmap e critérios de aceitação por fase
 
-Fase atual: **Fase 5 — Garantias e assistência** (Fases 0 a 4 concluídas em 29/11/2026, ver `docs/fases/`).
+Fase atual: **Fase 5 — Garantias e assistência** (Fases 0 a 4 concluídas em 29/11/2026; pacote 4.1 — MFA, antivírus e qualidade da IA — concluído em 30/11/2026; ver `docs/fases/`).
 
 Cada fase termina com: migrações revisáveis, testes verdes, docs atualizadas, relatório da fase em `docs/fases/FASE_N.md` (o que foi entregue, evidência de testes, o que ficou pendente e por quê).
 

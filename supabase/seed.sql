@@ -300,6 +300,18 @@ insert into public.ai_model_configs (organization_id, purpose, provider, model, 
 
 -- Prompt inicial do atendimento: texto da especificação (§8) + regras operacionais. Versão de partida, ativa.
 -- Novas versões só são ativadas com avaliação aprovada (ai_prompt_activate).
+-- Conversa de DEMONSTRAÇÃO com resposta da IA (para a tela de avaliação das respostas)
+insert into public.conversations (id, organization_id, channel, external_ref, display_name, control_mode, identity_level,
+                                  last_message_at, last_message_preview, last_inbound_at, window_expires_at)
+values ('30000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001', 'whatsapp', '+5548999990000',
+        'Cliente de demonstração', 'ai', 0, now() - interval '2 hours', 'Desligue e ligue de novo.', now() - interval '2 hours',
+        now() + interval '22 hours');
+insert into public.messages (organization_id, conversation_id, direction, author_kind, body, status, created_at) values
+  ('00000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001', 'in', 'customer',
+   'Meu carregador ficou offline depois que trocaram o roteador', 'received', now() - interval '2 hours 1 minute'),
+  ('00000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001', 'out', 'ai',
+   'Desligue e ligue de novo. Se não voltar, abra a tampa e confira o cabo de rede.', 'delivered', now() - interval '2 hours');
+
 -- Prompt das sugestões internas ao atendente (prompts/sugestao-atendente.v1.md)
 insert into public.ai_prompt_versions (organization_id, key, version, content, status, change_note, activated_at)
 values ('00000000-0000-4000-8000-000000000001', 'sugestao_atendente', 1, $prompt$Você é o assistente INTERNO do atendente da Elbratec. O cliente não vê nada do que você escreve: o atendente decide o que usar, edita e envia. Seu trabalho é poupar tempo do atendente com sugestões corretas, seguras e humanizadas.

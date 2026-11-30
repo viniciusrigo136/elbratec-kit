@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
 import {
@@ -32,6 +32,10 @@ export interface ThreadActions {
   controlBusy?: boolean;
   /** false quando a conversa está com humano, mas não com você (ou sem responsável): mostra "Assumir". */
   ownedByMe?: boolean;
+  /** Painel interno de sugestões da IA (só com atendimento humano). */
+  suggestionPanel?: ReactNode;
+  /** Texto colocado no campo de resposta (ex.: sugestão escolhida); nonce muda a cada uso. */
+  draft?: { text: string; nonce: number };
 }
 
 interface Props extends ThreadActions {
@@ -52,6 +56,8 @@ export function ConversationThread({
   canReply,
   controlBusy,
   ownedByMe,
+  suggestionPanel,
+  draft,
 }: Props) {
   const { summary } = detail;
   const human = summary.controlMode === 'human';
@@ -151,7 +157,10 @@ export function ConversationThread({
         <div ref={endRef} />
       </ol>
 
-      {human && detail.aiSuggestion ? <AiSuggestion text={detail.aiSuggestion} /> : null}
+      {human && suggestionPanel ? suggestionPanel : null}
+      {human && !suggestionPanel && detail.aiSuggestion ? (
+        <AiSuggestion text={detail.aiSuggestion} />
+      ) : null}
       {onSend || onNote ? (
         <LiveComposer
           canReply={Boolean(human && canReply)}
@@ -160,6 +169,7 @@ export function ConversationThread({
           windowClosed={windowClosed}
           onSend={onSend}
           onNote={onNote}
+          draft={draft}
         />
       ) : (
         <Composer enabled={human} />
@@ -357,6 +367,7 @@ function LiveComposer({
   windowClosed,
   onSend,
   onNote,
+  draft,
 }: {
   canReply: boolean;
   human: boolean;
@@ -364,9 +375,16 @@ function LiveComposer({
   windowClosed: boolean;
   onSend?: (body: string) => Promise<unknown>;
   onNote?: (body: string) => Promise<unknown>;
+  draft?: { text: string; nonce: number };
 }) {
   const [mode, setMode] = useState<'reply' | 'note'>(canReply ? 'reply' : 'note');
   const [text, setText] = useState('');
+  useEffect(() => {
+    if (draft?.text) {
+      setText(draft.text);
+      setMode('reply');
+    }
+  }, [draft?.nonce, draft?.text]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>(null);
   useEffect(() => {

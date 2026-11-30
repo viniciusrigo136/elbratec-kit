@@ -125,12 +125,16 @@ returns boolean language sql stable security definer set search_path = '' as $$
 $$;
 
 -- Envio para a quarentena: só no caminho exato registrado pelo próprio usuário
+-- Checagem no servidor: o cliente não enxerga o registro em quarentena (RLS), mas pode enviar o arquivo que ele mesmo registrou
+create or replace function private.can_upload_quarantine(p_path text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.attachments a
+                  where a.bucket = 'quarantine' and a.storage_path = p_path and a.upload_status = 'pendente'
+                    and a.uploaded_by = (select auth.uid()));
+$$;
+grant execute on function private.can_upload_quarantine(text) to authenticated;
 create policy elb_quarantine_insert on storage.objects for insert to authenticated
-  with check (
-    bucket_id = 'quarantine'
-    and exists (select 1 from public.attachments a
-                where a.bucket = 'quarantine' and a.storage_path = name and a.upload_status = 'pendente' and a.uploaded_by = (select auth.uid()))
-  );
+  with check (bucket_id = 'quarantine' and private.can_upload_quarantine(name));
 -- (sem política de leitura no bucket quarantine: ninguém baixa arquivo não verificado pela API)
 
 -- ---------------------------------------------------------------------------
