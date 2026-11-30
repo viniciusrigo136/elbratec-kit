@@ -8,6 +8,7 @@ import { processNextDoc } from './queues/docs-runner';
 import { processOne, type QueueMsg } from './queues/loop';
 import { processWebhookEvent } from './atendimento/inbound';
 import { handleAiTurn } from './atendimento/ai-turn';
+import { handleSuggestion } from './atendimento/suggest';
 import { dispatchOutbox } from './atendimento/outbox';
 import { reportIntegrations } from './atendimento/integrations';
 import { downloadPendingMedia } from './atendimento/media-download';
@@ -125,6 +126,17 @@ async function main() {
           if (c)
             await aiSql`select ai_api.unavailable(${c}, ${'provedor de IA indisponível: ' + error.slice(0, 200)})`;
         },
+      }),
+    suggest: () =>
+      processOne({
+        name: 'ai_suggest',
+        maxAttempts: max,
+        logger,
+        read: async () => (await aiSql<QueueMsg[]>`select * from ai_api.suggest_read(180, 1)`)[0],
+        finish: async (id, ok, err, dead) => {
+          await aiSql`select ai_api.suggest_finish(${id}, ${ok}, ${err}, ${dead})`;
+        },
+        handle: (m) => handleSuggestion(aiSql, llm, m.message, logger),
       }),
     outbox: async () => (await dispatchOutbox(jobSql, whatsapp, logger)) > 0,
     scan: () =>

@@ -4,6 +4,8 @@ export interface LlmRequest {
   system: string;
   messages: Anthropic.Beta.BetaMessageParam[];
   tools: Anthropic.Beta.BetaTool[];
+  /** Saída estruturada (JSON Schema) em vez de ferramentas. */
+  outputSchema?: Record<string, unknown>;
 }
 
 export interface LlmConfig {
@@ -31,8 +33,13 @@ export class AnthropicLlm implements LlmClient {
       // Prompt de sistema estável e cacheado; o contexto variável vai numa mensagem de sistema no fim
       system: [{ type: 'text', text: req.system, cache_control: { type: 'ephemeral' } }],
       messages: req.messages,
-      tools: req.tools,
-      output_config: { effort: cfg.effort },
+      ...(req.tools.length ? { tools: req.tools } : {}),
+      output_config: {
+        effort: cfg.effort,
+        ...(req.outputSchema
+          ? { format: { type: 'json_schema' as const, schema: req.outputSchema } }
+          : {}),
+      },
       ...(cfg.fallbacks
         ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: cfg.fallbacks }
         : {}),
