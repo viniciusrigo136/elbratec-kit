@@ -27,13 +27,25 @@ export async function handleDecisionDraft(
   logger: Logger,
 ) {
   const { decision_id } = DecisionDraftPayload.parse(payload);
-  const [row] = await sql<{ c: Ctx | null }[]>`select ai_api.decision_draft_context(${decision_id}) as c`;
+  const [row] = await sql<
+    { c: Ctx | null }[]
+  >`select ai_api.decision_draft_context(${decision_id}) as c`;
   const c = row?.c;
   if (!c || c.status_rascunho !== 'gerando') return;
-  const save = (text: string | null, alerts: string[], model: string | null, error: string | null) =>
+  const save = (
+    text: string | null,
+    alerts: string[],
+    model: string | null,
+    error: string | null,
+  ) =>
     sql`select ai_api.decision_draft_save(${decision_id}, ${text}, ${alerts}, ${model}, ${error})`;
   if (!llm || !c.modelo) {
-    await save(null, [], null, llm ? 'modelo não configurado' : 'IA não configurada: rascunho padrão');
+    await save(
+      null,
+      [],
+      null,
+      llm ? 'modelo não configurado' : 'IA não configurada: rascunho padrão',
+    );
     return;
   }
   try {

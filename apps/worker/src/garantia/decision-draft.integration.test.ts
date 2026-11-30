@@ -52,12 +52,14 @@ describe.skipIf(!enabled)('rascunho da comunicação de decisão no banco real',
       },
     ]);
     await handleDecisionDraft(ai, llm, { decision_id: decisionId }, logger);
-    const [m] = await admin`select status, source, draft, alerts from public.decision_messages where decision_id = ${decisionId}`;
+    const [m] =
+      await admin`select status, source, draft, alerts from public.decision_messages where decision_id = ${decisionId}`;
     expect(m!.status).toBe('rascunho');
     expect(m!.source).toBe('ia');
     expect(m!.draft).toContain(protocol);
     expect(m!.alerts).toEqual([]);
-    const [o] = await admin`select count(*)::int as n from public.outbox o join public.conversations c on c.id = o.conversation_id
+    const [o] =
+      await admin`select count(*)::int as n from public.outbox o join public.conversations c on c.id = o.conversation_id
                             where c.current_ticket_id = ${ticketId}`;
     expect(o!.n).toBe(0);
   });
@@ -65,7 +67,8 @@ describe.skipIf(!enabled)('rascunho da comunicação de decisão no banco real',
   it('sem IA configurada: rascunho do modelo padrão, com o motivo', async () => {
     const { decisionId } = await humanDecision();
     await handleDecisionDraft(ai, null, { decision_id: decisionId }, logger);
-    const [m] = await admin`select status, source, error from public.decision_messages where decision_id = ${decisionId}`;
+    const [m] =
+      await admin`select status, source, error from public.decision_messages where decision_id = ${decisionId}`;
     expect(m!.status).toBe('rascunho');
     expect(m!.source).toBe('modelo');
     expect(m!.error).toMatch(/IA não configurada/);

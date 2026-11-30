@@ -31,13 +31,19 @@ describe('checkDecisionDraft', () => {
     ).toContain('o texto nega a cobertura, mas a decisão aprovou');
   });
   it('alerta protocolo ausente e valor inventado', () => {
-    const a = checkDecisionDraft('Olá! O reparo custará R$ 300 e será feito amanhã.', ctx('reparar'));
+    const a = checkDecisionDraft(
+      'Olá! O reparo custará R$ 300 e será feito amanhã.',
+      ctx('reparar'),
+    );
     expect(a).toContain('o número do protocolo não aparece no texto');
     expect(a).toContain('o texto cita valor que não consta da decisão');
   });
   it('negativa precisa ser clara', () => {
     expect(
-      checkDecisionDraft('Olá! Sobre o protocolo ELB-20261201-000002, seguem as opções.', ctx('nao_cobertura')),
+      checkDecisionDraft(
+        'Olá! Sobre o protocolo ELB-20261201-000002, seguem as opções.',
+        ctx('nao_cobertura'),
+      ),
     ).toContain('o texto não deixa claro que não há cobertura');
   });
 });

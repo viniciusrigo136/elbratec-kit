@@ -53,6 +53,23 @@ const MESSAGES: Record<string, string> = {
   ELB_MFA_LOCKED:
     'Código bloqueado por excesso de tentativas. Aguarde alguns minutos ou peça recuperação de acesso.',
   ELB_SECOND_PERSON_REQUIRED: 'Por segurança, outra pessoa precisa decidir este pedido.',
+  ELB_APPROVAL_LIMIT:
+    'Valor acima da sua alçada de aprovação. Peça a decisão a quem tem alçada maior.',
+  ELB_CLAIM_ALREADY_OPEN: 'Já existe uma solicitação de garantia em aberto neste protocolo.',
+  ELB_NO_OPEN_CLAIM: 'Abra uma solicitação de garantia antes de decidir a cobertura.',
+  ELB_REVIEW_REQUIRED: 'A decisão de cobertura exige um parecer técnico assinado.',
+  ELB_REVIEW_SUPERSEDED: 'Este parecer foi substituído por uma revisão mais recente.',
+  ELB_EVIDENCE_REQUIRED:
+    'Atribuir a causa à instalação ou a dano externo exige evidência vinculada.',
+  ELB_POLICY_DURATION_REQUIRED: 'Garantia contratual só pode ser aprovada com a duração definida.',
+  ELB_NO_CONVERSATION: 'Este protocolo não tem conversa com o cliente para enviar a mensagem.',
+  ELB_DECISION_REQUIRED: 'Registre antes uma decisão que autorize esta intervenção.',
+  ELB_OPEN_VISITS: 'Conclua ou cancele as visitas desta OS antes de encerrá-la.',
+  ELB_TECHNICIAN_NOT_QUALIFIED: 'O técnico não tem qualificação vigente para esta visita.',
+  ELB_SCHEDULE_CONFLICT: 'O técnico já tem visita nesse horário.',
+  ELB_REPORT_REQUIRED: 'Escreva o relatório da visita (mínimo de 20 caracteres).',
+  ELB_PHOTOS_REQUIRED: 'O recebimento exige fotos do equipamento.',
+  ELB_ACCEPTANCE_REQUIRED: 'Informe o nome de quem aceitou a devolução.',
   ELB_INVITE_FAILED:
     'O convite não foi enviado. Confira o e-mail e a configuração de envio de e-mails do Supabase.',
 };
@@ -72,7 +89,12 @@ export function errorMessage(error: unknown): string {
     code &&
     MESSAGES[code] &&
     details &&
-    (code === 'ELB_PRECONDITION' || code === 'ELB_INVALID_DEFINITION')
+    [
+      'ELB_PRECONDITION',
+      'ELB_INVALID_DEFINITION',
+      'ELB_APPROVAL_LIMIT',
+      'ELB_TECHNICIAN_NOT_QUALIFIED',
+    ].includes(code)
   )
     return `${MESSAGES[code]} ${details.charAt(0).toUpperCase()}${details.slice(1)}.`;
   if (code && MESSAGES[code]) return MESSAGES[code];

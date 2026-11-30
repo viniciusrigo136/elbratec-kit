@@ -45,12 +45,17 @@ export function checkDecisionDraft(text: string, ctx: DecisionDraftContext): str
   const v = validateReply({ reply: text, knownProtocols: [ctx.protocolo] });
   if (!v.ok) alerts.push(...v.reasons);
   const lower = text.toLowerCase();
-  const negaCobertura = /n[ãa]o\s+(é\s+|est[áa]\s+|ser[áa]\s+)?coberto|sem\s+cobertura|fora\s+da\s+garantia/.test(lower);
-  if (POSITIVE.has(ctx.tipo) && negaCobertura) alerts.push('o texto nega a cobertura, mas a decisão aprovou');
+  const negaCobertura =
+    /n[ãa]o\s+(é\s+|est[áa]\s+|ser[áa]\s+)?coberto|sem\s+cobertura|fora\s+da\s+garantia/.test(
+      lower,
+    );
+  if (POSITIVE.has(ctx.tipo) && negaCobertura)
+    alerts.push('o texto nega a cobertura, mas a decisão aprovou');
   if (ctx.tipo === 'nao_cobertura' && !negaCobertura && !/n[ãa]o/.test(lower))
     alerts.push('o texto não deixa claro que não há cobertura');
   if (!text.includes(ctx.protocolo)) alerts.push('o número do protocolo não aparece no texto');
-  if (/r\$\s?\d/.test(lower) && ctx.valor_brl === 0) alerts.push('o texto cita valor que não consta da decisão');
+  if (/r\$\s?\d/.test(lower) && ctx.valor_brl === 0)
+    alerts.push('o texto cita valor que não consta da decisão');
   return alerts;
 }
 

@@ -16,6 +16,8 @@ import { CHANNEL, useTicketTimeline } from './timeline';
 import { AssignDialog, ChangeStatusDialog, NoteForm, PriorityDialog } from './actions';
 import { Attachments } from './Attachments';
 import { TicketDiagnostico } from '@/features/diagnostico/TicketDiagnostico';
+import { TicketGarantia } from '@/features/garantia/TicketGarantia';
+import { LegalMetButton } from '@/features/garantia/LegalMetButton';
 
 export function TicketDetailPage() {
   const { ticketId } = useParams({ strict: false }) as { ticketId: string };
@@ -115,10 +117,11 @@ export function TicketDetailPage() {
             ticketId={t.id}
             open={!['resolvido', 'encerrado'].includes(t.status)}
           />
+          <TicketGarantia ticketId={t.id} open={!['resolvido', 'encerrado'].includes(t.status)} />
         </div>
 
         <div className="flex flex-col gap-6">
-          <Panel title="Prazos internos">
+          <Panel title="Prazos">
             {deadlines.data?.length === 0 ? (
               <p className="text-sm text-muted">
                 Sem metas de SLA configuradas para esta prioridade.
@@ -154,6 +157,9 @@ export function TicketDetailPage() {
                         {d.met_at
                           ? `Cumprido ${formatDateTime(d.met_at)}`
                           : `${late ? 'Atrasado desde' : 'Até'} ${formatDateTime(d.due_at)}`}
+                        {d.kind === 'legal' && !d.met_at && can('warranty.decide') ? (
+                          <LegalMetButton ticketId={t.id} deadlineId={d.id} />
+                        ) : null}
                       </span>
                     </li>
                   );
