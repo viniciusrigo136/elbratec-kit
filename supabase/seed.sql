@@ -86,6 +86,14 @@ from demo_users u
 join public.memberships m on m.profile_id = u.id
 join public.roles r on r.code = u.role_code;
 
+-- MFA de DEMONSTRAÇÃO (somente local): papéis com MFA obrigatório já têm um autenticador TOTP cadastrado.
+-- Segredo base32 de demonstração: JBSWY3DPEHPK3PXP (cadastre num app autenticador para entrar localmente).
+insert into public.security_settings (organization_id) values ('00000000-0000-4000-8000-000000000001') on conflict do nothing;
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+select gen_random_uuid(), u.id, 'Autenticador de demonstração', 'totp', 'verified', now(), now(), 'JBSWY3DPEHPK3PXP'
+from (values ('10000000-0000-4000-8000-000000000001'::uuid), ('10000000-0000-4000-8000-000000000002'),
+             ('10000000-0000-4000-8000-000000000003')) u(id);
+
 -- Atendente atua em EcoCharge e Solar (escopo ticket.read.department)
 insert into public.membership_departments (membership_id, department_id)
 select '20000000-0000-4000-8000-000000000005', d.id from public.departments d
@@ -101,7 +109,7 @@ where r.code in ('gestor', 'responsavel_tecnico');
 -- Ações executadas "como" a administradora (para passar pelas RPCs e regras reais)
 -- ---------------------------------------------------------------------------
 select set_config('request.jwt.claims',
-  '{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+  '{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}', true);
 
 -- Catálogo (potências não preenchidas: só com documento aprovado — RN-61)
 insert into public.manufacturers (id, organization_id, name) values
@@ -203,7 +211,7 @@ select set_config('request.jwt.claims', '', true);
 -- e os dois casos de campo de novembro/2026, com aplicabilidade a confirmar (RN-63)
 -- ---------------------------------------------------------------------------
 select set_config('request.jwt.claims',
-  '{"sub":"10000000-0000-4000-8000-000000000003","role":"authenticated"}', true);
+  '{"sub":"10000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2"}', true);
 
 select public.knowledge_save(
   '00000000-0000-4000-8000-000000000001',
@@ -320,6 +328,7 @@ insert into public.integrations (organization_id, kind, status) values
   ('00000000-0000-4000-8000-000000000001', 'ai_text', 'nao_configurada'),
   ('00000000-0000-4000-8000-000000000001', 'ai_embeddings', 'nao_configurada'),
   ('00000000-0000-4000-8000-000000000001', 'ai_vision', 'nao_configurada'),
+  ('00000000-0000-4000-8000-000000000001', 'antivirus', 'nao_configurada'),
   ('00000000-0000-4000-8000-000000000001', 'ai_transcription', 'nao_configurada'),
   ('00000000-0000-4000-8000-000000000001', 'worker', 'nao_configurada');
 

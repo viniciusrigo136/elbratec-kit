@@ -1,17 +1,10 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { login } from './auth';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 
 // Requer Supabase local com seed, build com .env.local e o worker rodando (pnpm worker:dev).
 test.skip(process.env.E2E_SUPABASE !== '1', 'defina E2E_SUPABASE=1 com Supabase e worker rodando');
 test.describe.configure({ mode: 'serial' });
-
-async function login(page: Page, email: string) {
-  await page.goto('/entrar');
-  await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill('Elbratec@demo1');
-  await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.waitForURL(/\/dashboard$/);
-}
 
 // PDF SINTÉTICO (não é manual real): marcador único evita colisão com a deduplicação por hash
 const marker = `E2E${Date.now()}`;

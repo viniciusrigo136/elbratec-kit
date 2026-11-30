@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { useSession } from '@/features/auth/session';
+import { MfaRequiredScreen } from '@/features/seguranca/MfaScreens';
 
 interface OrgContextValue {
   orgId: string;
@@ -46,6 +47,22 @@ export function OrgProvider({ children, fallback }: { children: ReactNode; fallb
     },
   });
 
+  // MFA obrigatório para o papel: o banco já nega tudo sem aal2; aqui a interface leva à verificação
+  const security = useQuery({
+    queryKey: ['security-status', orgId, userId],
+    enabled: Boolean(orgId),
+    queryFn: async () => {
+      const { data, error } = await supabase!.rpc('my_security_status', { p_org: orgId! });
+      if (error) throw error;
+      return data as {
+        aal: string;
+        mfa_obrigatorio: boolean;
+        fatores_verificados: number;
+        recuperacao_pendente: boolean;
+      };
+    },
+  });
+
   const value = useMemo<OrgContextValue | null>(() => {
     if (!orgId || !userId || !permissions.data) return null;
     const perms = permissions.data;
@@ -59,7 +76,9 @@ export function OrgProvider({ children, fallback }: { children: ReactNode; fallb
     };
   }, [orgId, userId, permissions.data, membership.data]);
 
-  if (membership.isLoading || permissions.isLoading) return <>{fallback}</>;
+  if (membership.isLoading || permissions.isLoading || security.isLoading) return <>{fallback}</>;
+  if (security.data?.mfa_obrigatorio && security.data.aal !== 'aal2')
+    return <MfaRequiredScreen recoveryPending={security.data.recuperacao_pendente} />;
   if (membership.isSuccess && !membership.data) {
     return (
       <div className="mx-auto max-w-prose px-4 py-16">

@@ -13,6 +13,8 @@ import { reportIntegrations } from './atendimento/integrations';
 import { downloadPendingMedia } from './atendimento/media-download';
 import { analyzeAttachment } from './diagnostico/media';
 import { chromiumRenderer, generateReport } from './diagnostico/report';
+import { antivirusFromEnv } from './seguranca/clamav';
+import { scanAttachment } from './seguranca/scan';
 
 const config = loadConfig();
 const logger = createLogger(config.LOG_LEVEL);
@@ -49,15 +51,30 @@ async function main() {
   const whatsapp = metaProviderFromEnv(process.env);
   const vision = visionFromEnv(process.env);
   const pdf = await chromiumRenderer(config.CHROMIUM_PATH);
+  const antivirus = antivirusFromEnv(process.env);
+  // Antivírus configurado e respondendo: libera o que ficou retido enquanto estava fora
+  const avVersion = antivirus ? await antivirus.version().catch(() => null) : null;
+  if (avVersion) await jobSql`select jobs_api.scan_requeue_pending()`;
   logger.info('worker iniciado', {
-    filas: ['docs_ingest', 'inbound', 'ai_inbound', 'outbox', 'media_process', 'reports'],
+    filas: [
+      'docs_ingest',
+      'inbound',
+      'ai_inbound',
+      'outbox',
+      'file_scan',
+      'media_process',
+      'reports',
+    ],
     visao: vision ? vision.provider : 'não configurada (análise humana)',
+    antivirus:
+      avVersion ??
+      (antivirus ? 'configurado, sem resposta' : 'não configurado (arquivos ficam retidos)'),
     pdf: pdf ? 'disponível' : 'indisponível (Chromium não encontrado)',
     ia: llm ? llm.provider : 'não configurada (conversas vão para atendentes)',
     whatsapp: whatsapp ? 'configurado' : 'não configurado',
     embeddings: embeddings ? embeddings.model : 'não configurado (busca lexical)',
   });
-  await reportIntegrations(jobSql, { llm, embeddings, whatsapp, vision });
+  await reportIntegrations(jobSql, { llm, embeddings, whatsapp, vision, antivirus, avVersion });
 
   let stopping = false;
   const stop = () => {
@@ -110,6 +127,29 @@ async function main() {
         },
       }),
     outbox: async () => (await dispatchOutbox(jobSql, whatsapp, logger)) > 0,
+    scan: () =>
+      processOne({
+        name: 'file_scan',
+        maxAttempts: max,
+        logger,
+        read: async () =>
+          (await jobSql<QueueMsg[]>`select * from jobs_api.queue_read('file_scan', 120, 1)`)[0],
+        finish: async (id, ok, err, dead) => {
+          await jobSql`select jobs_api.queue_finish('file_scan', ${id}, ${ok}, ${err}, ${dead})`;
+        },
+        handle: (m) => scanAttachment({ sql: jobSql, storage, antivirus, logger }, m.message),
+        onDead: async (m, error) => {
+          const a = (m.message as { attachment_id?: string }).attachment_id;
+          if (a)
+            await jobSql`select jobs_api.scan_result(${a}, 'erro', ${antivirus?.engine ?? 'nenhum'}, ${null}, ${[error.slice(0, 200)]},
+                                                     ${null}, ${null}, ${jobSql.json({})}, ${0})`;
+        },
+      }),
+    security_audit: async () => {
+      // Copia o log do Supabase Auth (logins, autenticadores) a cada rodada ociosa; barato e idempotente
+      const [r] = await jobSql<{ n: number }[]>`select jobs_api.security_audit_sync() as n`;
+      return (r?.n ?? 0) > 0;
+    },
     whatsapp_media: async () =>
       (await downloadPendingMedia({ sql: jobSql, storage, whatsapp, logger })) > 0,
     media: () =>
@@ -177,10 +217,17 @@ async function main() {
       }
     }
   });
-  const heartbeat = setInterval(
-    () => reportIntegrations(jobSql, { llm, embeddings, whatsapp, vision }).catch(() => undefined),
-    5 * 60_000,
-  );
+  const heartbeat = setInterval(async () => {
+    const v = antivirus ? await antivirus.version().catch(() => null) : null;
+    await reportIntegrations(jobSql, {
+      llm,
+      embeddings,
+      whatsapp,
+      vision,
+      antivirus,
+      avVersion: v,
+    }).catch(() => undefined);
+  }, 5 * 60_000);
   await Promise.all(loops);
   clearInterval(heartbeat);
   await Promise.all([jobSql.end({ timeout: 5 }), aiSql.end({ timeout: 5 })]);

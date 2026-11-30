@@ -23,6 +23,9 @@ writeFileSync(
     `SUPABASE_SECRET_KEY=${status.SECRET_KEY}`,
     `DATABASE_URL_JOB_WORKER=postgresql://job_worker:job_worker_local_only@${dbHost.host}/postgres`,
     `DATABASE_URL_AI_WORKER=postgresql://ai_worker:ai_worker_local_only@${dbHost.host}/postgres`,
+    '# Antivírus local: bash scripts/clamav-teste.sh (sem clamd os arquivos ficam retidos e a integração aparece com erro)',
+    'CLAMAV_HOST=127.0.0.1',
+    'CLAMAV_PORT=3310',
     '',
   ].join('\n'),
 );

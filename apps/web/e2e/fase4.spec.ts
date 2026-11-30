@@ -1,16 +1,9 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { login } from './auth';
 
 // Requer Supabase local com seed, build com .env.local e o worker rodando (gera o PDF).
 test.skip(process.env.E2E_SUPABASE !== '1', 'defina E2E_SUPABASE=1 com Supabase e worker rodando');
 test.describe.configure({ mode: 'serial' });
-
-async function login(page: Page, email: string) {
-  await page.goto('/entrar');
-  await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill('Elbratec@demo1');
-  await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.waitForURL(/\/dashboard$/);
-}
 
 test('responsável técnico aprova o POP-ECO-001 (rascunho → em uso)', async ({ page, isMobile }) => {
   test.skip(isMobile, 'curadoria no computador');

@@ -36,6 +36,8 @@ import { IntegracoesPage } from '@/features/integracoes/IntegracoesPage';
 import { ConfiguracoesIaPage } from '@/features/ia/ConfiguracoesIaPage';
 import { ChecklistsPage } from '@/features/checklists/ChecklistsPage';
 import { ChecklistTemplatePage } from '@/features/checklists/ChecklistTemplatePage';
+import { ContaSegurancaPage } from '@/features/seguranca/ContaSegurancaPage';
+import { SegurancaAdminPage } from '@/features/seguranca/SegurancaAdminPage';
 import type { ModulePath } from './modules';
 
 import { PortalHome, PortalLayout } from '@/features/portal/PortalLayout';
@@ -156,6 +158,16 @@ const detailRoutes = [
     getParentRoute: () => appRoute,
     path: '/documentos/$documentId',
     component: DocumentoDetailPage,
+  }),
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/conta/seguranca',
+    component: ContaSegurancaPage,
+  }),
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/usuarios/seguranca',
+    component: SegurancaAdminPage,
   }),
   createRoute({
     getParentRoute: () => appRoute,

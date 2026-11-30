@@ -17,7 +17,7 @@ const MESSAGES: Record<string, string> = {
   ELB_DUPLICATE_CUSTOMER: 'Já existe um cliente com esse documento.',
   ELB_FILE_TYPE_NOT_ALLOWED:
     'Tipo de arquivo não aceito. Envie imagem, PDF, vídeo, áudio ou texto.',
-  ELB_FILE_TOO_LARGE: 'Arquivo acima de 50 MB. Reduza o tamanho e tente de novo.',
+  ELB_FILE_TOO_LARGE: 'Arquivo acima do tamanho permitido. Reduza o tamanho e tente de novo.',
   ELB_UPLOAD_MISSING: 'O arquivo não chegou ao armazenamento. Envie novamente.',
   ELB_CANNOT_REMOVE_OWN_ADMIN: 'Você não pode remover o seu próprio papel de administrador.',
   ELB_CANNOT_DEACTIVATE_SELF: 'Você não pode desativar o seu próprio acesso.',
@@ -46,6 +46,13 @@ const MESSAGES: Record<string, string> = {
   ELB_EXECUTOR_NOT_ALLOWED: 'Este passo só pode ser registrado por profissional autorizado.',
   ELB_PRECONDITION: 'Ainda não dá para registrar este resultado.',
   ELB_INVALID_DEFINITION: 'A definição do checklist tem um problema.',
+  ELB_MFA_REQUIRED:
+    'Esta ação exige a verificação em duas etapas. Confirme o código do autenticador em Minha conta > Segurança.',
+  ELB_MFA_INVALID_CODE:
+    'Código inválido ou vencido. Confira se o horário do celular está certo e tente de novo.',
+  ELB_MFA_LOCKED:
+    'Código bloqueado por excesso de tentativas. Aguarde alguns minutos ou peça recuperação de acesso.',
+  ELB_SECOND_PERSON_REQUIRED: 'Por segurança, outra pessoa precisa decidir este pedido.',
   ELB_INVITE_FAILED:
     'O convite não foi enviado. Confira o e-mail e a configuração de envio de e-mails do Supabase.',
 };

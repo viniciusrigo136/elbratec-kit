@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
 import { Plus } from 'lucide-react';
 import { TextField } from '@/components/ui/Field';
@@ -44,9 +45,17 @@ export function UsuariosPage() {
         title="Usuários e permissões"
         description="Papéis definem o que cada pessoa pode fazer. Setores limitam quais protocolos o atendente vê."
         actions={
-          <Button variant="primary" onClick={() => setInviting(true)}>
-            <Plus aria-hidden="true" className="size-4" /> Convidar pessoa
-          </Button>
+          <>
+            <Link
+              to="/usuarios/seguranca"
+              className="inline-flex h-10 items-center gap-2 rounded-control border border-line px-3 text-sm font-medium hover:border-line-strong"
+            >
+              Segurança e MFA
+            </Link>
+            <Button variant="primary" onClick={() => setInviting(true)}>
+              <Plus aria-hidden="true" className="size-4" /> Convidar pessoa
+            </Button>
+          </>
         }
       />
       {members.isLoading ? <Loading /> : null}

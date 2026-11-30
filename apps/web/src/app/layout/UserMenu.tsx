@@ -1,5 +1,5 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { LogOut } from 'lucide-react';
+import { LogOut, ShieldCheck } from 'lucide-react';
 import { useNavigate } from '@tanstack/react-router';
 import { useSession } from '@/features/auth/session';
 import { supabase } from '@/lib/supabase';
@@ -31,7 +31,14 @@ export function UserMenu() {
             {email}
           </DropdownMenu.Label>
           <DropdownMenu.Item
+            onSelect={() => navigate({ to: '/conta/seguranca' })}
+            className="flex h-9 cursor-default items-center gap-2 rounded-control px-2 text-sm outline-none data-[highlighted]:bg-sunken"
+          >
+            <ShieldCheck aria-hidden="true" className="size-4" /> Segurança da conta
+          </DropdownMenu.Item>
+          <DropdownMenu.Item
             onSelect={async () => {
+              await supabase?.rpc('security_event_log', { p_type: 'logout', p_detail: {} });
               await supabase?.auth.signOut();
               navigate({ to: '/entrar' });
             }}

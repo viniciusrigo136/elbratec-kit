@@ -41,12 +41,12 @@ describe.skipIf(!enabled)('diagnóstico no banco real', () => {
 
   async function ticketWithImage() {
     // Abre o protocolo como a administradora de demonstração (o banco confere a permissão)
-    await admin`select set_config('request.jwt.claims', ${JSON.stringify({ sub: '10000000-0000-4000-8000-000000000001', role: 'authenticated' })}, false)`;
+    await admin`select set_config('request.jwt.claims', ${JSON.stringify({ sub: '10000000-0000-4000-8000-000000000001', role: 'authenticated', aal: 'aal2' })}, false)`;
     const [t] =
       await admin`select (public.ticket_open(${ORG}, 'ecocharge', 'SUP', 'Integração diagnóstico')).ticket_id as id`;
     const [a] = await admin`
-      insert into public.attachments (organization_id, ticket_id, bucket, storage_path, file_name, mime_type, size_bytes, source, visibility, evidence_type)
-      values (${ORG}, ${t!.id}, 'evidence', ${`${ORG}/${t!.id}/${crypto.randomUUID()}.png`}, 'etiqueta.png', 'image/png', ${PNG.byteLength}, 'portal', 'cliente', 'etiqueta')
+      insert into public.attachments (organization_id, ticket_id, bucket, storage_path, file_name, mime_type, size_bytes, source, visibility, evidence_type, scan_status)
+      values (${ORG}, ${t!.id}, 'evidence', ${`${ORG}/${t!.id}/${crypto.randomUUID()}.png`}, 'etiqueta.png', 'image/png', ${PNG.byteLength}, 'portal', 'cliente', 'etiqueta', 'limpo') -- já verificado pelo antivírus (simulado)
       returning id, storage_path`;
     const up = await storage.storage
       .from('evidence')

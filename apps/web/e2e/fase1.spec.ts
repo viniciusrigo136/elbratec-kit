@@ -1,16 +1,9 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { login } from './auth';
 
 // Requer Supabase local com seed (pnpm exec supabase db reset) e build com .env.local configurado.
 test.skip(process.env.E2E_SUPABASE !== '1', 'defina E2E_SUPABASE=1 com o Supabase local rodando');
 test.describe.configure({ mode: 'serial' });
-
-async function login(page: Page, email: string, expectInternal = true) {
-  await page.goto('/entrar');
-  await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill('Elbratec@demo1');
-  await page.getByRole('button', { name: 'Entrar' }).click();
-  if (expectInternal) await page.waitForURL(/\/dashboard$/);
-}
 
 test('administradora entra e vê o painel com dados reais', async ({ page }) => {
   await login(page, 'admin@demo.elbratec.local');
