@@ -100,10 +100,13 @@ select '20000000-0000-4000-8000-000000000005', d.id from public.departments d
 where d.organization_id = '00000000-0000-4000-8000-000000000001' and d.code in ('ecocharge', 'solar');
 
 -- Alçadas de exemplo (HIPÓTESE, D-04): zeradas até a empresa definir; decisões exigem responsável técnico
+-- Alçadas de DEMONSTRAÇÃO (valores reais são definição da diretoria — D-04)
 insert into public.approval_limits (organization_id, role_id, scope, max_value_brl)
-select '00000000-0000-4000-8000-000000000001', r.id, s.scope, 0
-from public.roles r cross join (values ('warranty'), ('repair'), ('expense'), ('replacement')) s(scope)
-where r.code in ('gestor', 'responsavel_tecnico');
+select '00000000-0000-4000-8000-000000000001', r.id, s.scope, s.valor
+from public.roles r
+join (values ('gestor', 'warranty', 20000), ('gestor', 'repair', 20000), ('gestor', 'expense', 5000), ('gestor', 'replacement', 20000),
+             ('responsavel_tecnico', 'warranty', 5000), ('responsavel_tecnico', 'repair', 5000), ('responsavel_tecnico', 'expense', 1000),
+             ('responsavel_tecnico', 'replacement', 0)) s (role, scope, valor) on s.role = r.code;
 
 -- ---------------------------------------------------------------------------
 -- Ações executadas "como" a administradora (para passar pelas RPCs e regras reais)
@@ -349,6 +352,20 @@ Preserve o histórico, não exponha documentos internos ou credenciais, não sol
 - Se `search_knowledge` não trouxer fonte aprovada, diga que não há informação validada e ofereça encaminhamento.
 - Quando houver divergência documental aberta para um dado, informe que o dado está em validação.$prompt$, 'ativo',
         'Versão inicial da especificação (prompts/atendimento.v1.md)', now());
+
+-- Fase 5: técnico de campo com NR10 vigente (demonstração), cadeia de escalonamento do EcoCharge e
+-- parâmetros legais em RASCUNHO para validação jurídica (D-05). Nenhuma garantia contratual é cadastrada (duração pendente).
+insert into public.technicians (organization_id, profile_id, qualifications, regions, specialties)
+values ('00000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000004',
+        jsonb_build_object('NR10', to_char(now() + interval '1 year', 'YYYY-MM-DD'), 'NR35', to_char(now() + interval '6 months', 'YYYY-MM-DD')),
+        '{SC,PR}', '{ac,dc}');
+update public.departments set escalation_chain = array['10000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000002']::uuid[]
+ where organization_id = '00000000-0000-4000-8000-000000000001' and code = 'ecocharge';
+insert into public.warranty_policies (organization_id, code, version, name, kind, conditions, status, notes, created_by)
+values ('00000000-0000-4000-8000-000000000001', 'LEGAL-CDC', 1, 'Controle legal (CDC) — parâmetros para validação jurídica', 'legal',
+        '{"prazo_saneamento_dias":30,"alertas_dias":[10,5,2]}', 'rascunho',
+        'Referências: CDC art. 18 §1º (30 dias para sanar o vício) e art. 26. Validar com o jurídico antes de aprovar (D-05).',
+        '10000000-0000-4000-8000-000000000001');
 
 -- Estado inicial real das integrações (o worker atualiza ao iniciar)
 insert into public.integrations (organization_id, kind, status) values
