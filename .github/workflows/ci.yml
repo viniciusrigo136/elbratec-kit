@@ -52,6 +52,8 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q clamav-daemon
           sudo systemctl stop clamav-daemon clamav-freshclam || true
+          # o perfil AppArmor do clamd no Ubuntu só permite os caminhos padrão; o clamd de teste usa um diretório temporário
+          sudo apparmor_parser -R /etc/apparmor.d/usr.sbin.clamd || true
           bash scripts/clamav-teste.sh "$RUNNER_TEMP/clamav"
       - name: Subir Supabase local
         run: pnpm db:start

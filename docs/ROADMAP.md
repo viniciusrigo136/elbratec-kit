@@ -31,7 +31,7 @@ Migrações 0017–0018 (implementado; ver `docs/fases/FASE_4.md`). Construtor `
 
 ## Fase 5 — Garantias e assistência
 
-Migrações a partir de 0019. Políticas de garantia, claims, pareceres assinados, decisões com alçada, fila "Decisões de hoje", SLA completo com escalonamento, `/assistencia`, `/rma`, `/visitas`, OS, `/tecnicos`, automações com histórico/pausa/limites.
+Migrações a partir de 0022 (0019–0021 usadas pelo pacote 4.1). Políticas de garantia, claims, pareceres assinados, decisões com alçada, fila "Decisões de hoje", SLA completo com escalonamento, `/assistencia`, `/rma`, `/visitas`, OS, `/tecnicos`, automações com histórico/pausa/limites.
 **Aceite:** CA-10, CA-11, CA-19; IA não consegue decidir garantia (teste de privilégio); prazo legal intocado por mudanças de status.
 
 ## Fase 6 — Gestão de equipamentos e indicadores
