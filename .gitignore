@@ -12,3 +12,7 @@ supabase/.branches
 supabase/.temp
 .DS_Store
 supabase/functions/.local-ca.pem
+
+# Segredos de implantação
+deploy/*.env
+!deploy/*.env.example

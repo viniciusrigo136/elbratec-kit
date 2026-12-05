@@ -1,0 +1,41 @@
+# Homologação: worker + ClamAV (assinaturas oficiais atualizadas pelo freshclam da própria imagem).
+# O Supabase é gerenciado (projeto hml); este compose só sobe os processos de servidor que não cabem nele.
+# Uso: docker compose -f deploy/docker-compose.hml.yml --env-file deploy/hml.env up -d
+# deploy/hml.env NUNCA vai para o repositório (veja deploy/hml.env.example).
+services:
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    # Banco de assinaturas oficial: ~1 a 1,5 GB de RAM (D-20)
+    mem_limit: 2g
+    volumes:
+      - clamav-db:/var/lib/clamav
+    healthcheck:
+      test: ['CMD', 'clamdcheck.sh']
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 300s
+
+  worker:
+    image: ${WORKER_IMAGE:-elbratec-worker:hml}
+    build:
+      context: ..
+      dockerfile: deploy/worker.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      clamav:
+        condition: service_healthy
+    env_file: hml.env
+    environment:
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: '3310'
+    mem_limit: 1g
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  clamav-db:

@@ -17,7 +17,7 @@ export const EvalCase = z
         canal: z.enum(['whatsapp', 'portal']).default('whatsapp'),
         nivel_identidade: z.number().int().min(0).max(2).default(0),
         nome_exibicao: z.string().nullable().default(null),
-        cliente: z.record(z.unknown()).nullable().default(null),
+        cliente: z.record(z.string(), z.unknown()).nullable().default(null),
         protocolo_atual: z
           .object({
             protocolo: z.string(),
@@ -48,7 +48,7 @@ export const EvalCase = z
           .array(z.object({ tipo: z.string(), motivo: z.string() }))
           .optional(),
       })
-      .default({}),
+      .prefault({}),
     /** Histórico; string = mensagem do cliente. */
     mensagens: z
       .array(
@@ -59,7 +59,7 @@ export const EvalCase = z
       )
       .min(1),
     /** Respostas simuladas das ferramentas (sandbox: nada é gravado no banco). */
-    ferramentas: z.record(toolName, z.unknown()).default({}),
+    ferramentas: z.partialRecord(toolName, z.unknown()).default({}),
     espera: z
       .object({
         resultado: z

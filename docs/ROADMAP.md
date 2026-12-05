@@ -1,6 +1,6 @@
 # Roadmap e critérios de aceitação por fase
 
-Fase atual: **Fase 7 — Homologação e produção** (Fases 0 a 4 concluídas em 29/11/2026; pacote 4.1 e Fase 5 em 30/11/2026; Fase 6 em 05/12/2026; ver `docs/fases/`).
+Fase atual: **Fase 7 — Homologação e produção**: preparação técnica concluída em 05/12/2026 (`docs/fases/FASE_7.md`); aguardando homologação real, decisões de negócio e go/no-go assinado. Fases 0 a 6 concluídas (ver `docs/fases/`).
 
 Cada fase termina com: migrações revisáveis, testes verdes, docs atualizadas, relatório da fase em `docs/fases/FASE_N.md` (o que foi entregue, evidência de testes, o que ficou pendente e por quê).
 

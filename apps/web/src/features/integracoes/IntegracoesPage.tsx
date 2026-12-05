@@ -3,6 +3,7 @@ import { Page, PageHeader, Loading, ErrorState } from '@/components/ui/Page';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/format';
 import { useIntegrations } from './queries';
+import { QueueHealth } from './QueueHealth';
 
 const KIND: Record<string, { title: string; icon: typeof Bot; what: string; how: string }> = {
   whatsapp: {
@@ -129,6 +130,7 @@ export function IntegracoesPage() {
           );
         })}
       </ul>
+      <QueueHealth />
     </Page>
   );
 }

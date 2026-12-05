@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+.git
+.env*
+!.env.example
+apps/web
+supabase
+docs
+material-original
+**/test-results
+**/playwright-report
