@@ -3469,6 +3469,17 @@ isOneToOne: false
 "my_security_status":
 { Args: { "p_org": string }; Returns: Json
                            },
+"ops_dlq_requeue":
+{ Args: { "p_limit"?: number,"p_org": string,"p_queue": string }; Returns: number
+                           },
+"ops_queue_health":
+{ Args: { "p_org": string }; Returns: {
+              "dead": number,"oldest_seconds": number,"pending": number,"queue": string
+            }[]
+                           },
+"ops_worker_heartbeat":
+{ Args: { "p_org": string }; Returns: string
+                           },
 "org_staff_directory":
 { Args: { "p_org": string }; Returns: {
               "full_name": string,"profile_id": string,"role_codes": (string)[]
