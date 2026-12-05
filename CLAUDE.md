@@ -24,6 +24,7 @@ Sistema **web** (navegador, responsivo; sem app nativo/PWA — ADR-017) de pós-
 | Design system e identidade (marca centralizada)  | `docs/DESIGN_SYSTEM.md`, `packages/brand`                                               |
 | Padrões de frontend, desempenho, animação        | `docs/FRONTEND.md`                                                                      |
 | Relatórios de fase                               | `docs/fases/`                                                                           |
+| Implantação, runbooks, go/no-go                  | `docs/IMPLANTACAO.md`, `docs/runbooks/`, `docs/GO_NO_GO.md`                             |
 
 ## Comandos
 
@@ -40,6 +41,9 @@ node apps/worker/scripts/ingestao-ponta-a-ponta.mjs   # teste real de ingestão 
 node apps/worker/scripts/atendimento-ponta-a-ponta.mjs # webhook → fila → worker → saída, sem credenciais externas
 INTEGRATION=1 pnpm --filter @elbratec/worker test     # turno da IA contra o banco local (provedor roteirizado de teste)
 bash scripts/clamav-teste.sh   # clamd local com assinatura de TESTE (EICAR); sem ele arquivos ficam retidos
+bash scripts/ops/ensaio-backup.sh     # ensaio local de backup/restauração e rollback por restauração
+psql "$DATABASE_URL" -f scripts/ops/revisao-seguranca.sql  # revisão automática de RLS/permissões (listas vazias)
+node apps/worker/scripts/carga-webhook.mjs --modo rpc     # teste de carga local (hml: modo webhook)
 node scripts/build-checklist-seed.mjs  # checklists/definicoes.mjs → supabase/seed_checklists.sql (rascunhos)
 pnpm eval -- --seco            # valida evals/cases; sem --seco roda o modelo (exige ANTHROPIC_API_KEY) e grava ai_eval_runs
 supabase functions serve       # Edge Functions locais

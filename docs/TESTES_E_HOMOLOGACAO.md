@@ -49,6 +49,9 @@
 7. Ensaio de restauração de backup e de rollback de migração.
 8. Go/no-go com checklist assinado; produção apenas com aprovação expressa.
 
+Ferramentas prontas (Fase 7): `apps/worker/scripts/carga-webhook.mjs` (item 5), `scripts/ops/revisao-seguranca.sql` (item 6),
+`scripts/ops/ensaio-backup.sh` (item 7), `apps/worker/scripts/smoke.mjs` (pós-implantação), `docs/GO_NO_GO.md` (item 8).
+
 ## 4. CI (GitHub Actions)
 
 `lint` → `typecheck` → `test` → `supabase start && supabase db reset && supabase test db` → `build` → verificação de bundle → (main) deploy hml: `supabase db push` + functions + web + worker → (tag + aprovação) produção.
