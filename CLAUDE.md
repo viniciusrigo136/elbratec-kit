@@ -39,6 +39,7 @@ pnpm worker:dev                # worker de jobs (pgmq): sem ele documentos ficam
 node apps/worker/scripts/ingestao-ponta-a-ponta.mjs   # teste real de ingestão (upload → fila → worker → busca)
 node apps/worker/scripts/atendimento-ponta-a-ponta.mjs # webhook → fila → worker → saída, sem credenciais externas
 INTEGRATION=1 pnpm --filter @elbratec/worker test     # turno da IA contra o banco local (provedor roteirizado de teste)
+bash scripts/clamav-teste.sh   # clamd local com assinatura de TESTE (EICAR); sem ele arquivos ficam retidos
 node scripts/build-checklist-seed.mjs  # checklists/definicoes.mjs → supabase/seed_checklists.sql (rascunhos)
 pnpm eval -- --seco            # valida evals/cases; sem --seco roda o modelo (exige ANTHROPIC_API_KEY) e grava ai_eval_runs
 supabase functions serve       # Edge Functions locais
@@ -54,6 +55,8 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build && E2E_SUPABASE=1 pnpm e2
 - **Atendimento humano**: `conversations.control_mode='human'` bloqueia envio de IA. O dispatcher do outbox revalida `control_mode` e `control_version` com `FOR UPDATE` imediatamente antes de enviar.
 - **Risco** (fumaça, choque, queimado, incêndio, isolamento): pré-filtro determinístico + classificador; prioridade `critica` não pode ser rebaixada pela IA.
 - **RLS em todas as tabelas expostas e no Storage**. Buckets de evidências/documentos/relatórios privados; acesso por signed URL curta.
+- **MFA**: papéis admin/gestor/responsável técnico sem sessão `aal2` não têm permissão nenhuma (`private.has_permission`); operações sensíveis exigem `aal2` de todos (`private.require_permission`). Login local desses papéis: autenticador de demonstração (segredo no `seed.sql`).
+- **Arquivos**: todo upload vai para `quarantine`; só o worker (antivírus + formato real) libera para `evidence`. A IA e os downloads só veem arquivo `limpo`.
 - `service_role` e chaves de provedores **somente no servidor**. Nunca no `apps/web`, nunca em logs.
 - Webhooks: verificar assinatura, persistir em `webhook_events` (único por id externo) **antes** de processar; processar via fila.
 - Pareceres/decisões são imutáveis: correções criam nova revisão.

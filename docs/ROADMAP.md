@@ -1,6 +1,6 @@
 # Roadmap e critérios de aceitação por fase
 
-Fase atual: **Fase 5 — Garantias e assistência** (Fases 0 a 4 concluídas em 29/11/2026, ver `docs/fases/`).
+Fase atual: **Fase 5 — Garantias e assistência** (Fases 0 a 4 concluídas em 29/11/2026; pacote 4.1 — MFA, antivírus e qualidade da IA — concluído em 30/11/2026; ver `docs/fases/`).
 
 Cada fase termina com: migrações revisáveis, testes verdes, docs atualizadas, relatório da fase em `docs/fases/FASE_N.md` (o que foi entregue, evidência de testes, o que ficou pendente e por quê).
 
@@ -31,7 +31,7 @@ Migrações 0017–0018 (implementado; ver `docs/fases/FASE_4.md`). Construtor `
 
 ## Fase 5 — Garantias e assistência
 
-Migrações a partir de 0019. Políticas de garantia, claims, pareceres assinados, decisões com alçada, fila "Decisões de hoje", SLA completo com escalonamento, `/assistencia`, `/rma`, `/visitas`, OS, `/tecnicos`, automações com histórico/pausa/limites.
+Migrações a partir de 0022 (0019–0021 usadas pelo pacote 4.1). Políticas de garantia, claims, pareceres assinados, decisões com alçada, fila "Decisões de hoje", SLA completo com escalonamento, `/assistencia`, `/rma`, `/visitas`, OS, `/tecnicos`, automações com histórico/pausa/limites.
 **Aceite:** CA-10, CA-11, CA-19; IA não consegue decidir garantia (teste de privilégio); prazo legal intocado por mudanças de status.
 
 ## Fase 6 — Gestão de equipamentos e indicadores

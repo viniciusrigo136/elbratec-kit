@@ -31,10 +31,10 @@ grant select on _tk to authenticated;
 select tests.login('10000000-0000-4000-8000-000000000006');
 create temporary table _pa as select * from public.portal_attachment_register((select id from _tk), 'foto-display.jpg', 'image/jpeg', 120000, 'Display');
 grant select on _pa to authenticated;
-select is((select upload_status from public.attachments where id = (select attachment_id from _pa)), 'pendente',
-  'registro antes do upload: fica pendente até a confirmação');
 select tests.logout();
-update public.attachments set upload_status = 'enviado' where id = (select attachment_id from _pa);
+select is((select upload_status || '/' || bucket || '/' || scan_status from public.attachments where id = (select attachment_id from _pa)),
+  'pendente/quarantine/quarentena', 'registro antes do upload: pendente e destinado à quarentena');
+select tests.upload_clean((select attachment_id from _pa));
 select tests.login('10000000-0000-4000-8000-000000000006');
 select is((select source || '/' || visibility from public.attachments where id = (select attachment_id from _pa)), 'portal/cliente',
   'cliente envia evidência ao próprio protocolo (origem portal, visível a ele)');

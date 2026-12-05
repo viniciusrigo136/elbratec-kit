@@ -9,7 +9,7 @@ create temp table _a as select * from public.attachment_register((select id from
 grant select on _a to authenticated;
 select tests.logout();
 -- upload concluído (o arquivo real não importa aqui)
-update public.attachments set upload_status = 'enviado' where id = (select attachment_id from _a);
+select tests.upload_clean((select attachment_id from _a));
 
 select is((select analysis_status from public.attachments where id = (select attachment_id from _a)), 'na_fila', 'arquivo enviado entra na fila de análise');
 select ok(exists (select 1 from pgmq.q_media_process where message ->> 'attachment_id' = (select attachment_id::text from _a)), 'job de mídia enfileirado');
@@ -33,7 +33,7 @@ select tests.login('10000000-0000-4000-8000-000000000001');
 create temp table _a2 as select * from public.attachment_register((select id from _t), 'etiqueta2.jpg', 'image/jpeg', 1000, 'interno', 'etiqueta');
 grant select on _a2 to authenticated;
 select tests.logout();
-update public.attachments set upload_status = 'enviado' where id = (select attachment_id from _a2);
+select tests.upload_clean((select attachment_id from _a2));
 select ai_api.save_evidence_review((select attachment_id from _a2),
   '{"legibilidade":"legivel","tipo_evidencia":"etiqueta","campos_extraidos":{"serie":"SN-OUTRA"},"confianca":"alta","compativel_com_cadastro":false,
     "divergencias":["série diferente do cadastro"]}', 'teste');
@@ -47,7 +47,7 @@ select tests.login('10000000-0000-4000-8000-000000000001');
 create temp table _a3 as select * from public.attachment_register((select id from _t), 'app.png', 'image/png', 1000, 'cliente', 'tela_app');
 grant select on _a3 to authenticated;
 select tests.logout();
-update public.attachments set upload_status = 'enviado' where id = (select attachment_id from _a3);
+select tests.upload_clean((select attachment_id from _a3));
 select ai_api.save_evidence_review((select attachment_id from _a3),
   '{"legibilidade":"legivel","tipo_evidencia":"tela_app","contem_credencial":true,"riscos_visiveis":["marcas de queimado no conector"],"confianca":"media"}', 'teste');
 select is((select visibility || '/' || contains_sensitive from public.attachments where id = (select attachment_id from _a3)), 'restrito/true',

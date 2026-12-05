@@ -1,4 +1,5 @@
 import { devices, expect, test, type Browser, type Page } from '@playwright/test';
+import { login } from './auth';
 
 // Requer Supabase local com seed, build com .env.local e o worker rodando (pnpm worker:dev).
 // Sem chave de IA nem WhatsApp configurados (estado honesto do CI): a conversa vai para humano com aviso.
@@ -33,11 +34,7 @@ test('portal → central: cliente escreve, atendente assume e responde, cliente 
   await portal.getByRole('button', { name: 'Enviar', exact: true }).click();
   await expect(portal.getByText(marker)).toBeVisible();
 
-  await page.goto('/entrar');
-  await page.getByLabel('E-mail').fill('atendente@demo.elbratec.local');
-  await page.getByLabel('Senha').fill('Elbratec@demo1');
-  await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.waitForURL(/\/dashboard$/);
+  await login(page, 'atendente@demo.elbratec.local');
   await page.goto('/atendimentos');
   await page.getByPlaceholder('Nome ou protocolo').fill('Rogério');
   await page
@@ -52,8 +49,15 @@ test('portal → central: cliente escreve, atendente assume e responde, cliente 
     timeout: 30_000,
   });
 
-  await thread.getByRole('button', { name: /^Assumir/ }).click();
+  // Em banco reaproveitado a conversa pode já estar com este atendente (rodada anterior)
+  const take = thread.getByRole('button', { name: /^Assumir/ });
+  if (await take.isVisible()) await take.click();
   await expect(thread.getByText(/Atendimento humano: Carlos Lima/)).toBeVisible();
+  // A IA continua ajudando por dentro: sem chave, o painel diz que as sugestões estão indisponíveis (nada é simulado)
+  await expect(thread.getByLabel('Sugestões da IA para o atendente')).toBeVisible();
+  await expect(
+    thread.getByText(/Sugestões indisponíveis: IA não configurada|Preparando sugestão/),
+  ).toBeVisible({ timeout: 20_000 });
   const reply = `Olá Rogério, aqui é o Carlos. Pode enviar uma foto do display? ${marker}`;
   await thread.getByPlaceholder('Escreva para o cliente').fill(reply);
   await thread.getByRole('button', { name: 'Enviar' }).click();
@@ -85,11 +89,7 @@ test('portal → central: cliente escreve, atendente assume e responde, cliente 
 });
 
 test('integrações mostram o estado real (nada simulado como ativo)', async ({ page }) => {
-  await page.goto('/entrar');
-  await page.getByLabel('E-mail').fill('admin@demo.elbratec.local');
-  await page.getByLabel('Senha').fill('Elbratec@demo1');
-  await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.waitForURL(/\/dashboard$/);
+  await login(page, 'admin@demo.elbratec.local');
   await page.goto('/integracoes');
   const card = page.getByRole('listitem').filter({ hasText: 'Assistente virtual (Claude)' });
   await expect(card.getByText('Não configurada')).toBeVisible();

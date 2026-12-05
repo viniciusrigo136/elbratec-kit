@@ -5,18 +5,19 @@ select plan(10);
 select tests.login('10000000-0000-4000-8000-000000000001');
 create temporary table _att as
 select * from public.attachment_register(
-  (select id from public.tickets where protocol_number = 'ELB-20261129-000001'),
+  (select id from public.tickets where protocol_number like 'ELB-%-000001'),
   'etiqueta.jpg', 'image/jpeg', 1000, 'cliente');
 grant select on _att to authenticated;
 select tests.logout();
-insert into storage.objects (bucket_id, name, owner_id) select bucket, storage_path, '10000000-0000-4000-8000-000000000001' from _att;
-update public.attachments set upload_status = 'enviado' where id = (select attachment_id from _att);
+-- O worker copia o arquivo limpo da quarentena para `evidence` (simulado aqui)
+insert into storage.objects (bucket_id, name, owner_id) select 'evidence', storage_path, '10000000-0000-4000-8000-000000000001' from _att;
+select tests.upload_clean((select attachment_id from _att));
 
 -- Cliente B
 select tests.login('10000000-0000-4000-8000-000000000007');
-select is((select count(*)::int from public.tickets where protocol_number = 'ELB-20261129-000001'), 0,
+select is((select count(*)::int from public.tickets where protocol_number like 'ELB-%-000001'), 0,
   'cliente B não vê protocolo do cliente A');
-select ok((select count(*) from public.tickets where protocol_number = 'ELB-20261129-000002') = 1,
+select ok((select count(*) from public.tickets where protocol_number like 'ELB-%-000002') = 1,
   'cliente B vê o próprio protocolo');
 select is((select count(*)::int from storage.objects o join _att a on a.storage_path = o.name), 0,
   'cliente B não acessa arquivo do cliente A no Storage');

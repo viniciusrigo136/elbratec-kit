@@ -75,6 +75,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ai_improvements": {
+                  Row: {
+                    "applied_ref": string | null,"content": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"id": string,"kind": string,"knowledge_article_id": string | null,"organization_id": string,"proposed_by": string,"review_id": string | null,"status": string,"target": NonNullable<Json>,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "applied_ref"?: string | null,"content": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"kind": string,"knowledge_article_id"?: string | null,"organization_id": string,"proposed_by": string,"review_id"?: string | null,"status"?: string,"target"?: NonNullable<Json>,"title": string
+                  }
+                  Update: {
+                    "applied_ref"?: string | null,"content"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"kind"?: string,"knowledge_article_id"?: string | null,"organization_id"?: string,"proposed_by"?: string,"review_id"?: string | null,"status"?: string,"target"?: NonNullable<Json>,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_improvements_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_improvements_knowledge_article_id_fkey"
+      columns: ["knowledge_article_id"]
+isOneToOne: false
+      referencedRelation: "knowledge_articles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_improvements_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_improvements_proposed_by_fkey"
+      columns: ["proposed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_improvements_review_id_fkey"
+      columns: ["review_id"]
+isOneToOne: false
+      referencedRelation: "ai_response_reviews"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"ai_model_configs": {
                   Row: {
                     "active": boolean,"id": string,"model": string,"organization_id": string,"params": NonNullable<Json>,"provider": string,"purpose": string,"updated_at": string,"updated_by": string | null
@@ -139,6 +183,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ai_response_reviews": {
+                  Row: {
+                    "conversation_id": string,"created_at": string,"id": string,"ideal_response": string | null,"issues": (string)[],"linked_documents": NonNullable<Json>,"message_id": string,"notes": string | null,"organization_id": string,"reviewer_id": string,"verdict": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "conversation_id": string,"created_at"?: string,"id"?: string,"ideal_response"?: string | null,"issues"?: (string)[],"linked_documents"?: NonNullable<Json>,"message_id": string,"notes"?: string | null,"organization_id": string,"reviewer_id": string,"verdict": string
+                  }
+                  Update: {
+                    "conversation_id"?: string,"created_at"?: string,"id"?: string,"ideal_response"?: string | null,"issues"?: (string)[],"linked_documents"?: NonNullable<Json>,"message_id"?: string,"notes"?: string | null,"organization_id"?: string,"reviewer_id"?: string,"verdict"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_response_reviews_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_response_reviews_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_response_reviews_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_response_reviews_reviewer_id_fkey"
+      columns: ["reviewer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"ai_runs": {
                   Row: {
                     "conversation_id": string | null,"created_at": string,"error": string | null,"id": string,"input_tokens": number | null,"latency_ms": number | null,"message_id": string | null,"model": string | null,"organization_id": string,"outcome": string,"output_tokens": number | null,"prompt_version_id": string | null,"provider": string | null
@@ -174,6 +256,62 @@ isOneToOne: false
       columns: ["prompt_version_id"]
 isOneToOne: false
       referencedRelation: "ai_prompt_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_suggestions": {
+                  Row: {
+                    "alerts": (string)[],"content": Json | null,"conversation_id": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"error": string | null,"final_text": string | null,"id": string,"model": string | null,"organization_id": string,"prompt_version_id": string | null,"ready_at": string | null,"rejection_reason": string | null,"requested_by": string | null,"status": string,"ticket_id": string | null,"trigger_message_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alerts"?: (string)[],"content"?: Json | null,"conversation_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"error"?: string | null,"final_text"?: string | null,"id"?: string,"model"?: string | null,"organization_id": string,"prompt_version_id"?: string | null,"ready_at"?: string | null,"rejection_reason"?: string | null,"requested_by"?: string | null,"status"?: string,"ticket_id"?: string | null,"trigger_message_id"?: string | null
+                  }
+                  Update: {
+                    "alerts"?: (string)[],"content"?: Json | null,"conversation_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"error"?: string | null,"final_text"?: string | null,"id"?: string,"model"?: string | null,"organization_id"?: string,"prompt_version_id"?: string | null,"ready_at"?: string | null,"rejection_reason"?: string | null,"requested_by"?: string | null,"status"?: string,"ticket_id"?: string | null,"trigger_message_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_suggestions_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_suggestions_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_suggestions_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_suggestions_prompt_version_id_fkey"
+      columns: ["prompt_version_id"]
+isOneToOne: false
+      referencedRelation: "ai_prompt_versions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_suggestions_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_suggestions_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_suggestions_trigger_message_id_fkey"
+      columns: ["trigger_message_id"]
+isOneToOne: false
+      referencedRelation: "messages"
       referencedColumns: ["id"]
     }
                   ]
@@ -1129,6 +1267,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"file_scans": {
+                  Row: {
+                    "attachment_id": string,"checks": NonNullable<Json>,"created_at": string,"duration_ms": number | null,"engine": string,"engine_version": string | null,"id": number,"organization_id": string,"real_mime": string | null,"sha256": string | null,"size_bytes": number | null,"threats": (string)[],"verdict": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attachment_id": string,"checks"?: NonNullable<Json>,"created_at"?: string,"duration_ms"?: number | null,"engine": string,"engine_version"?: string | null,"id"?: never,"organization_id": string,"real_mime"?: string | null,"sha256"?: string | null,"size_bytes"?: number | null,"threats"?: (string)[],"verdict": string
+                  }
+                  Update: {
+                    "attachment_id"?: string,"checks"?: NonNullable<Json>,"created_at"?: string,"duration_ms"?: number | null,"engine"?: string,"engine_version"?: string | null,"id"?: never,"organization_id"?: string,"real_mime"?: string | null,"sha256"?: string | null,"size_bytes"?: number | null,"threats"?: (string)[],"verdict"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "file_scans_attachment_id_fkey"
+      columns: ["attachment_id"]
+isOneToOne: false
+      referencedRelation: "attachments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "file_scans_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"integrations": {
                   Row: {
                     "details": NonNullable<Json>,"id": string,"kind": string,"last_check_at": string | null,"last_error": string | null,"organization_id": string,"status": string,"updated_at": string
@@ -1378,6 +1542,44 @@ isOneToOne: false
       columns: ["organization_id"]
 isOneToOne: false
       referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"mfa_recovery_requests": {
+                  Row: {
+                    "created_at": string,"decided_at": string | null,"decided_by": string | null,"decided_reason": string | null,"expires_at": string,"id": string,"organization_id": string,"reason": string,"requested_by": string,"self_request": boolean,"status": string,"target_profile_id": string,"verification_method": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decided_reason"?: string | null,"expires_at"?: string,"id"?: string,"organization_id": string,"reason": string,"requested_by": string,"self_request": boolean,"status"?: string,"target_profile_id": string,"verification_method"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decided_reason"?: string | null,"expires_at"?: string,"id"?: string,"organization_id"?: string,"reason"?: string,"requested_by"?: string,"self_request"?: boolean,"status"?: string,"target_profile_id"?: string,"verification_method"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mfa_recovery_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mfa_recovery_requests_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mfa_recovery_requests_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mfa_recovery_requests_target_profile_id_fkey"
+      columns: ["target_profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -1713,6 +1915,72 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"security_events": {
+                  Row: {
+                    "created_at": string,"detail": NonNullable<Json>,"event_type": string,"external_id": string | null,"id": number,"ip": unknown,"organization_id": string | null,"profile_id": string | null,"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"detail"?: NonNullable<Json>,"event_type": string,"external_id"?: string | null,"id"?: never,"ip"?: unknown,"organization_id"?: string | null,"profile_id"?: string | null,"source": string
+                  }
+                  Update: {
+                    "created_at"?: string,"detail"?: NonNullable<Json>,"event_type"?: string,"external_id"?: string | null,"id"?: never,"ip"?: unknown,"organization_id"?: string | null,"profile_id"?: string | null,"source"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "security_events_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "security_events_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"security_settings": {
+                  Row: {
+                    "lockout_minutes": number,"lockout_threshold": number,"mfa_required_roles": (string)[],"organization_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "lockout_minutes"?: number,"lockout_threshold"?: number,"mfa_required_roles"?: (string)[],"organization_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "lockout_minutes"?: number,"lockout_threshold"?: number,"mfa_required_roles"?: (string)[],"organization_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "security_settings_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: true
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "security_settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"security_sync_state": {
+                  Row: {
+                    "key": string,"last_created_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "key": string,"last_created_at"?: string
+                  }
+                  Update: {
+                    "key"?: string,"last_created_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"sla_policies": {
                   Row: {
                     "active": boolean,"approved_at": string | null,"approved_by": string | null,"created_at": string,"department_id": string | null,"id": string,"milestones": NonNullable<Json>,"organization_id": string,"priority": string,"version": number
@@ -2019,6 +2287,32 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
+                },"upload_policies": {
+                  Row: {
+                    "category": string,"enabled": boolean,"max_bytes": number,"mime_types": (string)[],"organization_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": string,"enabled"?: boolean,"max_bytes": number,"mime_types": (string)[],"organization_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "category"?: string,"enabled"?: boolean,"max_bytes"?: number,"mime_types"?: (string)[],"organization_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "upload_policies_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "upload_policies_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"webhook_events": {
                   Row: {
                     "error": string | null,"external_id": string,"id": string,"kind": string,"organization_id": string | null,"payload": NonNullable<Json>,"processed_at": string | null,"provider": string,"received_at": string,"signature_valid": boolean
@@ -2045,7 +2339,16 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "ai_model_config_set":
+            "ai_improvement_decide":
+{ Args: { "p_approve": boolean,"p_audience"?: string,"p_improvement": string,"p_note": string }; Returns: string
+                           },
+"ai_improvement_mark_applied":
+{ Args: { "p_improvement": string,"p_ref": string }; Returns: undefined
+                           },
+"ai_improvement_propose":
+{ Args: { "p_content": string,"p_kind": string,"p_org": string,"p_review": string,"p_target"?: Json,"p_title": string }; Returns: string
+                           },
+"ai_model_config_set":
 { Args: { "p_model": string,"p_org": string,"p_params": Json,"p_purpose": string }; Returns: undefined
                            },
 "ai_prompt_activate":
@@ -2053,6 +2356,18 @@ isOneToOne: false
                            },
 "ai_prompt_save":
 { Args: { "p_content": string,"p_key": string,"p_note"?: string,"p_org": string }; Returns: number
+                           },
+"ai_quality_metrics":
+{ Args: { "p_from": string,"p_org": string,"p_to": string }; Returns: Json
+                           },
+"ai_response_review":
+{ Args: { "p_documents"?: Json,"p_ideal": string,"p_issues": (string)[],"p_message": string,"p_notes": string,"p_verdict": string }; Returns: string
+                           },
+"ai_suggestion_decide":
+{ Args: { "p_action": string,"p_final_text"?: string,"p_reason"?: string,"p_suggestion": string }; Returns: string
+                           },
+"ai_suggestion_request":
+{ Args: { "p_conversation": string }; Returns: string
                            },
 "attachment_confirm":
 { Args: { "p_attachment": string,"p_ok": boolean }; Returns: undefined
@@ -2156,6 +2471,12 @@ isOneToOne: false
 "evidence_review_confirm":
 { Args: { "p_attachment": string,"p_contains_credential": boolean,"p_detected_type": string,"p_fields": Json,"p_legibility": string,"p_note"?: string }; Returns: string
                            },
+"hook_mfa_verification_attempt":
+{ Args: { "event": Json }; Returns: Json
+                           },
+"hook_password_verification_attempt":
+{ Args: { "event": Json }; Returns: Json
+                           },
 "knowledge_publish":
 { Args: { "p_article": string,"p_version": number }; Returns: undefined
                            },
@@ -2176,6 +2497,15 @@ isOneToOne: false
 "member_set_roles":
 { Args: { "p_membership": string,"p_role_codes": (string)[] }; Returns: undefined
                            },
+"mfa_recovery_decide":
+{ Args: { "p_approve": boolean,"p_reason": string,"p_request": string,"p_verification": string }; Returns: undefined
+                           },
+"mfa_recovery_request":
+{ Args: { "p_org": string,"p_reason": string,"p_target": string }; Returns: string
+                           },
+"mfa_recovery_request_self":
+{ Args: { "p_reason": string }; Returns: string
+                           },
 "model_open_discrepancies":
 { Args: { "p_family"?: string,"p_model"?: string,"p_org": string }; Returns: {
               "description": string,"doc_version": number,"document_title": string,"field": string,"id": string,"page": number
@@ -2186,6 +2516,9 @@ isOneToOne: false
                            },
 "my_permissions":
 { Args: { "p_org": string }; Returns: (string)[]
+                           },
+"my_security_status":
+{ Args: { "p_org": string }; Returns: Json
                            },
 "org_staff_directory":
 { Args: { "p_org": string }; Returns: {
@@ -2213,6 +2546,17 @@ isOneToOne: false
               "approved": boolean,"audience": string,"doc_version": number,"excerpt": string,"open_discrepancies": number,"page_from": number,"page_to": number,"parent_id": string,"score": number,"section_path": (string)[],"source_id": string,"source_kind": string,"title": string
             }[]
                            },
+"security_event_log":
+{ Args: { "p_detail"?: Json,"p_type": string }; Returns: undefined
+                           },
+"security_members_status":
+{ Args: { "p_org": string }; Returns: {
+              "email": string,"fatores": number,"full_name": string,"mfa_obrigatorio": boolean,"profile_id": string,"roles": (string)[],"ultimo_acesso": string,"ultimo_bloqueio": string
+            }[]
+                           },
+"security_settings_update":
+{ Args: { "p_minutes": number,"p_org": string,"p_roles": (string)[],"p_threshold": number }; Returns: undefined
+                           },
 "sla_policy_publish":
 { Args: { "p_department"?: string,"p_milestones": Json,"p_org": string,"p_priority": string }; Returns: string
                            },
@@ -2238,6 +2582,9 @@ isOneToOne: false
                            },
 "ticket_update_details":
 { Args: { "p_category"?: string,"p_classification"?: string,"p_customer"?: string,"p_department_code"?: string,"p_description"?: string,"p_equipment"?: string,"p_ticket": string,"p_title"?: string }; Returns: undefined
+                           },
+"upload_policy_update":
+{ Args: { "p_category": string,"p_enabled": boolean,"p_max_mb": number,"p_org": string }; Returns: undefined
                            },
 "webhook_ingest":
 { Args: { "p_external_id": string,"p_kind": string,"p_org"?: string,"p_payload": Json,"p_provider": string,"p_signature_valid": boolean }; Returns: Json

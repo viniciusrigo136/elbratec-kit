@@ -129,7 +129,7 @@ export function useAttachments(ticketId: string) {
       const { data, error } = await db()
         .from('attachments')
         .select(
-          'id, file_name, mime_type, size_bytes, visibility, scan_status, upload_status, created_at, bucket, storage_path, description, uploader:profiles(full_name)',
+          'id, file_name, mime_type, size_bytes, visibility, scan_status, analysis_error, upload_status, created_at, bucket, storage_path, description, uploader:profiles(full_name)',
         )
         .eq('ticket_id', ticketId)
         .eq('upload_status', 'enviado')

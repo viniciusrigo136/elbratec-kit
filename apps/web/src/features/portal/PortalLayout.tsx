@@ -14,6 +14,8 @@ import { Plate } from '@/components/ui/Plate';
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatTime } from '@/lib/format';
 import { errorMessage } from '@/lib/errors';
+import { EnrollForm } from '@/features/seguranca/MfaScreens';
+import { useAfterMfa, useMfaState, verifyCode } from '@/features/seguranca/mfa';
 
 /** Portal do cliente: layout próprio, pensado primeiro para o navegador do celular. */
 export function PortalLayout() {
@@ -234,6 +236,79 @@ function usePortalData(userId: string) {
 }
 
 function PortalSignedIn({ userId }: { userId: string }) {
+  const mfa = useMfaState();
+  // Cliente que ativou o autenticador confirma o código a cada entrada (MFA opcional para clientes)
+  if (mfa.data && mfa.data.next === 'aal2' && mfa.data.current !== 'aal2')
+    return <PortalMfaChallenge factorId={mfa.data.verified[0]?.id ?? ''} />;
+  return <PortalContent userId={userId} />;
+}
+
+function PortalMfaChallenge({ factorId }: { factorId: string }) {
+  const after = useAfterMfa();
+  const [error, setError] = useState<unknown>(null);
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={async (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        setError(null);
+        try {
+          await verifyCode(factorId, String(new FormData(e.currentTarget).get('code')));
+          await after();
+        } catch (err) {
+          setError(err);
+        }
+      }}
+    >
+      <h1 className="text-2xl font-semibold">Confirme com o autenticador</h1>
+      <TextField
+        name="code"
+        label="Código de 6 dígitos"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        required
+        minLength={6}
+        maxLength={6}
+      />
+      <Button variant="primary" type="submit">
+        Confirmar
+      </Button>
+      <FormError error={error} />
+    </form>
+  );
+}
+
+function PortalSecurity() {
+  const mfa = useMfaState();
+  const [open, setOpen] = useState(false);
+  if (!mfa.data) return null;
+  return (
+    <section
+      aria-labelledby="seguranca-conta"
+      className="flex flex-col gap-2 border-t border-line pt-4"
+    >
+      <h2 id="seguranca-conta" className="text-lg font-semibold">
+        Segurança da conta
+      </h2>
+      {mfa.data.verified.length ? (
+        <p className="text-sm text-brand">Verificação em duas etapas ativa.</p>
+      ) : open ? (
+        <EnrollForm onDone={() => setOpen(false)} />
+      ) : (
+        <>
+          <p className="text-sm text-muted">
+            Opcional: proteja sua conta com um código do aplicativo autenticador além da senha.
+          </p>
+          <Button variant="secondary" className="self-start" onClick={() => setOpen(true)}>
+            Ativar verificação em duas etapas
+          </Button>
+        </>
+      )}
+    </section>
+  );
+}
+
+function PortalContent({ userId }: { userId: string }) {
   const data = usePortalData(userId);
   if (data.isLoading) return <Loading />;
   if (data.error) return <ErrorState error={data.error} onRetry={() => data.refetch()} />;
@@ -291,6 +366,7 @@ function PortalSignedIn({ userId }: { userId: string }) {
         )}
       </section>
       <PortalChat userId={userId} conversationId={d.conversationId} />
+      <PortalSecurity />
     </div>
   );
 }

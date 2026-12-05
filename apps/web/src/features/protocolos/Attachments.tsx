@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Download, FileText, Paperclip, ShieldQuestion } from 'lucide-react';
+import { Download, FileText, Paperclip, ShieldAlert, ShieldQuestion } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/Page';
 import { db, useOrg } from '@/lib/org';
@@ -11,6 +11,14 @@ const VISIBILITY = {
   cliente: 'Equipe e cliente',
   restrito: 'Restrito',
 } as const;
+
+const SCAN_LABEL: Record<string, string> = {
+  quarentena: 'Em quarentena: aguardando antivírus',
+  nao_verificado: 'Ainda não verificado por antivírus',
+  infectado: 'Bloqueado: ameaça detectada',
+  suspeito: 'Bloqueado: arquivo suspeito',
+  erro: 'Falha na verificação: retido',
+};
 
 function size(bytes: number) {
   return bytes > 1_048_576
@@ -110,21 +118,30 @@ export function Attachments({ ticketId }: { ticketId: string }) {
                 {size(a.size_bytes)}, {VISIBILITY[a.visibility as keyof typeof VISIBILITY]},{' '}
                 {formatDateTime(a.created_at)}
               </p>
-              {a.scan_status === 'nao_verificado' ? (
-                <p className="mt-1 inline-flex items-center gap-1 text-xs text-attention">
-                  <ShieldQuestion aria-hidden="true" className="size-3.5" /> Ainda não verificado
-                  por antivírus
+              {a.scan_status !== 'limpo' ? (
+                <p
+                  className={`mt-1 inline-flex items-center gap-1 text-xs ${a.scan_status === 'infectado' || a.scan_status === 'suspeito' ? 'text-critical' : 'text-attention'}`}
+                >
+                  {a.scan_status === 'infectado' || a.scan_status === 'suspeito' ? (
+                    <ShieldAlert aria-hidden="true" className="size-3.5" />
+                  ) : (
+                    <ShieldQuestion aria-hidden="true" className="size-3.5" />
+                  )}
+                  {SCAN_LABEL[a.scan_status] ?? a.scan_status}
+                  {a.analysis_error && a.scan_status !== 'limpo' ? `: ${a.analysis_error}` : ''}
                 </p>
               ) : null}
             </div>
-            <Button
-              size="sm"
-              variant="quiet"
-              aria-label={`Baixar ${a.file_name}`}
-              onClick={() => download(a.bucket, a.storage_path, a.file_name)}
-            >
-              <Download aria-hidden="true" className="size-4" />
-            </Button>
+            {a.scan_status === 'limpo' ? (
+              <Button
+                size="sm"
+                variant="quiet"
+                aria-label={`Baixar ${a.file_name}`}
+                onClick={() => download(a.bucket, a.storage_path, a.file_name)}
+              >
+                <Download aria-hidden="true" className="size-4" />
+              </Button>
+            ) : null}
           </li>
         ))}
       </ul>

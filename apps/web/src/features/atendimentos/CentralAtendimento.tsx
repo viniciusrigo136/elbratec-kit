@@ -68,6 +68,8 @@ export function CentralAtendimento(props: CentralAtendimentoProps) {
       canReply={props.canReply}
       controlBusy={props.controlBusy}
       ownedByMe={props.ownedByMe}
+      suggestionPanel={props.suggestionPanel}
+      draft={props.draft}
     />
   ) : (
     <p className="p-8 text-muted">Escolha uma conversa na lista para ver o histórico.</p>
