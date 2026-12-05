@@ -48,6 +48,12 @@ import {
   TecnicosPage,
   VisitasPage,
 } from '@/features/garantia/pages';
+import {
+  ComissionamentoDetailPage,
+  ComissionamentosPage,
+} from '@/features/campo/ComissionamentosPage';
+import { ManutencoesPage, PecasPage } from '@/features/campo/ManutencoesPage';
+import { RelatoriosPage } from '@/features/campo/RelatoriosPage';
 import type { ModulePath } from './modules';
 
 import { PortalHome, PortalLayout } from '@/features/portal/PortalLayout';
@@ -138,6 +144,10 @@ const IMPLEMENTED: Partial<Record<ModulePath, () => React.JSX.Element>> = {
   '/rma': RmaPage,
   '/tecnicos': TecnicosPage,
   '/automacoes': AutomacoesPage,
+  '/comissionamentos': ComissionamentosPage,
+  '/manutencoes': ManutencoesPage,
+  '/pecas': PecasPage,
+  '/relatorios': RelatoriosPage,
 };
 
 const moduleRoutes = ALL_MODULES.map((module) =>
@@ -150,6 +160,11 @@ const moduleRoutes = ALL_MODULES.map((module) =>
 );
 
 const detailRoutes = [
+  createRoute({
+    getParentRoute: () => appRoute,
+    path: '/comissionamentos/$commissioningId',
+    component: ComissionamentoDetailPage,
+  }),
   createRoute({
     getParentRoute: () => appRoute,
     path: '/protocolos/novo',

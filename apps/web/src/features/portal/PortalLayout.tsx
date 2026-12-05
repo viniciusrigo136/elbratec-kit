@@ -196,7 +196,7 @@ function usePortalData(userId: string) {
   return useQuery({
     queryKey: ['portal', userId],
     queryFn: async () => {
-      const [memberships, tickets, conversation, requests] = await Promise.all([
+      const [memberships, tickets, conversation, requests, feedback] = await Promise.all([
         supabase!
           .from('customer_memberships')
           .select('customers(legal_name, trade_name)')
@@ -218,11 +218,13 @@ function usePortalData(userId: string) {
           .from('evidence_requests')
           .select('id, ticket_id, reason, evidence_types(name, guidance)')
           .eq('status', 'aberta'),
+        supabase!.from('customer_feedback').select('ticket_id, score'),
       ]);
       if (memberships.error) throw memberships.error;
       if (tickets.error) throw tickets.error;
       if (conversation.error) throw conversation.error;
       if (requests.error) throw requests.error;
+      if (feedback.error) throw feedback.error;
       return {
         customers: (memberships.data ?? [])
           .map((m) => m.customers?.trade_name || m.customers?.legal_name)
@@ -230,6 +232,7 @@ function usePortalData(userId: string) {
         tickets: tickets.data ?? [],
         conversationId: conversation.data?.id ?? null,
         requests: requests.data ?? [],
+        rated: new Map((feedback.data ?? []).map((f) => [f.ticket_id, f.score])),
       };
     },
   });
@@ -359,6 +362,9 @@ function PortalContent({ userId }: { userId: string }) {
                       </span>
                     </p>
                   ))}
+                {['resolvido', 'encerrado'].includes(t.status) ? (
+                  <PortalFeedback ticketId={t.id} score={d.rated.get(t.id)} />
+                ) : null}
                 {t.status !== 'encerrado' ? <PortalUpload ticketId={t.id} /> : null}
               </li>
             ))}
@@ -565,5 +571,63 @@ function PortalUpload({ ticketId }: { ticketId: string }) {
         </p>
       ) : null}
     </div>
+  );
+}
+
+/** Avaliação do atendimento (CSAT 1 a 5) depois de resolvido; uma vez por protocolo. */
+function PortalFeedback({ ticketId, score }: { ticketId: string; score: number | undefined }) {
+  const qc = useQueryClient();
+  const [value, setValue] = useState<number | null>(null);
+  const [comment, setComment] = useState('');
+  const [error, setError] = useState<unknown>(null);
+  if (score)
+    return (
+      <p className="text-sm text-muted">
+        Obrigado! Você avaliou este atendimento com nota {score} de 5.
+      </p>
+    );
+  return (
+    <form
+      className="flex flex-col gap-2 rounded-control bg-sunken p-3"
+      onSubmit={async (e: FormEvent) => {
+        e.preventDefault();
+        if (!value) return;
+        setError(null);
+        const { error: err } = await supabase!.rpc('portal_feedback_submit', {
+          p_ticket: ticketId,
+          p_score: value,
+          p_comment: comment || undefined,
+        });
+        if (err) return setError(err);
+        void qc.invalidateQueries({ queryKey: ['portal'] });
+      }}
+    >
+      <fieldset className="flex flex-wrap items-center gap-2">
+        <legend className="mb-1 text-sm font-medium">
+          Como foi o atendimento? (1 = ruim, 5 = ótimo)
+        </legend>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <label key={n} className="flex items-center gap-1 text-sm">
+            <input
+              type="radio"
+              name={`nota-${ticketId}`}
+              value={n}
+              className="size-4"
+              onChange={() => setValue(n)}
+            />
+            {n}
+          </label>
+        ))}
+      </fieldset>
+      <TextField
+        label="Comentário (opcional)"
+        value={comment}
+        onChange={(e) => setComment(e.target.value)}
+      />
+      <FormError error={error} />
+      <Button type="submit" size="sm" variant="primary" disabled={!value}>
+        Enviar avaliação
+      </Button>
+    </form>
   );
 }

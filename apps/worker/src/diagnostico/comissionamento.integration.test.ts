@@ -57,7 +57,9 @@ describe.skipIf(!enabled)('comissionamento no banco real', () => {
       await tx`set local role authenticated`;
       const [e] = await tx<{ id: string }[]>`
         select e.id from public.equipment e where e.serial_number = 'DEMO-SPL-0000005'`;
-      const [t] = await tx<{ id: string }[]>`select id from public.technicians where profile_id = ${TECNICO}`;
+      const [t] = await tx<
+        { id: string }[]
+      >`select id from public.technicians where profile_id = ${TECNICO}`;
       const [c] = await tx<{ id: string }[]>`
         select public.commissioning_start(${e!.id}, ${t!.id}, '{"endereco":"Pátio de testes"}') as id`;
       await tx`select public.commissioning_record_item(${c!.id}, 'torque', 'nao_aplicavel', null, null, '{}', 'Sem torque especificado')`;
@@ -66,7 +68,8 @@ describe.skipIf(!enabled)('comissionamento no banco real', () => {
       return r!.id;
     });
     await generateReport({ sql: job, storage, render, logger }, { report_id: reportId });
-    const [rep] = await admin`select status, storage_path, sha256 from public.reports where id = ${reportId}`;
+    const [rep] =
+      await admin`select status, storage_path, sha256 from public.reports where id = ${reportId}`;
     expect(rep!.status).toBe('gerado');
     const dl = await storage.storage.from('reports').download(rep!.storage_path);
     expect(dl.error).toBeNull();

@@ -130,7 +130,9 @@ const ITEM_RESULT: Record<string, string> = {
 /** HTML do relatório de comissionamento: dados estruturados do banco, tudo escapado; pendências destacadas. */
 export function renderComissionamentoHtml(data: D, version: number): string {
   const eq = data.equipamento ?? {};
-  const pend = (data.itens ?? []).filter((i: D) => i.resultado === 'pendente' || i.resultado === 'reprovado').length;
+  const pend = (data.itens ?? []).filter(
+    (i: D) => i.resultado === 'pendente' || i.resultado === 'reprovado',
+  ).length;
   const quals = Object.entries((data.tecnico?.qualificacoes ?? {}) as Record<string, string>)
     .map(([k, v]) => `${esc(k)} (válida até ${esc(v)})`)
     .join(', ');

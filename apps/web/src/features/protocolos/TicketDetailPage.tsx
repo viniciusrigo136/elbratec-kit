@@ -18,6 +18,7 @@ import { Attachments } from './Attachments';
 import { TicketDiagnostico } from '@/features/diagnostico/TicketDiagnostico';
 import { TicketGarantia } from '@/features/garantia/TicketGarantia';
 import { LegalMetButton } from '@/features/garantia/LegalMetButton';
+import { CaseClosing } from '@/features/campo/CaseClosing';
 
 export function TicketDetailPage() {
   const { ticketId } = useParams({ strict: false }) as { ticketId: string };
@@ -118,6 +119,7 @@ export function TicketDetailPage() {
             open={!['resolvido', 'encerrado'].includes(t.status)}
           />
           <TicketGarantia ticketId={t.id} open={!['resolvido', 'encerrado'].includes(t.status)} />
+          {['resolvido', 'encerrado'].includes(t.status) ? <CaseClosing ticketId={t.id} /> : null}
         </div>
 
         <div className="flex flex-col gap-6">

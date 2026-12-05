@@ -798,7 +798,7 @@ function ReportsPanel({ ticketId }: { ticketId: string }) {
 
   return (
     <Panel
-      title="Relatório de triagem"
+      title="Relatórios"
       actions={
         can('ticket.write') ? (
           <Button
@@ -809,14 +809,14 @@ function ReportsPanel({ ticketId }: { ticketId: string }) {
             }
             onClick={() => actions.report.mutateAsync(undefined).catch(setError)}
           >
-            Gerar relatório
+            Gerar relatório de triagem
           </Button>
         ) : null
       }
     >
       <p className="mb-2 text-xs text-muted">
-        Gerado a partir dos registros do protocolo (testes, evidências, pendências, diagnóstico),
-        sempre marcado PRELIMINAR.
+        Triagem: gerada a partir dos registros do protocolo (testes, evidências, pendências,
+        diagnóstico), sempre marcada PRELIMINAR.
       </p>
       {reports.data?.length === 0 ? (
         <p className="text-sm text-muted">Nenhum relatório gerado.</p>
@@ -827,7 +827,9 @@ function ReportsPanel({ ticketId }: { ticketId: string }) {
             key={r.id}
             className="flex flex-wrap items-center gap-2 rounded-control bg-sunken px-3 py-2 text-sm"
           >
-            <span className="tabular font-medium">Versão {r.version}</span>
+            <span className="tabular font-medium">
+              {r.kind === 'comissionamento' ? 'Comissionamento' : 'Triagem'} v{r.version}
+            </span>
             <span className="text-muted">{formatDateTime(r.created_at)}</span>
             {r.status === 'pendente' ? (
               <span className="ml-auto text-xs text-attention">Gerando PDF…</span>
