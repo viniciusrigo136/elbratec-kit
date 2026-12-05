@@ -35,10 +35,13 @@ test('fluxo manual: abrir protocolo, mudar status e anotar', async ({ page, isMo
 
 test('atendente só vê protocolos dos seus setores', async ({ page }) => {
   await login(page, 'atendente@demo.elbratec.local');
-  await page.goto('/protocolos');
+  // Busca pelo título: a lista é paginada e outras etapas do CI criam protocolos antes deste teste
+  await page.goto('/protocolos?q=Inversor aparece offline');
   await expect(
     page.getByText('Inversor aparece offline no aplicativo').filter({ visible: true }).first(),
   ).toBeVisible();
+  await page.goto('/protocolos?q=Dúvida sobre BESS');
+  await expect(page.getByText(/Nenhum protocolo/).first()).toBeVisible();
   await expect(page.getByText('Dúvida sobre BESS para demanda contratada')).toHaveCount(0);
 });
 

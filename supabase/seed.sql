@@ -367,6 +367,20 @@ values ('00000000-0000-4000-8000-000000000001', 'LEGAL-CDC', 1, 'Controle legal 
         'Referências: CDC art. 18 §1º (30 dias para sanar o vício) e art. 26. Validar com o jurídico antes de aprovar (D-05).',
         '10000000-0000-4000-8000-000000000001');
 
+-- Fase 6: peças de DEMONSTRAÇÃO com compatibilidade e um plano de manutenção em RASCUNHO (sem documento aprovado não há
+-- periodicidade: nada é agendado até a aprovação com o manual de O&M como fonte).
+insert into public.parts (organization_id, code, name, family) values
+  ('00000000-0000-4000-8000-000000000001', 'DEMO-MOD-POT', 'Módulo de potência (demonstração)', 'dc'),
+  ('00000000-0000-4000-8000-000000000001', 'DEMO-CABO-T2', 'Cabo de recarga Tipo 2 (demonstração)', 'ac');
+insert into public.part_compatibilities (part_id, model_id, organization_id, source_note)
+select p.id, e.model_id, p.organization_id, 'Demonstração'
+  from public.parts p join public.equipment e on e.serial_number = case p.code when 'DEMO-MOD-POT' then 'DEMO-DC-0000077' else 'DEMO-AC-0001234' end;
+insert into public.maintenance_plans (organization_id, code, name, model_id, tasks, created_by)
+select '00000000-0000-4000-8000-000000000001', 'PM-DC-DEMO', 'Preventiva EcoCharge DC (rascunho)', e.model_id,
+       '[{"code":"limpeza","title":"Limpeza externa e filtros de ar"},{"code":"conectores","title":"Inspeção de conectores e cabos"},{"code":"protecoes","title":"Teste de proteções (DR, disjuntores)"},{"code":"alarmes","title":"Leitura de alarmes e firmware"}]',
+       '10000000-0000-4000-8000-000000000003'
+  from public.equipment e where e.serial_number = 'DEMO-DC-0000077';
+
 -- Estado inicial real das integrações (o worker atualiza ao iniciar)
 insert into public.integrations (organization_id, kind, status) values
   ('00000000-0000-4000-8000-000000000001', 'whatsapp', 'nao_configurada'),

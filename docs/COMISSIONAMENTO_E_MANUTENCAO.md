@@ -20,3 +20,10 @@ Regras:
 - `maintenance_schedule` gerado por pg_cron; notificações de prevista (D-15, configurável) e atrasada; template WhatsApp `lembrete_manutencao` para contatos com opt-in.
 - `maintenance_records` com checklist executado, peças (`part_replacements`) e anexos.
 - Indicadores: manutenções em dia/atrasadas, falhas pós-manutenção, peças mais trocadas por modelo/lote.
+
+## 3. Implementação (Fase 6)
+
+- **Comissionamento** (`/comissionamentos`): `commissioning_start` (técnico com NR10 vigente para equipamento elétrico) abre um protocolo COM atribuído ao técnico e cria os 18 itens mínimos como pendentes. `commissioning_record_item` exige foto verificada nos itens marcados e valor medido nas medições; "não aplicável" exige justificativa. `commissioning_complete` calcula aprovado/com pendências, atualiza firmware, OCPP ID e data de instalação, agenda manutenção e pede o PDF. O worker gera o PDF e grava o SHA-256. `commissioning_accept` registra o aceite ou a recusa com documento parcial, IP, dispositivo e o hash.
+- **Manutenção** (`/manutencoes`): plano em rascunho até ter periodicidade e documento aprovado (`spec.approve` aprova). A aprovação agenda os equipamentos ativos do modelo. O worker avisa a equipe na antecedência do plano (padrão 15 dias) e quando atrasa (uma vez cada). `maintenance_record_register` exige resultado para todas as tarefas, fecha a ocorrência, grava peças e calcula a próxima.
+- **Peças** (`/pecas`): catálogo, compatibilidade por modelo/firmware, trocas com lote, séries e custo.
+- **Lembrete ao cliente**: pendente de modelo aprovado pela Meta (D-24).

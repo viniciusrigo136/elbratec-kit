@@ -49,7 +49,11 @@ test('portal → central: cliente escreve, atendente assume e responde, cliente 
     timeout: 30_000,
   });
 
-  // Em banco reaproveitado a conversa pode já estar com este atendente (rodada anterior)
+  // A IA indisponível passa a conversa para humanos: espera esse estado antes de agir
+  // (em banco reaproveitado ela pode já estar com este atendente, de uma rodada anterior)
+  await expect(
+    thread.getByText(/Aguardando um atendente assumir|Atendimento humano: Carlos Lima/),
+  ).toBeVisible({ timeout: 30_000 });
   const take = thread.getByRole('button', { name: /^Assumir/ });
   if (await take.isVisible()) await take.click();
   await expect(thread.getByText(/Atendimento humano: Carlos Lima/)).toBeVisible();

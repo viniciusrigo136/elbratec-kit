@@ -81,13 +81,9 @@ export function ConversationThread({
           </p>
         </div>
         {summary.protocol ? <Plate value={summary.protocol} label="Protocolo" size="sm" /> : null}
+        {/* "Assumir" fica sempre na mesma posição (à direita): quando a conversa passa para humano enquanto a tela
+            está aberta, o botão não troca de lugar com "Devolver à IA" debaixo do cursor. */}
         <div className="ml-auto flex items-center gap-2">
-          {human && ownedByMe === false ? (
-            <Button variant="primary" size="sm" onClick={onTakeOver} disabled={controlBusy}>
-              <UserRound aria-hidden="true" className="size-4" />{' '}
-              {summary.controlOwner ? 'Assumir de ' + summary.controlOwner : 'Assumir conversa'}
-            </Button>
-          ) : null}
           {human ? (
             <Button
               variant="secondary"
@@ -98,11 +94,15 @@ export function ConversationThread({
             >
               <Bot aria-hidden="true" className="size-4" /> Devolver à IA
             </Button>
-          ) : (
+          ) : null}
+          {!human || ownedByMe === false ? (
             <Button variant="primary" size="sm" onClick={onTakeOver} disabled={controlBusy}>
-              <UserRound aria-hidden="true" className="size-4" /> Assumir conversa
+              <UserRound aria-hidden="true" className="size-4" />{' '}
+              {human && summary.controlOwner
+                ? 'Assumir de ' + summary.controlOwner
+                : 'Assumir conversa'}
             </Button>
-          )}
+          ) : null}
         </div>
       </header>
 

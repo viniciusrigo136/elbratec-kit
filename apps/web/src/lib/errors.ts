@@ -70,6 +70,17 @@ const MESSAGES: Record<string, string> = {
   ELB_REPORT_REQUIRED: 'Escreva o relatório da visita (mínimo de 20 caracteres).',
   ELB_PHOTOS_REQUIRED: 'O recebimento exige fotos do equipamento.',
   ELB_ACCEPTANCE_REQUIRED: 'Informe o nome de quem aceitou a devolução.',
+  ELB_PART_INCOMPATIBLE:
+    'Esta peça não tem compatibilidade cadastrada com o modelo/firmware do equipamento.',
+  ELB_PERIODICITY_REQUIRES_DOCUMENT:
+    'O plano só pode ser aprovado com periodicidade e um documento técnico aprovado como fonte.',
+  ELB_TASKS_INCOMPLETE: 'Informe o resultado de todas as tarefas do plano.',
+  ELB_VALUE_REQUIRED: 'Informe o valor medido para aprovar este item.',
+  ELB_REPORT_NOT_READY: 'O relatório em PDF ainda não foi gerado. Aguarde e tente de novo.',
+  ELB_DOCUMENT_PARTIAL:
+    'Informe só parte do documento (no máximo 5 dígitos visíveis), nunca o número completo.',
+  ELB_ALREADY_RATED: 'Este atendimento já foi avaliado.',
+  ELB_CASE_ALREADY_EXISTS: 'Este caso já virou artigo na base de conhecimento.',
   ELB_INVITE_FAILED:
     'O convite não foi enviado. Confira o e-mail e a configuração de envio de e-mails do Supabase.',
 };

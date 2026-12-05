@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { Sql } from 'postgres';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -119,6 +120,65 @@ decisões de garantia, reparo ou substituição dependem de parecer de pessoa co
 </body></html>`;
 }
 
+const ITEM_RESULT: Record<string, string> = {
+  aprovado: 'Aprovado',
+  reprovado: 'Reprovado',
+  pendente: 'Pendente',
+  nao_aplicavel: 'Não aplicável',
+};
+
+/** HTML do relatório de comissionamento: dados estruturados do banco, tudo escapado; pendências destacadas. */
+export function renderComissionamentoHtml(data: D, version: number): string {
+  const eq = data.equipamento ?? {};
+  const pend = (data.itens ?? []).filter(
+    (i: D) => i.resultado === 'pendente' || i.resultado === 'reprovado',
+  ).length;
+  const quals = Object.entries((data.tecnico?.qualificacoes ?? {}) as Record<string, string>)
+    .map(([k, v]) => `${esc(k)} (válida até ${esc(v)})`)
+    .join(', ');
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Comissionamento ${esc(eq.serie)}</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  body { font-family: 'Helvetica Neue', Arial, sans-serif; color: #111; font-size: 10.5pt; line-height: 1.45; }
+  h1 { font-size: 16pt; margin: 0; } h2 { font-size: 11.5pt; margin: 18px 0 6px; border-bottom: 1px solid #ccc; padding-bottom: 3px; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #127A4E; padding-bottom: 8px; }
+  .stamp { border: 2px solid #127A4E; color: #127A4E; font-weight: 700; padding: 4px 10px; }
+  .stamp.warn { border-color: #b45309; color: #b45309; }
+  .plate { font-family: 'Courier New', monospace; font-weight: 700; font-size: 12pt; border: 1px solid #111; padding: 2px 6px; display: inline-block; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; } th, td { text-align: left; vertical-align: top; padding: 4px 6px; border-bottom: 1px solid #e5e5e5; }
+  th { font-size: 8.5pt; color: #555; text-transform: uppercase; letter-spacing: .03em; }
+  dl { display: grid; grid-template-columns: 150px 1fr; gap: 2px 10px; margin: 0; } dt { color: #555; }
+  .muted { color: #666; } .bad { color: #b42318; font-weight: 600; }
+  .note { font-size: 8.5pt; color: #555; margin-top: 18px; border-top: 1px solid #ccc; padding-top: 6px; }
+  .sign { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } .sign div { border-top: 1px solid #111; padding-top: 4px; font-size: 9pt; }
+</style></head><body>
+<div class="top"><div><h1>Relatório de comissionamento</h1><div class="muted">Elbratec · Central de Pós-Venda · versão ${version}</div>
+<div class="plate">${esc(eq.serie)}</div></div>
+<div class="stamp ${data.resultado === 'aprovado' ? '' : 'warn'}">${data.resultado === 'aprovado' ? 'APROVADO' : `COM PENDÊNCIAS (${pend})`}</div></div>
+
+<h2>Equipamento e local</h2><dl>
+<dt>Modelo</dt><dd>${esc(eq.modelo)} (${esc(eq.familia)})</dd><dt>Número de série</dt><dd>${esc(eq.serie)}</dd>
+<dt>Firmware</dt><dd>${esc(eq.firmware) || '—'}</dd><dt>OCPP ID</dt><dd>${esc(eq.ocpp_id) || '—'}</dd>
+<dt>Instalado em</dt><dd>${esc(eq.instalado_em) || '—'}</dd>
+<dt>Cliente</dt><dd>${data.cliente ? `${esc(data.cliente.nome)}, ${esc(data.cliente.cidade)}/${esc(data.cliente.uf)}` : '—'}</dd>
+<dt>Local</dt><dd>${esc(data.local?.endereco) || '—'}</dd><dt>Protocolo</dt><dd>${esc(data.protocolo)}</dd>
+<dt>Técnico</dt><dd>${esc(data.tecnico?.nome)}${quals ? ` · ${quals}` : ''}</dd><dt>Realizado em</dt><dd>${dt(data.realizado_em)}</dd></dl>
+
+<h2>Itens verificados</h2><table><tr><th>Item</th><th>Resultado</th><th>Medição</th><th>Evidências</th><th>Observação</th></tr>
+${(data.itens ?? [])
+  .map(
+    (i: D) =>
+      `<tr><td>${esc(i.titulo)}</td><td class="${i.resultado === 'aprovado' || i.resultado === 'nao_aplicavel' ? '' : 'bad'}">${esc(ITEM_RESULT[i.resultado] ?? i.resultado)}</td><td>${i.valor != null ? `${esc(i.valor)} ${esc(i.unidade)}` : esc(i.texto) || '—'}</td><td>${esc(i.evidencias)}</td><td>${esc(i.obs) || '—'}</td></tr>`,
+  )
+  .join('')}
+</table>
+
+<div class="sign"><div>Técnico responsável</div><div>Aceite do cliente (registrado no sistema com data, documento parcial e o hash deste PDF)</div></div>
+<p class="note">Gerado em ${dt(data.gerado_em)} a partir dos registros do sistema. Item sem evidência consta como pendente, nunca aprovado por omissão.
+Valores de referência (torque, tensão) seguem o manual aprovado do modelo. A ausência de comissionamento registrado não implica perda automática de garantia.</p>
+</body></html>`;
+}
+
 /** Gera o PDF de um relatório pendente e guarda no bucket privado `reports`. */
 export async function generateReport(
   deps: { sql: Sql; storage: SupabaseClient; render: PdfRenderer | null; logger: Logger },
@@ -142,14 +202,21 @@ export async function generateReport(
     await sql`select jobs_api.report_done(${report_id}, ${null}, false, 'gerador de PDF indisponível neste servidor (Chromium não encontrado)')`;
     return;
   }
-  const pdf = await render(renderTriagemHtml(r.data, r.version));
-  const path = `${r.organization_id}/${r.ticket_id}/triagem-v${r.version}-${report_id.slice(0, 8)}.pdf`;
+  const kind = r.data.tipo === 'comissionamento' ? 'comissionamento' : 'triagem';
+  const pdf = await render(
+    kind === 'comissionamento'
+      ? renderComissionamentoHtml(r.data, r.version)
+      : renderTriagemHtml(r.data, r.version),
+  );
+  // Hash do arquivo gerado: o aceite do cliente referencia exatamente este PDF
+  const sha256 = createHash('sha256').update(pdf).digest('hex');
+  const path = `${r.organization_id}/${r.ticket_id}/${kind}-v${r.version}-${report_id.slice(0, 8)}.pdf`;
   const { error } = await storage.storage
     .from('reports')
     .upload(path, pdf, { contentType: 'application/pdf', upsert: true }); // caminho único por relatório: repetir após falha é seguro
   if (error) throw new Error(`upload do relatório falhou: ${error.message}`);
-  await sql`select jobs_api.report_done(${report_id}, ${path}, true)`;
-  logger.info('relatório gerado', { report_id });
+  await sql`select jobs_api.report_done(${report_id}, ${path}, true, ${null}, ${sha256})`;
+  logger.info('relatório gerado', { report_id, kind });
 }
 
 /** Chromium via Playwright, se disponível no servidor do worker. */
