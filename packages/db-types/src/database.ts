@@ -417,6 +417,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"automation_rules": {
+                  Row: {
+                    "active": boolean,"code": string,"created_at": string,"id": string,"kind": string,"max_runs_per_ticket": number,"min_interval_minutes": number,"name": string,"organization_id": string,"params": NonNullable<Json>,"paused_reason": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"code": string,"created_at"?: string,"id"?: string,"kind": string,"max_runs_per_ticket"?: number,"min_interval_minutes"?: number,"name": string,"organization_id": string,"params"?: NonNullable<Json>,"paused_reason"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "active"?: boolean,"code"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"max_runs_per_ticket"?: number,"min_interval_minutes"?: number,"name"?: string,"organization_id"?: string,"params"?: NonNullable<Json>,"paused_reason"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "automation_rules_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "automation_rules_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"automation_runs": {
+                  Row: {
+                    "created_at": string,"id": number,"idempotency_key": string,"organization_id": string,"result": NonNullable<Json>,"rule_id": string,"status": string,"ticket_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"idempotency_key": string,"organization_id": string,"result"?: NonNullable<Json>,"rule_id": string,"status": string,"ticket_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"idempotency_key"?: string,"organization_id"?: string,"result"?: NonNullable<Json>,"rule_id"?: string,"status"?: string,"ticket_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "automation_runs_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "automation_runs_rule_id_fkey"
+      columns: ["rule_id"]
+isOneToOne: false
+      referencedRelation: "automation_rules"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "automation_runs_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"business_calendars": {
                   Row: {
                     "created_at": string,"cutoff_time": string,"holidays": (string)[],"id": string,"is_default": boolean,"name": string,"organization_id": string,"timezone": string,"updated_at": string,"work_hours": NonNullable<Json>
@@ -763,16 +821,110 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"departments": {
+                },"decision_messages": {
                   Row: {
-                    "active": boolean,"code": string,"created_at": string,"id": string,"name": string,"organization_id": string,"sort_order": number,"updated_at": string
+                    "alerts": (string)[],"created_at": string,"decision_id": string,"draft": string,"edited": boolean | null,"error": string | null,"final_text": string | null,"handled_at": string | null,"handled_by": string | null,"id": string,"message_id": string | null,"model": string | null,"organization_id": string,"source": string,"status": string,"ticket_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"code": string,"created_at"?: string,"id"?: string,"name": string,"organization_id": string,"sort_order"?: number,"updated_at"?: string
+                    "alerts"?: (string)[],"created_at"?: string,"decision_id": string,"draft": string,"edited"?: boolean | null,"error"?: string | null,"final_text"?: string | null,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"message_id"?: string | null,"model"?: string | null,"organization_id": string,"source"?: string,"status"?: string,"ticket_id": string
                   }
                   Update: {
-                    "active"?: boolean,"code"?: string,"created_at"?: string,"id"?: string,"name"?: string,"organization_id"?: string,"sort_order"?: number,"updated_at"?: string
+                    "alerts"?: (string)[],"created_at"?: string,"decision_id"?: string,"draft"?: string,"edited"?: boolean | null,"error"?: string | null,"final_text"?: string | null,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"message_id"?: string | null,"model"?: string | null,"organization_id"?: string,"source"?: string,"status"?: string,"ticket_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "decision_messages_decision_id_fkey"
+      columns: ["decision_id"]
+isOneToOne: true
+      referencedRelation: "decisions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decision_messages_handled_by_fkey"
+      columns: ["handled_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decision_messages_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decision_messages_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decision_messages_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"decisions": {
+                  Row: {
+                    "aal": string,"approval_limit_id": string | null,"author_id": string,"decided_at": string,"id": string,"justification": string,"kind": string,"limit_brl": number | null,"organization_id": string,"scope": string | null,"technical_review_id": string | null,"ticket_id": string,"value_brl": number,"warranty_claim_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aal": string,"approval_limit_id"?: string | null,"author_id": string,"decided_at"?: string,"id"?: string,"justification": string,"kind": string,"limit_brl"?: number | null,"organization_id": string,"scope"?: string | null,"technical_review_id"?: string | null,"ticket_id": string,"value_brl"?: number,"warranty_claim_id"?: string | null
+                  }
+                  Update: {
+                    "aal"?: string,"approval_limit_id"?: string | null,"author_id"?: string,"decided_at"?: string,"id"?: string,"justification"?: string,"kind"?: string,"limit_brl"?: number | null,"organization_id"?: string,"scope"?: string | null,"technical_review_id"?: string | null,"ticket_id"?: string,"value_brl"?: number,"warranty_claim_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "decisions_approval_limit_id_fkey"
+      columns: ["approval_limit_id"]
+isOneToOne: false
+      referencedRelation: "approval_limits"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decisions_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decisions_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decisions_technical_review_id_fkey"
+      columns: ["technical_review_id"]
+isOneToOne: false
+      referencedRelation: "technical_reviews"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decisions_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decisions_warranty_claim_id_fkey"
+      columns: ["warranty_claim_id"]
+isOneToOne: false
+      referencedRelation: "warranty_claims"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"departments": {
+                  Row: {
+                    "active": boolean,"code": string,"created_at": string,"escalation_chain": (string)[],"id": string,"name": string,"organization_id": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"code": string,"created_at"?: string,"escalation_chain"?: (string)[],"id"?: string,"name": string,"organization_id": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"code"?: string,"created_at"?: string,"escalation_chain"?: (string)[],"id"?: string,"name"?: string,"organization_id"?: string,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1817,6 +1969,102 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"rma_cases": {
+                  Row: {
+                    "accepted_at": string | null,"accepted_by_name": string | null,"authorized_by": string,"costs": NonNullable<Json>,"created_at": string,"decision_id": string,"equipment_id": string | null,"expense_limit_id": string | null,"id": string,"logistics": NonNullable<Json>,"logistics_cost_brl": number,"organization_id": string,"received_photos": (string)[],"rma_number": string,"status": string,"ticket_id": string,"tracking_code": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"accepted_by_name"?: string | null,"authorized_by": string,"costs"?: NonNullable<Json>,"created_at"?: string,"decision_id": string,"equipment_id"?: string | null,"expense_limit_id"?: string | null,"id"?: string,"logistics"?: NonNullable<Json>,"logistics_cost_brl"?: number,"organization_id": string,"received_photos"?: (string)[],"rma_number": string,"status"?: string,"ticket_id": string,"tracking_code"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"accepted_by_name"?: string | null,"authorized_by"?: string,"costs"?: NonNullable<Json>,"created_at"?: string,"decision_id"?: string,"equipment_id"?: string | null,"expense_limit_id"?: string | null,"id"?: string,"logistics"?: NonNullable<Json>,"logistics_cost_brl"?: number,"organization_id"?: string,"received_photos"?: (string)[],"rma_number"?: string,"status"?: string,"ticket_id"?: string,"tracking_code"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rma_cases_authorized_by_fkey"
+      columns: ["authorized_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rma_cases_decision_id_fkey"
+      columns: ["decision_id"]
+isOneToOne: false
+      referencedRelation: "decisions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rma_cases_equipment_id_fkey"
+      columns: ["equipment_id"]
+isOneToOne: false
+      referencedRelation: "equipment"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rma_cases_expense_limit_id_fkey"
+      columns: ["expense_limit_id"]
+isOneToOne: false
+      referencedRelation: "approval_limits"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rma_cases_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rma_cases_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rma_events": {
+                  Row: {
+                    "actor_id": string | null,"attachment_ids": (string)[],"from_status": string | null,"id": number,"note": string | null,"occurred_at": string,"organization_id": string,"rma_id": string,"to_status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"attachment_ids"?: (string)[],"from_status"?: string | null,"id"?: never,"note"?: string | null,"occurred_at"?: string,"organization_id": string,"rma_id": string,"to_status": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"attachment_ids"?: (string)[],"from_status"?: string | null,"id"?: never,"note"?: string | null,"occurred_at"?: string,"organization_id"?: string,"rma_id"?: string,"to_status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rma_events_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rma_events_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rma_events_rma_id_fkey"
+      columns: ["rma_id"]
+isOneToOne: false
+      referencedRelation: "rma_cases"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rma_transitions": {
+                  Row: {
+                    "from_status": string,"to_status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "from_status": string,"to_status": string
+                  }
+                  Update: {
+                    "from_status"?: string,"to_status"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"role_permissions": {
                   Row: {
                     "permission_code": string,"role_id": string
@@ -1981,6 +2229,100 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"service_orders": {
+                  Row: {
+                    "authorized_by": string,"cancel_reason": string | null,"closed_at": string | null,"created_at": string,"decision_id": string,"description": string,"equipment_id": string | null,"id": string,"number": string,"organization_id": string,"status": string,"ticket_id": string,"type": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "authorized_by": string,"cancel_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"decision_id": string,"description": string,"equipment_id"?: string | null,"id"?: string,"number": string,"organization_id": string,"status"?: string,"ticket_id": string,"type": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "authorized_by"?: string,"cancel_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"decision_id"?: string,"description"?: string,"equipment_id"?: string | null,"id"?: string,"number"?: string,"organization_id"?: string,"status"?: string,"ticket_id"?: string,"type"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "service_orders_authorized_by_fkey"
+      columns: ["authorized_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "service_orders_decision_id_fkey"
+      columns: ["decision_id"]
+isOneToOne: false
+      referencedRelation: "decisions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "service_orders_equipment_id_fkey"
+      columns: ["equipment_id"]
+isOneToOne: false
+      referencedRelation: "equipment"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "service_orders_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "service_orders_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"service_visits": {
+                  Row: {
+                    "cancel_reason": string | null,"checkin_at": string | null,"checkin_location": Json | null,"checklist_run_id": string | null,"checkout_at": string | null,"created_at": string,"id": string,"organization_id": string,"outcome": string | null,"report": string | null,"required_qualifications": (string)[],"scheduled_by": string,"scheduled_end": string,"scheduled_start": string,"service_order_id": string,"status": string,"technician_id": string,"ticket_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancel_reason"?: string | null,"checkin_at"?: string | null,"checkin_location"?: Json | null,"checklist_run_id"?: string | null,"checkout_at"?: string | null,"created_at"?: string,"id"?: string,"organization_id": string,"outcome"?: string | null,"report"?: string | null,"required_qualifications"?: (string)[],"scheduled_by": string,"scheduled_end": string,"scheduled_start": string,"service_order_id": string,"status"?: string,"technician_id": string,"ticket_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "cancel_reason"?: string | null,"checkin_at"?: string | null,"checkin_location"?: Json | null,"checklist_run_id"?: string | null,"checkout_at"?: string | null,"created_at"?: string,"id"?: string,"organization_id"?: string,"outcome"?: string | null,"report"?: string | null,"required_qualifications"?: (string)[],"scheduled_by"?: string,"scheduled_end"?: string,"scheduled_start"?: string,"service_order_id"?: string,"status"?: string,"technician_id"?: string,"ticket_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "service_visits_checklist_run_id_fkey"
+      columns: ["checklist_run_id"]
+isOneToOne: false
+      referencedRelation: "checklist_runs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "service_visits_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "service_visits_scheduled_by_fkey"
+      columns: ["scheduled_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "service_visits_service_order_id_fkey"
+      columns: ["service_order_id"]
+isOneToOne: false
+      referencedRelation: "service_orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "service_visits_technician_id_fkey"
+      columns: ["technician_id"]
+isOneToOne: false
+      referencedRelation: "technicians"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "service_visits_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"sla_policies": {
                   Row: {
                     "active": boolean,"approved_at": string | null,"approved_by": string | null,"created_at": string,"department_id": string | null,"id": string,"milestones": NonNullable<Json>,"organization_id": string,"priority": string,"version": number
@@ -2010,6 +2352,82 @@ isOneToOne: false
       columns: ["organization_id"]
 isOneToOne: false
       referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"technical_reviews": {
+                  Row: {
+                    "aal": string,"author_id": string,"conclusion": string,"diagnosis_id": string | null,"evidence_ids": (string)[],"id": string,"justification": string,"next_action": string,"organization_id": string,"references_": NonNullable<Json>,"revision": number,"signed_at": string,"supersedes_id": string | null,"ticket_id": string,"warranty_claim_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aal": string,"author_id": string,"conclusion": string,"diagnosis_id"?: string | null,"evidence_ids"?: (string)[],"id"?: string,"justification": string,"next_action": string,"organization_id": string,"references_"?: NonNullable<Json>,"revision": number,"signed_at"?: string,"supersedes_id"?: string | null,"ticket_id": string,"warranty_claim_id"?: string | null
+                  }
+                  Update: {
+                    "aal"?: string,"author_id"?: string,"conclusion"?: string,"diagnosis_id"?: string | null,"evidence_ids"?: (string)[],"id"?: string,"justification"?: string,"next_action"?: string,"organization_id"?: string,"references_"?: NonNullable<Json>,"revision"?: number,"signed_at"?: string,"supersedes_id"?: string | null,"ticket_id"?: string,"warranty_claim_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "technical_reviews_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "technical_reviews_diagnosis_id_fkey"
+      columns: ["diagnosis_id"]
+isOneToOne: false
+      referencedRelation: "diagnoses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "technical_reviews_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "technical_reviews_supersedes_id_fkey"
+      columns: ["supersedes_id"]
+isOneToOne: false
+      referencedRelation: "technical_reviews"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "technical_reviews_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "technical_reviews_warranty_claim_id_fkey"
+      columns: ["warranty_claim_id"]
+isOneToOne: false
+      referencedRelation: "warranty_claims"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"technicians": {
+                  Row: {
+                    "active": boolean,"created_at": string,"id": string,"notes": string | null,"organization_id": string,"profile_id": string,"qualifications": NonNullable<Json>,"regions": (string)[],"specialties": (string)[],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"id"?: string,"notes"?: string | null,"organization_id": string,"profile_id": string,"qualifications"?: NonNullable<Json>,"regions"?: (string)[],"specialties"?: (string)[],"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"id"?: string,"notes"?: string | null,"organization_id"?: string,"profile_id"?: string,"qualifications"?: NonNullable<Json>,"regions"?: (string)[],"specialties"?: (string)[],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "technicians_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "technicians_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -2053,17 +2471,23 @@ isOneToOne: false
                   ]
                 },"ticket_deadlines": {
                   Row: {
-                    "breached_at": string | null,"created_at": string,"due_at": string,"id": string,"kind": string,"label": string,"met_at": string | null,"milestone": string,"organization_id": string,"paused": boolean,"sla_policy_id": string | null,"starts_at": string,"ticket_id": string
+                    "alerted_levels": (number)[],"breached_at": string | null,"created_at": string,"due_at": string,"escalated_at": string | null,"escalated_to": string | null,"id": string,"kind": string,"label": string,"met_at": string | null,"milestone": string,"organization_id": string,"paused": boolean,"sla_policy_id": string | null,"starts_at": string,"ticket_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "breached_at"?: string | null,"created_at"?: string,"due_at": string,"id"?: string,"kind": string,"label": string,"met_at"?: string | null,"milestone": string,"organization_id": string,"paused"?: boolean,"sla_policy_id"?: string | null,"starts_at": string,"ticket_id": string
+                    "alerted_levels"?: (number)[],"breached_at"?: string | null,"created_at"?: string,"due_at": string,"escalated_at"?: string | null,"escalated_to"?: string | null,"id"?: string,"kind": string,"label": string,"met_at"?: string | null,"milestone": string,"organization_id": string,"paused"?: boolean,"sla_policy_id"?: string | null,"starts_at": string,"ticket_id": string
                   }
                   Update: {
-                    "breached_at"?: string | null,"created_at"?: string,"due_at"?: string,"id"?: string,"kind"?: string,"label"?: string,"met_at"?: string | null,"milestone"?: string,"organization_id"?: string,"paused"?: boolean,"sla_policy_id"?: string | null,"starts_at"?: string,"ticket_id"?: string
+                    "alerted_levels"?: (number)[],"breached_at"?: string | null,"created_at"?: string,"due_at"?: string,"escalated_at"?: string | null,"escalated_to"?: string | null,"id"?: string,"kind"?: string,"label"?: string,"met_at"?: string | null,"milestone"?: string,"organization_id"?: string,"paused"?: boolean,"sla_policy_id"?: string | null,"starts_at"?: string,"ticket_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "ticket_deadlines_escalated_to_fkey"
+      columns: ["escalated_to"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "ticket_deadlines_organization_id_fkey"
       columns: ["organization_id"]
 isOneToOne: false
@@ -2313,6 +2737,94 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"warranty_claims": {
+                  Row: {
+                    "cancel_reason": string | null,"claimed_at": string,"consumer_relationship": string,"contract_status": string,"contract_until": string | null,"coverage_status": string,"created_at": string,"decided_at": string | null,"equipment_id": string | null,"id": string,"install_date": string | null,"legal_policy_id": string | null,"opened_by": string | null,"organization_id": string,"pending_items": NonNullable<Json>,"policy_id": string | null,"purchase_date": string | null,"ticket_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancel_reason"?: string | null,"claimed_at": string,"consumer_relationship"?: string,"contract_status"?: string,"contract_until"?: string | null,"coverage_status"?: string,"created_at"?: string,"decided_at"?: string | null,"equipment_id"?: string | null,"id"?: string,"install_date"?: string | null,"legal_policy_id"?: string | null,"opened_by"?: string | null,"organization_id": string,"pending_items"?: NonNullable<Json>,"policy_id"?: string | null,"purchase_date"?: string | null,"ticket_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "cancel_reason"?: string | null,"claimed_at"?: string,"consumer_relationship"?: string,"contract_status"?: string,"contract_until"?: string | null,"coverage_status"?: string,"created_at"?: string,"decided_at"?: string | null,"equipment_id"?: string | null,"id"?: string,"install_date"?: string | null,"legal_policy_id"?: string | null,"opened_by"?: string | null,"organization_id"?: string,"pending_items"?: NonNullable<Json>,"policy_id"?: string | null,"purchase_date"?: string | null,"ticket_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "warranty_claims_equipment_id_fkey"
+      columns: ["equipment_id"]
+isOneToOne: false
+      referencedRelation: "equipment"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "warranty_claims_legal_policy_id_fkey"
+      columns: ["legal_policy_id"]
+isOneToOne: false
+      referencedRelation: "warranty_policies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "warranty_claims_opened_by_fkey"
+      columns: ["opened_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "warranty_claims_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "warranty_claims_policy_id_fkey"
+      columns: ["policy_id"]
+isOneToOne: false
+      referencedRelation: "warranty_policies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "warranty_claims_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"warranty_policies": {
+                  Row: {
+                    "approved_at": string | null,"approved_by": string | null,"code": string,"conditions": NonNullable<Json>,"created_at": string,"created_by": string | null,"duration_months": number | null,"family": string | null,"id": string,"kind": string,"legal_review_status": string,"legal_reviewed_by_name": string | null,"model_id": string | null,"name": string,"notes": string | null,"organization_id": string,"status": string,"valid_from": string | null,"valid_to": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_at"?: string | null,"approved_by"?: string | null,"code": string,"conditions"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"duration_months"?: number | null,"family"?: string | null,"id"?: string,"kind": string,"legal_review_status"?: string,"legal_reviewed_by_name"?: string | null,"model_id"?: string | null,"name": string,"notes"?: string | null,"organization_id": string,"status"?: string,"valid_from"?: string | null,"valid_to"?: string | null,"version"?: number
+                  }
+                  Update: {
+                    "approved_at"?: string | null,"approved_by"?: string | null,"code"?: string,"conditions"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"duration_months"?: number | null,"family"?: string | null,"id"?: string,"kind"?: string,"legal_review_status"?: string,"legal_reviewed_by_name"?: string | null,"model_id"?: string | null,"name"?: string,"notes"?: string | null,"organization_id"?: string,"status"?: string,"valid_from"?: string | null,"valid_to"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "warranty_policies_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "warranty_policies_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "warranty_policies_model_id_fkey"
+      columns: ["model_id"]
+isOneToOne: false
+      referencedRelation: "product_models"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "warranty_policies_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"webhook_events": {
                   Row: {
                     "error": string | null,"external_id": string,"id": string,"kind": string,"organization_id": string | null,"payload": NonNullable<Json>,"processed_at": string | null,"provider": string,"received_at": string,"signature_valid": boolean
@@ -2382,6 +2894,9 @@ isOneToOne: false
               "action": string,"actor_id": string,"actor_kind": string,"actor_name": string,"after": Json,"at": string,"before": Json,"entity": string,"entity_id": string,"id": number
             }[]
                            },
+"automation_rule_update":
+{ Args: { "p_active": boolean,"p_max_runs": number,"p_min_interval": number,"p_params": Json,"p_reason": string,"p_rule": string }; Returns: undefined
+                           },
 "checklist_approve":
 { Args: { "p_version": string }; Returns: undefined
                            },
@@ -2436,6 +2951,23 @@ isOneToOne: false
 "dashboard_summary":
 { Args: { "p_org": string }; Returns: Json
                            },
+"decision_message_discard":
+{ Args: { "p_draft": string,"p_reason": string }; Returns: undefined
+                           },
+"decision_message_send":
+{ Args: { "p_draft": string,"p_text": string }; Returns: string
+                           },
+"decision_register":
+{ Args: { "p_claim"?: string,"p_justification": string,"p_kind": string,"p_review"?: string,"p_ticket": string,"p_value_brl"?: number }; Returns: string
+                           },
+"decisions_today":
+{ Args: { "p_org": string }; Returns: {
+              "assigned_to": string,"assignee_name": string,"breached": boolean,"claim_status": string,"department": string,"due_at": string,"escalated_to": string,"has_review": boolean,"pct": number,"priority": string,"protocol_number": string,"status": string,"ticket_id": string,"title": string
+            }[]
+                           },
+"department_set_escalation":
+{ Args: { "p_chain": (string)[],"p_department": string }; Returns: undefined
+                           },
 "diagnosis_save":
 { Args: { "p_category": string,"p_hypotheses": Json,"p_next": string,"p_preliminary"?: boolean,"p_summary": string,"p_ticket": string }; Returns: string
                            },
@@ -2488,6 +3020,9 @@ isOneToOne: false
 "knowledge_unpublish":
 { Args: { "p_article": string,"p_reason": string }; Returns: undefined
                            },
+"legal_deadline_mark_met":
+{ Args: { "p_deadline": string,"p_reason": string }; Returns: undefined
+                           },
 "member_set_active":
 { Args: { "p_active": boolean,"p_membership": string }; Returns: undefined
                            },
@@ -2536,6 +3071,12 @@ isOneToOne: false
 "report_request":
 { Args: { "p_ticket": string }; Returns: string
                            },
+"rma_advance":
+{ Args: { "p_accepted_by"?: string,"p_note"?: string,"p_photos"?: (string)[],"p_rma": string,"p_to": string,"p_tracking"?: string }; Returns: undefined
+                           },
+"rma_open":
+{ Args: { "p_decision": string,"p_logistics"?: Json,"p_logistics_cost"?: number,"p_ticket": string }; Returns: string
+                           },
 "search_global":
 { Args: { "p_limit"?: number,"p_org": string,"p_query": string }; Returns: {
               "id": string,"kind": string,"rank": number,"subtitle": string,"title": string
@@ -2557,8 +3098,23 @@ isOneToOne: false
 "security_settings_update":
 { Args: { "p_minutes": number,"p_org": string,"p_roles": (string)[],"p_threshold": number }; Returns: undefined
                            },
+"service_order_close":
+{ Args: { "p_order": string,"p_reason"?: string,"p_status": string }; Returns: undefined
+                           },
+"service_order_open":
+{ Args: { "p_decision": string,"p_description": string,"p_ticket": string,"p_type": string }; Returns: string
+                           },
+"sla_overview":
+{ Args: { "p_org": string }; Returns: Json
+                           },
 "sla_policy_publish":
 { Args: { "p_department"?: string,"p_milestones": Json,"p_org": string,"p_priority": string }; Returns: string
+                           },
+"technical_review_sign":
+{ Args: { "p_claim"?: string,"p_conclusion": string,"p_evidence"?: (string)[],"p_justification": string,"p_next_action": string,"p_references"?: Json,"p_ticket": string }; Returns: string
+                           },
+"technician_save":
+{ Args: { "p_active"?: boolean,"p_notes"?: string,"p_org": string,"p_profile": string,"p_qualifications": Json,"p_regions": (string)[],"p_specialties": (string)[] }; Returns: string
                            },
 "ticket_add_note":
 { Args: { "p_text": string,"p_ticket": string }; Returns: undefined
@@ -2585,6 +3141,36 @@ isOneToOne: false
                            },
 "upload_policy_update":
 { Args: { "p_category": string,"p_enabled": boolean,"p_max_mb": number,"p_org": string }; Returns: undefined
+                           },
+"visit_cancel":
+{ Args: { "p_reason": string,"p_status": string,"p_visit": string }; Returns: undefined
+                           },
+"visit_check_in":
+{ Args: { "p_location"?: Json,"p_visit": string }; Returns: undefined
+                           },
+"visit_check_out":
+{ Args: { "p_checklist_run"?: string,"p_outcome": string,"p_report": string,"p_visit": string }; Returns: undefined
+                           },
+"visit_schedule":
+{ Args: { "p_end": string,"p_extra_qualifications"?: (string)[],"p_order": string,"p_start": string,"p_technician": string }; Returns: string
+                           },
+"warranty_claim_cancel":
+{ Args: { "p_claim": string,"p_reason": string }; Returns: undefined
+                           },
+"warranty_claim_open":
+{ Args: { "p_install_date"?: string,"p_purchase_date"?: string,"p_relationship"?: string,"p_ticket": string }; Returns: string
+                           },
+"warranty_claim_refresh":
+{ Args: { "p_claim": string }; Returns: Json
+                           },
+"warranty_claim_update":
+{ Args: { "p_claim": string,"p_install_date": string,"p_purchase_date": string,"p_relationship": string }; Returns: Json
+                           },
+"warranty_policy_approve":
+{ Args: { "p_legal_reviewer"?: string,"p_policy": string }; Returns: undefined
+                           },
+"warranty_policy_save":
+{ Args: { "p_code": string,"p_conditions": Json,"p_duration_months": number,"p_family": string,"p_kind": string,"p_model": string,"p_name": string,"p_notes": string,"p_org": string,"p_valid_from": string,"p_valid_to": string }; Returns: string
                            },
 "webhook_ingest":
 { Args: { "p_external_id": string,"p_kind": string,"p_org"?: string,"p_payload": Json,"p_provider": string,"p_signature_valid": boolean }; Returns: Json

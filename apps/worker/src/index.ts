@@ -9,6 +9,7 @@ import { processOne, type QueueMsg } from './queues/loop';
 import { processWebhookEvent } from './atendimento/inbound';
 import { handleAiTurn } from './atendimento/ai-turn';
 import { handleSuggestion } from './atendimento/suggest';
+import { handleDecisionDraft } from './garantia/decision-draft';
 import { dispatchOutbox } from './atendimento/outbox';
 import { reportIntegrations } from './atendimento/integrations';
 import { downloadPendingMedia } from './atendimento/media-download';
@@ -88,6 +89,7 @@ async function main() {
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
   const max = config.WORKER_MAX_ATTEMPTS;
 
+  let lastSlaTick = 0;
   const steps: Record<string, () => Promise<boolean>> = {
     docs: () =>
       processNextDoc({
@@ -138,6 +140,27 @@ async function main() {
         },
         handle: (m) => handleSuggestion(aiSql, llm, m.message, logger),
       }),
+    decision_draft: () =>
+      processOne({
+        name: 'decision_draft',
+        maxAttempts: max,
+        logger,
+        read: async () =>
+          (await aiSql<QueueMsg[]>`select * from ai_api.decision_draft_read(120, 1)`)[0],
+        finish: async (id, ok, err, dead) => {
+          await aiSql`select ai_api.decision_draft_finish(${id}, ${ok}, ${err}, ${dead})`;
+        },
+        handle: (m) => handleDecisionDraft(aiSql, llm, m.message, logger),
+      }),
+    sla: async () => {
+      // Relógio do SLA: no máximo uma rodada por minuto (alertas, violações, escalonamentos, automações)
+      if (Date.now() - lastSlaTick < 60_000) return false;
+      lastSlaTick = Date.now();
+      const [r] = await jobSql<{ r: Record<string, number> }[]>`select jobs_api.sla_tick() as r`;
+      const total = Object.values(r?.r ?? {}).reduce((a, b) => a + b, 0);
+      if (total > 0) logger.info('sla', r?.r ?? {});
+      return false;
+    },
     outbox: async () => (await dispatchOutbox(jobSql, whatsapp, logger)) > 0,
     scan: () =>
       processOne({

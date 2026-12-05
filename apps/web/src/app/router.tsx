@@ -40,6 +40,14 @@ import { ContaSegurancaPage } from '@/features/seguranca/ContaSegurancaPage';
 import { SegurancaAdminPage } from '@/features/seguranca/SegurancaAdminPage';
 import { AvaliacoesPage } from '@/features/ia/AvaliacoesPage';
 import { QualidadePage } from '@/features/ia/QualidadePage';
+import {
+  AssistenciaPage,
+  AutomacoesPage,
+  GarantiasPage,
+  RmaPage,
+  TecnicosPage,
+  VisitasPage,
+} from '@/features/garantia/pages';
 import type { ModulePath } from './modules';
 
 import { PortalHome, PortalLayout } from '@/features/portal/PortalLayout';
@@ -124,6 +132,12 @@ const IMPLEMENTED: Partial<Record<ModulePath, () => React.JSX.Element>> = {
   '/integracoes': IntegracoesPage,
   '/configuracoes/ia': ConfiguracoesIaPage,
   '/checklists': ChecklistsPage,
+  '/assistencia': AssistenciaPage,
+  '/garantias': GarantiasPage,
+  '/visitas': VisitasPage,
+  '/rma': RmaPage,
+  '/tecnicos': TecnicosPage,
+  '/automacoes': AutomacoesPage,
 };
 
 const moduleRoutes = ALL_MODULES.map((module) =>

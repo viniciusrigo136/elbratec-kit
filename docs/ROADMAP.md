@@ -1,6 +1,6 @@
 # Roadmap e critérios de aceitação por fase
 
-Fase atual: **Fase 5 — Garantias e assistência** (Fases 0 a 4 concluídas em 29/11/2026; pacote 4.1 — MFA, antivírus e qualidade da IA — concluído em 30/11/2026; ver `docs/fases/`).
+Fase atual: **Fase 6 — Gestão de equipamentos e indicadores** (Fases 0 a 4 concluídas em 29/11/2026; pacote 4.1 e Fase 5 concluídos em 30/11/2026; ver `docs/fases/`).
 
 Cada fase termina com: migrações revisáveis, testes verdes, docs atualizadas, relatório da fase em `docs/fases/FASE_N.md` (o que foi entregue, evidência de testes, o que ficou pendente e por quê).
 
@@ -36,7 +36,7 @@ Migrações a partir de 0022 (0019–0021 usadas pelo pacote 4.1). Políticas de
 
 ## Fase 6 — Gestão de equipamentos e indicadores
 
-Migrações 0018–0020. `/comissionamentos` (com aceite e PDF), `/manutencoes` (planos, agenda, lembretes), `/pecas`, `/relatorios` e dashboard completo (definições de `GARANTIAS_E_SLA.md` §6), CSAT, recorrência por modelo/lote/firmware/região, ciclo caso → artigo (CA-18).
+Migrações a partir de 0025. `/comissionamentos` (com aceite e PDF), `/manutencoes` (planos, agenda, lembretes), `/pecas`, `/relatorios` e dashboard completo (definições de `GARANTIAS_E_SLA.md` §6), CSAT, recorrência por modelo/lote/firmware/região, ciclo caso → artigo (CA-18).
 **Aceite:** CA-18; indicadores batem com consultas SQL de conferência; manutenção atrasada notifica.
 
 ## Fase 7 — Homologação e produção
