@@ -2569,14 +2569,14 @@ isOneToOne: false
                   ]
                 },"security_settings": {
                   Row: {
-                    "lockout_minutes": number,"lockout_threshold": number,"mfa_required_roles": (string)[],"organization_id": string,"updated_at": string,"updated_by": string | null
+                    "lockout_minutes": number,"lockout_threshold": number,"mfa_enforced": boolean,"mfa_required_roles": (string)[],"organization_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "lockout_minutes"?: number,"lockout_threshold"?: number,"mfa_required_roles"?: (string)[],"organization_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "lockout_minutes"?: number,"lockout_threshold"?: number,"mfa_enforced"?: boolean,"mfa_required_roles"?: (string)[],"organization_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "lockout_minutes"?: number,"lockout_threshold"?: number,"mfa_required_roles"?: (string)[],"organization_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "lockout_minutes"?: number,"lockout_threshold"?: number,"mfa_enforced"?: boolean,"mfa_required_roles"?: (string)[],"organization_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -3531,6 +3531,9 @@ isOneToOne: false
 { Args: { "p_org": string }; Returns: {
               "email": string,"fatores": number,"full_name": string,"mfa_obrigatorio": boolean,"profile_id": string,"roles": (string)[],"ultimo_acesso": string,"ultimo_bloqueio": string
             }[]
+                           },
+"security_mfa_enforcement_set":
+{ Args: { "p_enforced": boolean,"p_org": string,"p_reason": string }; Returns: undefined
                            },
 "security_settings_update":
 { Args: { "p_minutes": number,"p_org": string,"p_roles": (string)[],"p_threshold": number }; Returns: undefined

@@ -60,6 +60,8 @@ RBAC por organização: `profile` → `membership` (org, departamentos) → `rol
 
 ### 4.1 Verificação em duas etapas (MFA) — implementado no pacote 4.1
 
+> **Configurável por organização (ADR-076).** Com `mfa_enforced` desligado nenhum papel precisa do segundo fator e as operações sensíveis não o pedem. Na organização real Elbratec a exigência foi **desligada em 05/12/2026 por decisão do cliente**; religar em Usuários → Segurança e MFA. O texto abaixo descreve o comportamento com a exigência ligada (padrão).
+
 - **TOTP do Supabase Auth** (apps autenticadores). Obrigatório para `admin`, `gestor`, `responsavel_tecnico` (fixo); configurável para os demais papéis em Usuários → Segurança e MFA; opcional para clientes (portal).
 - **Imposto no banco, não só na tela**: `private.has_permission` nega tudo a papel com MFA obrigatório sem sessão `aal2`; `private.require_permission` responde `ELB_MFA_REQUIRED`. Operações sensíveis (`private.is_sensitive_permission`: usuários, papéis, integrações, IA, prompts, segurança, garantia, reparo, despesas, aprovações, publicação, rebaixar prioridade crítica, avaliação da IA) exigem `aal2` de qualquer pessoa.
 - **Bloqueio por tentativas** (ganchos `password_verification_attempt` e `mfa_verification_attempt`): após N falhas na janela configurada (padrão 5 em 15 min) o acesso é recusado e registrado.

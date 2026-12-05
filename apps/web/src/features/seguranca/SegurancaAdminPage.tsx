@@ -81,69 +81,73 @@ function PolicyPanel() {
       </Panel>
     );
   const roles = settings.data?.mfa_required_roles ?? MANDATORY;
+  const enforced = settings.data?.mfa_enforced ?? true;
   return (
     <Panel title="Verificação em duas etapas (MFA)">
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(e: FormEvent<HTMLFormElement>) => {
-          e.preventDefault();
-          const f = new FormData(e.currentTarget);
-          save.mutate({
-            roles: f.getAll('role').map(String),
-            threshold: Number(f.get('threshold')),
-            minutes: Number(f.get('minutes')),
-          });
-        }}
-      >
-        <fieldset>
-          <legend className="mb-2 text-sm font-medium">
-            Papéis que só acessam com autenticador
-          </legend>
-          <div className="flex flex-wrap gap-4">
-            {Object.entries(ROLE_LABEL).map(([code, label]) => (
-              <label key={code} className="inline-flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  name="role"
-                  value={code}
-                  defaultChecked={roles.includes(code)}
-                  disabled={MANDATORY.includes(code)}
-                />
-                {label}
-                {MANDATORY.includes(code) ? (
-                  <span className="text-xs text-muted">(obrigatório)</span>
-                ) : null}
-              </label>
-            ))}
+      <MfaEnforcementSwitch enforced={enforced} />
+      {enforced ? (
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(e: FormEvent<HTMLFormElement>) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            save.mutate({
+              roles: f.getAll('role').map(String),
+              threshold: Number(f.get('threshold')),
+              minutes: Number(f.get('minutes')),
+            });
+          }}
+        >
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium">
+              Papéis que só acessam com autenticador
+            </legend>
+            <div className="flex flex-wrap gap-4">
+              {Object.entries(ROLE_LABEL).map(([code, label]) => (
+                <label key={code} className="inline-flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    name="role"
+                    value={code}
+                    defaultChecked={roles.includes(code)}
+                    disabled={MANDATORY.includes(code)}
+                  />
+                  {label}
+                  {MANDATORY.includes(code) ? (
+                    <span className="text-xs text-muted">(obrigatório)</span>
+                  ) : null}
+                </label>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-muted">
+              Clientes podem ativar no portal (opcional). Operações sensíveis (usuários,
+              integrações, IA, garantia, aprovações) exigem o código para qualquer pessoa.
+            </p>
+          </fieldset>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <TextField
+              name="threshold"
+              type="number"
+              min={3}
+              max={20}
+              label="Bloquear após tentativas erradas"
+              defaultValue={settings.data?.lockout_threshold ?? 5}
+            />
+            <TextField
+              name="minutes"
+              type="number"
+              min={5}
+              max={1440}
+              label="Janela e duração do bloqueio (minutos)"
+              defaultValue={settings.data?.lockout_minutes ?? 15}
+            />
           </div>
-          <p className="mt-2 text-xs text-muted">
-            Clientes podem ativar no portal (opcional). Operações sensíveis (usuários, integrações,
-            IA, garantia, aprovações) exigem o código para qualquer pessoa.
-          </p>
-        </fieldset>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <TextField
-            name="threshold"
-            type="number"
-            min={3}
-            max={20}
-            label="Bloquear após tentativas erradas"
-            defaultValue={settings.data?.lockout_threshold ?? 5}
-          />
-          <TextField
-            name="minutes"
-            type="number"
-            min={5}
-            max={1440}
-            label="Janela e duração do bloqueio (minutos)"
-            defaultValue={settings.data?.lockout_minutes ?? 15}
-          />
-        </div>
-        <FormError error={save.error} />
-        <Button type="submit" variant="primary" className="self-start" disabled={save.isPending}>
-          {save.isSuccess ? 'Salvo' : 'Salvar política'}
-        </Button>
-      </form>
+          <FormError error={save.error} />
+          <Button type="submit" variant="primary" className="self-start" disabled={save.isPending}>
+            {save.isSuccess ? 'Salvo' : 'Salvar política'}
+          </Button>
+        </form>
+      ) : null}
     </Panel>
   );
 }
@@ -529,5 +533,71 @@ function EventsPanel() {
         </div>
       ) : null}
     </Panel>
+  );
+}
+
+/** Exigência de MFA na organização (ADR-076). Desligar pede motivo e fica nos eventos de segurança. */
+function MfaEnforcementSwitch({ enforced }: { enforced: boolean }) {
+  const { orgId, can } = useOrg();
+  const qc = useQueryClient();
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState<unknown>(null);
+  const set = useMutation({
+    mutationFn: async (v: boolean) => {
+      const { error } = await db().rpc('security_mfa_enforcement_set', {
+        p_org: orgId,
+        p_enforced: v,
+        p_reason: reason,
+      });
+      if (error) throw error;
+    },
+    onError: setError,
+    onSuccess: () => setReason(''),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['security-settings', orgId] }),
+  });
+  return (
+    <div
+      className={cn(
+        'mb-4 rounded-control border p-3 text-sm',
+        enforced ? 'border-line' : 'border-attention bg-attention-tint',
+      )}
+    >
+      <p className="font-semibold">
+        {enforced
+          ? 'MFA exigido nesta organização'
+          : 'MFA NÃO exigido: qualquer papel entra só com senha'}
+      </p>
+      <p className="mt-1 text-muted">
+        {enforced
+          ? 'Administrador, gestor e responsável técnico só acessam com o autenticador; operações sensíveis pedem o código de todos.'
+          : 'Operações sensíveis (garantia, alçadas, usuários, segurança) também não pedem o segundo fator. Quem quiser ainda pode cadastrar o autenticador em Conta → Segurança.'}
+      </p>
+      {can('security.manage') ? (
+        <div className="mt-3 flex flex-col gap-2">
+          {enforced ? (
+            <TextAreaField
+              label="Motivo para desligar"
+              rows={2}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+          ) : null}
+          <div>
+            <Button
+              size="sm"
+              variant={enforced ? 'secondary' : 'primary'}
+              disabled={set.isPending}
+              onClick={() => {
+                setError(null);
+                set.mutate(!enforced);
+              }}
+            >
+              {enforced ? 'Desligar a exigência de MFA' : 'Voltar a exigir MFA'}
+            </Button>
+          </div>
+          {error ? <FormError error={error} /> : null}
+        </div>
+      ) : null}
+    </div>
   );
 }
