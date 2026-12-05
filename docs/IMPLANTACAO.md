@@ -3,6 +3,17 @@
 > **Produção somente com aprovação expressa** (CLAUDE.md) e depois do go/no-go assinado (`docs/GO_NO_GO.md`).
 > Nenhum segredo entra no repositório, na imagem ou no navegador. Valores de exemplo: `.env.example`, `deploy/hml.env.example`.
 
+## 0. Ambiente publicado (05/12/2026)
+
+| Peça                   | Onde                                                                                                 | Estado                                                                                                                                                                                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Supabase               | projeto `elbratec-pos-venda` (`lldbenollnnmirwgrurc`, sa-east-1, plano Free), organização `elbratec` | 29 migrações aplicadas (sem seed); revisão de segurança sem achados; Auth: cadastro aberto desligado, MFA TOTP, senha mínima 10, URL do site configurada; funções `invite-user` e `whatsapp-webhook` publicadas (`ALLOWED_ORIGINS` = domínio da Vercel) |
+| Web                    | Vercel, time `elbratec`, projeto `elbratec-pos-venda` → https://elbratec-pos-venda.vercel.app        | publicado sem integração com GitHub (build local + `vercel deploy`); CSP e HSTS conferidos em produção                                                                                                                                                  |
+| Worker + ClamAV        | —                                                                                                    | **sem servidor**: WhatsApp, IA, PDFs, antivírus, prazos e manutenção não rodam até ele subir (D-26)                                                                                                                                                     |
+| Primeiro administrador | —                                                                                                    | pendente                                                                                                                                                                                                                                                |
+
+O outro projeto da organização (`elbratecinsights`) não foi alterado.
+
 ## 1. Peças e onde cada uma roda
 
 | Peça                                             | Onde                                                                     | Como chega lá                                           |
