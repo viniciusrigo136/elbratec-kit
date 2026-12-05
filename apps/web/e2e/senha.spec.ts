@@ -14,7 +14,11 @@ const SECRET = process.env.SUPABASE_SECRET_KEY ?? '';
 async function linkFor(type: 'invite' | 'recovery', email: string, base: string) {
   const r = await fetch(`${API}/auth/v1/admin/generate_link`, {
     method: 'POST',
-    headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}`, 'Content-Type': 'application/json' },
+    headers: {
+      apikey: SECRET,
+      Authorization: `Bearer ${SECRET}`,
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify({ type, email, redirect_to: `${base}/entrar` }),
   });
   const body = (await r.json()) as { action_link?: string; msg?: string };
@@ -35,13 +39,18 @@ async function setPassword(page: Page, pwd: string) {
   await page.getByRole('button', { name: 'Salvar senha' }).click();
 }
 
-test('convite: a pessoa define a senha no primeiro acesso e depois entra com ela', async ({ page, baseURL }) => {
+test('convite: a pessoa define a senha no primeiro acesso e depois entra com ela', async ({
+  page,
+  baseURL,
+}) => {
   const email = `convite.${Date.now()}@exemplo.test`;
   const pwd = 'NovaSenha2026x';
   await page.goto(await linkFor('invite', email, baseURL!));
   await setPassword(page, pwd);
   // Sem vínculo com organização ainda: o sistema diz isso (o administrador libera depois)
-  await expect(page.getByRole('heading', { name: 'Seu acesso ainda não foi liberado' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Seu acesso ainda não foi liberado' }),
+  ).toBeVisible();
 
   // A senha definida vale para um novo login
   const ctx = await page.context().browser()!.newContext({ baseURL });
@@ -50,7 +59,9 @@ test('convite: a pessoa define a senha no primeiro acesso e depois entra com ela
   await p2.getByLabel('E-mail').fill(email);
   await p2.getByLabel('Senha').fill(pwd);
   await p2.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await expect(p2.getByRole('heading', { name: 'Seu acesso ainda não foi liberado' })).toBeVisible();
+  await expect(
+    p2.getByRole('heading', { name: 'Seu acesso ainda não foi liberado' }),
+  ).toBeVisible();
   await ctx.close();
 });
 
@@ -70,11 +81,15 @@ test('esqueci minha senha: pedido sem revelar se a conta existe, e o link permit
   await page.goto('about:blank');
   await page.goto(await linkFor('invite', email, baseURL!));
   await setPassword(page, 'PrimeiraSenha2026');
-  await expect(page.getByRole('heading', { name: 'Seu acesso ainda não foi liberado' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Seu acesso ainda não foi liberado' }),
+  ).toBeVisible();
   const ctx = await page.context().browser()!.newContext({ baseURL });
   const p2 = await ctx.newPage();
   await p2.goto(await linkFor('recovery', email, baseURL!));
   await setPassword(p2, 'SegundaSenha2026');
-  await expect(p2.getByRole('heading', { name: 'Seu acesso ainda não foi liberado' })).toBeVisible();
+  await expect(
+    p2.getByRole('heading', { name: 'Seu acesso ainda não foi liberado' }),
+  ).toBeVisible();
   await ctx.close();
 });
