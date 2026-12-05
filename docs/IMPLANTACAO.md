@@ -3,6 +3,17 @@
 > **Produção somente com aprovação expressa** (CLAUDE.md) e depois do go/no-go assinado (`docs/GO_NO_GO.md`).
 > Nenhum segredo entra no repositório, na imagem ou no navegador. Valores de exemplo: `.env.example`, `deploy/hml.env.example`.
 
+## 0. Ambiente publicado (05/12/2026)
+
+| Peça                   | Onde                                                                                                 | Estado                                                                                                                                                                                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Supabase               | projeto `elbratec-pos-venda` (`lldbenollnnmirwgrurc`, sa-east-1, plano Free), organização `elbratec` | 29 migrações aplicadas (sem seed); revisão de segurança sem achados; Auth: cadastro aberto desligado, MFA TOTP, senha mínima 10, URL do site configurada; funções `invite-user` e `whatsapp-webhook` publicadas (`ALLOWED_ORIGINS` = domínio da Vercel) |
+| Web                    | Vercel, time `elbratec`, projeto `elbratec-pos-venda` → https://elbratec-pos-venda.vercel.app        | publicado sem integração com GitHub (build local + `vercel deploy`); CSP e HSTS conferidos em produção                                                                                                                                                  |
+| Worker + ClamAV        | —                                                                                                    | **sem servidor**: WhatsApp, IA, PDFs, antivírus, prazos e manutenção não rodam até ele subir (D-26)                                                                                                                                                     |
+| Primeiro administrador | —                                                                                                    | pendente                                                                                                                                                                                                                                                |
+
+O outro projeto da organização (`elbratecinsights`) não foi alterado.
+
 ## 1. Peças e onde cada uma roda
 
 | Peça                                             | Onde                                                                     | Como chega lá                                           |
@@ -15,8 +26,8 @@
 
 ## 2. Projeto Supabase (uma vez por ambiente)
 
-1. Criar o projeto na região mais próxima (São Paulo) e escolher o plano (D-01). Conferir no plano: backups diários e PITR (D-27), ganchos de autenticação (D-19), limites de Storage e Edge Functions.
-2. **Auth**: confirmar e-mail ligado; SMTP próprio (remetente Elbratec); MFA TOTP habilitado; URLs de redirecionamento só do domínio do ambiente; ganchos `password_verification_attempt` e `mfa_verification_attempt` apontando para `public.hook_password_verification_attempt` e `public.hook_mfa_verification_attempt` (os mesmos de `supabase/config.toml`).
+1. Criar o projeto na região mais próxima (São Paulo). **Plano escolhido: Free** (D-01). No Free: não há backup automático (fazer o dump diário próprio, D-27), o projeto é pausado após uma semana de baixa atividade (restaurável pelo painel; a pausa derruba o atendimento) e os ganchos de autenticação não estão disponíveis (D-19). Conferir os limites vigentes de banco, Storage e Edge Functions na página de preços.
+2. **Auth**: confirmar e-mail ligado; SMTP próprio (remetente Elbratec); MFA TOTP habilitado; URLs de redirecionamento só do domínio do ambiente (o da Vercel). Ganchos `password_verification_attempt` e `mfa_verification_attempt`: **não disponíveis no plano Free** (D-19) — as funções já existem no banco e passam a valer se o plano mudar; até lá valem os limites nativos de tentativas do Supabase e o registro dos logins pelo log de auditoria.
 3. **Roles do worker**: definir senhas fortes para `ai_worker` e `job_worker` (`alter role ... password '...'` pelo SQL editor, valores só no cofre). O seed local usa senhas de desenvolvimento — **o seed nunca é aplicado fora do local**.
 4. **Primeira organização e administrador**: criar pelo SQL editor a organização real e o primeiro usuário (convite) com papel `admin`; ele cadastra o autenticador no primeiro acesso. Depois, convidar os demais pela tela Usuários.
 5. **Secrets das Edge Functions** (Dashboard → Edge Functions → Secrets): `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` (homologação: app/número de TESTE).
@@ -37,20 +48,22 @@
 3. Conferir em **Integrações**: Worker "ativa", Antivírus "ativa" (versão do ClamAV), demais conforme contratado. Nada aparece como ativo sem credencial real.
 4. O contêiner roda como usuário sem privilégio, sistema de arquivos somente leitura e `/tmp` em memória (testado com PDF real).
 
-## 5. Web
+## 5. Web na Vercel
 
-- Publicar o conteúdo do artefato `web-<ambiente>-<sha>` em hospedagem estática com HTTPS e _fallback_ de SPA (todas as rotas servem `index.html`).
-- Cabeçalhos recomendados no hospedeiro:
-  - `Content-Security-Policy: default-src 'self'; connect-src 'self' https://<projeto>.supabase.co wss://<projeto>.supabase.co; img-src 'self' data: blob: https://<projeto>.supabase.co; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'`
-  - `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self), geolocation=(self), microphone=()`
-- A vitrine de design (`/design`) não é incluída no build de produção.
+1. Importar o repositório na Vercel e definir **Root Directory = `apps/web`** (manter ligado "Include files outside the root directory", necessário no monorepo). O `apps/web/vercel.json` já define instalação (pnpm na raiz), build (`turbo` com os pacotes internos), saída `dist`, rotas da SPA e cabeçalhos de segurança.
+2. Variáveis de ambiente do projeto (Production e Preview), **só chaves públicas**:
+   `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_APP_ENV=production` (desliga a vitrine `/design`). Nunca colocar `SUPABASE_SECRET_KEY` ou chaves de IA na Vercel — o build falha se um segredo de servidor aparecer no bundle.
+3. Cabeçalhos aplicados (`vercel.json`): CSP sem script inline (o tema carrega de `/theme-init.js`) e só com `*.supabase.co` liberado para conexões; HSTS; `nosniff`; `Referrer-Policy`; `Permissions-Policy`; cache imutável em `/assets`. Verificado em navegador: página de entrada sem nenhuma violação de CSP.
+4. No Supabase → Auth → URL Configuration: `Site URL` e `Redirect URLs` com o domínio da Vercel (e o domínio próprio, se houver).
+5. **Plano da Vercel**: o Hobby é para uso pessoal não comercial; para a Elbratec, Pro (D-26).
+6. Previews da Vercel apontam para o mesmo projeto Supabase das variáveis de Preview: use o projeto de **homologação** em Preview, nunca o de produção.
 
 ## 6. Roteiro de cada implantação
 
 1. CI verde na `main`.
 2. Disparar **Implantar (manual)** → ambiente. Revisar no log a lista de migrações (`db push --dry-run`) antes da etapa que aplica.
 3. Atualizar o worker para a imagem do commit (`WORKER_IMAGE=ghcr.io/<repo>/worker:<sha> docker compose ... up -d`).
-4. Publicar o artefato web.
+4. Web: a Vercel publica sozinha a cada push na `main` (Production) — por isso as migrações vão ANTES (passo 2). Em caso de problema, "Instant Rollback" da Vercel volta o site para a versão anterior.
 5. Smoke test (só leitura, conta de TESTE com MFA):
    ```
    SMOKE_URL=... SMOKE_PUBLISHABLE_KEY=... SMOKE_ORG=... SMOKE_EMAIL=... SMOKE_PASSWORD=... SMOKE_TOTP_SECRET=... node apps/worker/scripts/smoke.mjs

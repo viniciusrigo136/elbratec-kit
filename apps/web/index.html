@@ -6,19 +6,8 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Central de Pós-Venda Elbratec</title>
-    <script>
-      // Aplica o tema antes da pintura para evitar flash (preferência salva > sistema).
-      (function () {
-        var pref = 'system';
-        try {
-          pref = localStorage.getItem('elb.theme') || 'system';
-        } catch (e) {}
-        var dark =
-          pref === 'dark' ||
-          (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      })();
-    </script>
+    <!-- Tema antes da pintura (arquivo próprio: a CSP não permite script inline) -->
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>
