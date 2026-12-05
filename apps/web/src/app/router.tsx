@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import {
   createRootRoute,
   createRoute,
@@ -11,7 +11,8 @@ import { z } from 'zod';
 import { ALL_MODULES } from './modules';
 import { AppShell } from './layout/AppShell';
 import { LoginPage } from '@/features/auth/LoginPage';
-import { useSession } from '@/features/auth/session';
+import { needsPassword, useSession } from '@/features/auth/session';
+import { SetPasswordPage } from '@/features/auth/SetPasswordPage';
 import { ModulePage } from '@/features/modules/ModulePage';
 import { AtendimentosPage } from '@/features/atendimentos/AtendimentosPage';
 import { ProtocolosPage } from '@/features/protocolos/ProtocolosPage';
@@ -90,8 +91,11 @@ function NotFound() {
 
 function RequireAuth() {
   const session = useSession();
+  const [mustSetPassword, setMustSetPassword] = useState(needsPassword);
   if (session.status === 'loading') return <Loading />;
   if (session.status !== 'signed_in') return <Navigate to="/entrar" />;
+  // Convite/recuperação: senha primeiro; depois o MFA (OrgProvider) e o sistema
+  if (mustSetPassword) return <SetPasswordPage onDone={() => setMustSetPassword(false)} />;
   return (
     <OrgProvider fallback={<Loading />}>
       <AppShell />

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { SET_PASSWORD_FLAG, supabase } from '@/lib/supabase';
 
 type SessionState =
   | { status: 'not_configured' }
@@ -24,7 +24,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         data.session ? { status: 'signed_in', session: data.session } : { status: 'signed_out' },
       );
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        try {
+          window.sessionStorage.setItem(SET_PASSWORD_FLAG, '1');
+        } catch {
+          /* sem armazenamento: segue sem a tela de nova senha */
+        }
+      }
       setState(session ? { status: 'signed_in', session } : { status: 'signed_out' });
     });
     return () => {
@@ -38,4 +45,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
 export function useSession() {
   return useContext(SessionContext);
+}
+
+/** A pessoa entrou por link de convite/recuperação e ainda não definiu a senha nesta sessão do navegador. */
+export function needsPassword(): boolean {
+  try {
+    return window.sessionStorage.getItem(SET_PASSWORD_FLAG) === '1';
+  } catch {
+    return false;
+  }
 }
