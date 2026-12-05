@@ -26,7 +26,7 @@ test('checklist no protocolo: DHCP falhou → P4; espera após reinício; diagn�
   test.skip(isMobile, 'execução técnica no computador');
   test.setTimeout(90_000);
   await login(page, 'tecnica@demo.elbratec.local');
-  await page.goto('/protocolos');
+  await page.goto('/protocolos?q=Carregador AC aparece offline');
   await page.getByText('Carregador AC aparece offline na plataforma').first().click();
   await page.getByLabel('Iniciar checklist aprovado').selectOption('POP-ECO-001');
   await page.getByRole('button', { name: 'Iniciar', exact: true }).click();

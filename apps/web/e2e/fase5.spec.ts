@@ -14,7 +14,7 @@ test('CA-10/CA-11: solicitação com pendências, parecer assinado, decisão com
   test.skip(isMobile, 'decisão técnica no computador');
   test.setTimeout(90_000);
   await login(page, 'tecnica@demo.elbratec.local');
-  await page.goto('/protocolos');
+  await page.goto('/protocolos?q=Cheiro de queimado');
   await page.getByText(TICKET).first().click();
 
   const garantia = page
