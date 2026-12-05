@@ -157,8 +157,11 @@ async function main() {
       if (Date.now() - lastSlaTick < 60_000) return false;
       lastSlaTick = Date.now();
       const [r] = await jobSql<{ r: Record<string, number> }[]>`select jobs_api.sla_tick() as r`;
-      const total = Object.values(r?.r ?? {}).reduce((a, b) => a + b, 0);
-      if (total > 0) logger.info('sla', r?.r ?? {});
+      const [m] = await jobSql<
+        { r: Record<string, number> }[]
+      >`select jobs_api.maintenance_tick() as r`;
+      const counts = { ...(r?.r ?? {}), ...(m?.r ?? {}) };
+      if (Object.values(counts).some((n) => n > 0)) logger.info('sla e manutenção', counts);
       return false;
     },
     outbox: async () => (await dispatchOutbox(jobSql, whatsapp, logger)) > 0,
